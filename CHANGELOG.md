@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-24
+
+### Fixed
+
+- Feeds that allow it are now fetched directly on every sync. Before, only the first sync was direct; later ones went through public proxy services or failed.
+- Feeds that list more articles than you keep no longer bring old articles back as new.
+- Refreshing while offline no longer counts as an error on every feed.
+- A feed added while a sync is running, or while offline, now gets its articles as soon as possible.
+- Refreshing one feed no longer delays the automatic sync of the others.
+- Articles without a date keep the order of the feed.
+- Images from some image services (addresses with commas) now load in the reader.
+- In the Unread view, J and K continue from the article you just read instead of jumping to the top.
+
+### Changed
+
+- Small grey labels have more contrast, and feeds inside a folder are announced as a list.
+- Bigger touch targets for the buttons on article rows and in the reader toolbar.
+
 ## [0.4.0] - 2026-12-24
 
 ### Changed
@@ -107,7 +125,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Folders, OPML import and export, offline reading and notifications.
 - Metallic dark interface.
 
-[Unreleased]: https://github.com/axadream/Feedalcove/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/axadream/Feedalcove/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/axadream/Feedalcove/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/axadream/Feedalcove/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/axadream/OpenHorizon/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/axadream/OpenHorizon/compare/v0.2.0...v0.3.0
