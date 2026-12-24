@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { db } from '@/db/db';
+import { clearAllData, db } from '@/db/db';
 import type { Article, FeedList, SyncedFeed } from '@/db/schema';
 import { feedRow } from '@/features/feeds/addFeed';
 import { createFolder, moveFeedToFolder } from '@/features/feeds/folders';
@@ -7,7 +7,7 @@ import { removeFeed, restoreFeeds } from '@/features/feeds/removeFeed';
 import { addStarterFeedsOnFirstInstall } from '@/features/feeds/starterFeeds';
 import { getSetting, setSetting } from '@/features/settings/settings';
 import { forgetOnlineList, pendingChanges, syncFeedList, turnSyncOff, turnSyncOn } from './cloudSync';
-import { parseList, serializeList } from './feedList';
+import { FeedSyncError, parseList, serializeList } from './feedList';
 
 const online = vi.hoisted(() => ({
   text: null as string | null,
@@ -19,7 +19,7 @@ const online = vi.hoisted(() => ({
   meanwhile: null as (() => Promise<void> | void) | null,
 }));
 
-vi.mock('@/features/account/account', () => ({ currentUid: async () => online.uid }));
+vi.mock('@/features/account/firebaseAuth', () => ({ currentUid: async () => online.uid }));
 vi.mock('./cloudList', () => {
   online.loaded += 1;
   return {
@@ -301,8 +301,8 @@ describe('when something is wrong', () => {
   it.each([
     [{ code: 'resource-exhausted' }, 'limit'],
     [{ code: 'permission-denied' }, 'refused'],
-    [{ name: 'NewerListError' }, 'newer'],
-    [{ name: 'ListTooLongError' }, 'tooLong'],
+    [new FeedSyncError('newer'), 'newer'],
+    [new FeedSyncError('tooLong'), 'tooLong'],
     [{ code: 'unavailable' }, 'offline'],
   ])('names the problem %o and works again later', async (error, problem) => {
     online.error = error;
@@ -334,9 +334,7 @@ describe('when something is wrong', () => {
 
   it('never empties the online list when all data is deleted during a sync', async () => {
     await addLocal('b');
-    online.meanwhile = async () => {
-      await db.transaction('rw', db.tables, () => Promise.all(db.tables.map((table) => table.clear())));
-    };
+    online.meanwhile = clearAllData;
     await syncFeedList();
     await syncFeedList();
     expect(onlineIds()).toEqual(['a', 'b']);

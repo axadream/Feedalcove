@@ -1,11 +1,10 @@
 /*
- * Login with Firebase Authentication. Only this module and cloudSync/cloudList.ts import Firebase: load them with
- * import(), so people who never sign in do not download it. Page only, never sw.ts.
+ * Login with Firebase Authentication. Imports Firebase: load it with import(), so people who never
+ * sign in do not download it. Page only, never sw.ts.
  */
-import { FirebaseError, initializeApp } from 'firebase/app';
+import { FirebaseError } from 'firebase/app';
 import {
   deleteUser,
-  getAuth,
   GithubAuthProvider,
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -17,7 +16,7 @@ import {
 import type { AccountProviderId } from '@/db/schema';
 import { forgetOnlineList } from '@/features/cloudSync/cloudSync';
 import { getSetting, setSetting } from '@/features/settings/settings';
-import { firebaseConfig } from './firebaseConfig';
+import { auth } from './firebaseAuth';
 
 export interface AccountUser {
   uid: string;
@@ -52,9 +51,6 @@ export function accountErrorKind(err: unknown): AccountErrorKind {
   return (err instanceof FirebaseError && ERROR_KINDS[err.code]) || 'unknown';
 }
 
-export const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
-
 // Keeps the `accountProvider` setting in step with every change, also one from another tab.
 onAuthStateChanged(auth, (user) => {
   rememberProvider(user ? toAccountUser(user).provider : '').catch(() => undefined);
@@ -71,12 +67,6 @@ function toAccountUser(user: User): AccountUser {
 /** Reports who is signed in: once when the stored session is read, then on every change. Returns a function that stops it. */
 export function watchAccount(onChange: (user: AccountUser | null) => void): () => void {
   return onAuthStateChanged(auth, (user) => onChange(user ? toAccountUser(user) : null));
-}
-
-/** Who is signed in, after the stored session has been read. */
-export async function currentUid(): Promise<string | null> {
-  await auth.authStateReady();
-  return auth.currentUser?.uid ?? null;
 }
 
 async function rememberProvider(provider: AccountProviderId | ''): Promise<void> {

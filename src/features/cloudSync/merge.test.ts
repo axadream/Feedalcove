@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FeedList, SyncedFeed } from '@/db/schema';
-import { DamagedListError, parseList, sameList, serializeList } from './feedList';
+import { FeedSyncError, parseList, sameList, serializeList } from './feedList';
 import { mergeLists } from './merge';
 
 const url = (id: string) => `https://example.com/${id}.xml`;
@@ -177,6 +177,6 @@ describe('the online text', () => {
     ['a title that is not text', '{"folders":[],"feeds":[{"url":"https://a.example/","title":{},"order":1}]}'],
     ['an empty folder name', '{"folders":[{"name":" ","order":1}],"feeds":[]}'],
   ])('refuses %s', (_what, text) => {
-    expect(() => parseList(text)).toThrow(DamagedListError);
+    expect(() => parseList(text)).toThrow(FeedSyncError);
   });
 });

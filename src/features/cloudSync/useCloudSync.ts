@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
+import { leaveRemovedViews } from '@/features/feeds/leaveRemovedViews';
 import { restoreFeeds } from '@/features/feeds/removeFeed';
-import { useSetting } from '@/features/settings/settings';
+import { getSetting } from '@/features/settings/settings';
 import { runSyncFromPage } from '@/features/sync/scheduler';
 import { useLive } from '@/hooks/useLive';
 import { t } from '@/i18n/i18n';
 import { toast } from '@/lib/toast';
-import { useUiStore } from '@/store/uiStore';
 import type { AppliedList } from './applyList';
 import { pendingChanges, syncFeedList } from './cloudSync';
 
@@ -17,14 +17,7 @@ const VISIBLE_INTERVAL_MS = 5 * 60_000;
 function showResult({ addedIds, removed, kept }: AppliedList): void {
   if (addedIds.length > 0) runSyncFromPage({ feedIds: addedIds }).catch(() => undefined);
 
-  const ui = useUiStore.getState();
-  const view = ui.view;
-  if (
-    (view.type === 'feed' && removed.feeds.some((r) => r.feed.id === view.feedId)) ||
-    (view.type === 'folder' && removed.folders.some((f) => f.id === view.folderId))
-  ) {
-    ui.setView({ type: 'all' });
-  }
+  leaveRemovedViews(removed);
 
   if (removed.feeds.length > 0) {
     toast.undo(t('plural.cloudRemoved', { count: removed.feeds.length }), {
@@ -43,6 +36,12 @@ function showResult({ addedIds, removed, kept }: AppliedList): void {
   }
 }
 
+/** The signed-in account that syncs on this device, else ''. A plain text, so other state changes redraw nothing. */
+async function activeAccount(): Promise<string> {
+  const [provider, state] = await Promise.all([getSetting('accountProvider'), getSetting('feedSync')]);
+  return provider !== '' && state?.on ? state.uid : '';
+}
+
 let lastRunAt = 0;
 
 function run(): void {
@@ -58,14 +57,11 @@ function run(): void {
  * edit, when the connection is back and when the app is shown again. Mount once (AppShell).
  */
 export function useCloudSync(): void {
-  const provider = useSetting('accountProvider');
-  const state = useSetting('feedSync');
-  const active = provider !== '' && state?.on === true;
-  const uid = state?.uid;
+  const uid = useLive(activeAccount, [], '');
   const pending = useLive(pendingChanges, [], '');
 
   useEffect(() => {
-    if (!active) return;
+    if (uid === '') return;
     const onVisible = (): void => {
       if (document.visibilityState === 'visible' && Date.now() - lastRunAt >= VISIBLE_INTERVAL_MS) run();
     };
@@ -77,11 +73,11 @@ export function useCloudSync(): void {
       window.removeEventListener('online', run);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [active, uid]);
+  }, [uid]);
 
   // `pending` is a new text after every edit, so the wait starts again; a failed try is not repeated here.
   useEffect(() => {
-    if (!active || pending === '') return;
+    if (uid === '' || pending === '') return;
     const timer = window.setTimeout(run, EDIT_DELAY_MS);
     const onHide = (): void => {
       if (document.visibilityState !== 'hidden') return;
@@ -93,5 +89,5 @@ export function useCloudSync(): void {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onHide);
     };
-  }, [active, pending]);
+  }, [uid, pending]);
 }

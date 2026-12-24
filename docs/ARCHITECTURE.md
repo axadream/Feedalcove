@@ -568,7 +568,7 @@ Escape `&<>"'` in attributes (`lib/text.escapeXml`). Folders sorted by `sortOrde
 
 Login with Firebase Authentication (Google, GitHub, pop-up window). Optional, and hidden until sync ships: Settings shows the Account section only with `?account=test` or when somebody is signed in.
 
-- Only `account.ts` and `cloudSync/cloudList.ts` import Firebase. `AccountSettings` loads it with `import()` when the sign-in dialog opens or somebody is signed in; the `firebase-*` chunk is left out of the offline cache.
+- Only `account.ts`, `firebaseAuth.ts` and `cloudSync/cloudList.ts` import Firebase. `AccountSettings` loads it with `import()` when the sign-in dialog opens or somebody is signed in; the `firebase-*` chunk is left out of the offline cache.
 - The provider's window must open directly from the click, so the buttons stay disabled until the module has loaded.
 - The setting `accountProvider` remembers that somebody is signed in. Firebase keeps the session in its own database; `clearAccountSession()` empties it for "Delete all data" without loading Firebase.
 - `firestore.rules` allow each user one record at `users/{uid}`. CI tests the rules in the emulator (`rules-tests/`).
@@ -586,7 +586,7 @@ Keeps feeds and folders the same on a user's devices. Off until the user agrees 
 - First sync with an existing online list: untouched starter feeds count as part of the base, so the ones not online go; nothing else is removed.
 - A feed removed elsewhere that has saved articles here stays, marked `localOnly`, and is no longer synced.
 - Online list missing although there is a base: sync turns itself off and never uploads the list again by itself.
-- Everything that clears the database must do it in one transaction, or sync could read "no feeds" as "all deleted".
+- Clear the database only with `clearAllData()` (`db/db.ts`): in several steps, sync could read "no feeds" as "all deleted".
 - Runs in the page only (`useCloudSync`), under a Web Lock. Uses Firestore Lite: no live updates, no second offline copy.
 
 ---

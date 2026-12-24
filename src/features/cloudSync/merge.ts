@@ -1,5 +1,6 @@
 import type { FeedList, SyncedFeed, SyncedFolder } from '@/db/schema';
-import { feedKey, folderKey } from './feedList';
+import { folderKey } from '@/features/feeds/folders';
+import { feedKey, folderOf } from './feedList';
 
 /**
  * Compares two lists with the last one both sides had (`base`). An entry of the base that is missing on one side
@@ -27,7 +28,6 @@ function mergeRows<T>(
 /** A change made here wins over the online value; without one the online value is taken. */
 const pick = <T>(l: T, r: T, b: T): T => (l === b ? r : l);
 
-const folderOf = (feed: SyncedFeed) => (feed.folder === null ? null : folderKey(feed.folder));
 /** A title that comes from the feed itself is no change of the user's. */
 const ownTitle = (feed: SyncedFeed) => (feed.renamed ? feed.title : null);
 

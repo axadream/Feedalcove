@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CheckCheck, Download, ListX, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { db } from '@/db/db';
+import { clearAllData } from '@/db/db';
 import { clearAccountSession } from '@/features/account/accountSession';
 import { markAllRead, undoMarkAllRead } from '@/features/articles/articleActions';
 import { countStarterFeeds, removeStarterFeeds } from '@/features/feeds/starterFeeds';
+import { leaveRemovedViews } from '@/features/feeds/leaveRemovedViews';
 import { restoreFeeds } from '@/features/feeds/removeFeed';
 import { requestStoragePersistence, useStorageStatus } from '@/features/system/storage';
 import { t, useT } from '@/i18n/i18n';
@@ -68,14 +69,7 @@ function StarterFeedsRow() {
     try {
       const removed = await removeStarterFeeds();
       next?.focus({ preventScroll: true });
-      const ui = useUiStore.getState();
-      const view = ui.view;
-      if (
-        (view.type === 'feed' && removed.feeds.some((r) => r.feed.id === view.feedId)) ||
-        (view.type === 'folder' && removed.folders.some((f) => f.id === view.folderId))
-      ) {
-        ui.setView({ type: 'all' });
-      }
+      leaveRemovedViews(removed);
       toast.undo(t('plural.starterRemoved', { count: removed.feeds.length }), {
         label: t('common.undo'),
         onUndo: () => {
@@ -169,8 +163,7 @@ export function DataSettings() {
     if (timer.current !== null) window.clearTimeout(timer.current);
     setDeleting(true);
     clearAccountSession()
-      // All at once: a running feed list sync must never see "no feeds" while it still counts as on.
-      .then(() => db.transaction('rw', db.tables, () => Promise.all(db.tables.map((table) => table.clear()))))
+      .then(clearAllData)
       .then(() => window.location.reload())
       .catch((err: unknown) => {
         setDeleting(false);

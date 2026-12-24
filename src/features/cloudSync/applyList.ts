@@ -2,10 +2,11 @@
 import { db } from '@/db/db';
 import type { Feed, FeedList, FeedSyncState, Folder } from '@/db/schema';
 import { feedRow } from '@/features/feeds/addFeed';
+import { deleteFolder, folderKey } from '@/features/feeds/folders';
 import { removeFeed, type RemovedFeeds } from '@/features/feeds/removeFeed';
 import { hasSavedArticles } from '@/features/feeds/starterFeeds';
 import { getSetting, setSetting } from '@/features/settings/settings';
-import { feedKey, folderKey, isSyncable, readLocalList, toSyncedFeed } from './feedList';
+import { feedConverter, feedKey, folderOf, isSyncable, readLocalList } from './feedList';
 import { mergeLists } from './merge';
 
 /** Sync was turned off, or belongs to another account now: write nothing. */
@@ -57,12 +58,13 @@ export async function applyList(uid: string, snapshot: FeedList, target: FeedLis
     const now = Date.now();
     const result: AppliedList = { addedIds: [], removed: { feeds: [], folders: [] }, kept: [] };
 
-    const folderNames = new Map((await db.folders.toArray()).map((f) => [f.id, f.name]));
+    const toSynced = feedConverter(await db.folders.toArray());
     const folderIds = await applyFolders(merged, now);
     const rows = new Map((await db.feeds.toArray()).filter((f) => f.manual !== 1).map((f) => [feedKey(f.url), f]));
 
     for (const wanted of merged.feeds) {
-      const folderId = wanted.folder === null ? null : (folderIds.get(folderKey(wanted.folder)) ?? null);
+      const wantedFolder = folderOf(wanted);
+      const folderId = wantedFolder === null ? null : (folderIds.get(wantedFolder) ?? null);
       const row = rows.get(wanted.url);
       if (!row) {
         const feed = feedRow(wanted.url, wanted.title, folderId, wanted.order, now);
@@ -73,14 +75,13 @@ export async function applyList(uid: string, snapshot: FeedList, target: FeedLis
         result.addedIds.push(feed.id);
         continue;
       }
-      const current = toSyncedFeed(row, (row.folderId && folderNames.get(row.folderId)) || null);
+      const current = toSynced(row);
       const patch: Partial<Feed> = {};
       if (wanted.renamed !== current.renamed || (wanted.renamed && wanted.title !== current.title)) {
         patch.title = wanted.title;
         patch.titleCustomized = wanted.renamed;
       }
-      const currentFolder = current.folder === null ? null : folderKey(current.folder);
-      if (currentFolder !== (wanted.folder === null ? null : folderKey(wanted.folder))) patch.folderId = folderId;
+      if (folderOf(current) !== wantedFolder) patch.folderId = folderId;
       if (wanted.favorite !== current.favorite) patch.isFavorite = wanted.favorite;
       if (wanted.starter !== current.starter) patch.starter = wanted.starter;
       if (wanted.order !== current.order) patch.sortOrder = wanted.order;
@@ -102,8 +103,7 @@ export async function applyList(uid: string, snapshot: FeedList, target: FeedLis
 
     for (const folder of await db.folders.toArray()) {
       if (folderIds.has(folderKey(folder.name))) continue;
-      await db.feeds.where('folderId').equals(folder.id).modify({ folderId: null });
-      await db.folders.delete(folder.id);
+      await deleteFolder(folder.id);
       result.removed.folders.push(folder);
     }
 

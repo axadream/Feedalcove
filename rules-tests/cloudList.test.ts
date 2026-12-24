@@ -5,7 +5,7 @@ import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore/lite';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import type { FeedList } from '@/db/schema';
-import { changeRecord, ListTooLongError, MAX_LIST_LENGTH } from '@/features/cloudSync/cloudList';
+import { changeRecord, MAX_LIST_LENGTH } from '@/features/cloudSync/cloudList';
 import { parseList, serializeList } from '@/features/cloudSync/feedList';
 import { mergeLists } from '@/features/cloudSync/merge';
 
@@ -76,7 +76,7 @@ it('refuses another user', async () => {
 
 it('stops before the rules do when the list is too long', async () => {
   const write = (length: number) => changeRecord(laptop, 'ana', async () => 'x'.repeat(length));
-  await expect(write(MAX_LIST_LENGTH + 1)).rejects.toBeInstanceOf(ListTooLongError);
+  await expect(write(MAX_LIST_LENGTH + 1)).rejects.toMatchObject({ problem: 'tooLong' });
   await write(MAX_LIST_LENGTH);
   expect((await read(phone))?.length).toBe(MAX_LIST_LENGTH);
 });

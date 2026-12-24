@@ -3,25 +3,11 @@
  * Imports Firebase, so load it with import(). Page only, never sw.ts.
  */
 import { deleteDoc, doc, getFirestore, runTransaction, serverTimestamp, type Firestore } from 'firebase/firestore/lite';
+import { FeedSyncError } from './feedList';
 
 /** As in firestore.rules. */
 export const LIST_VERSION = 1;
 export const MAX_LIST_LENGTH = 250_000;
-
-/** The record was written by a newer version of the app. */
-export class NewerListError extends Error {
-  constructor() {
-    super('The online feed list needs a newer version of the app');
-    this.name = 'NewerListError';
-  }
-}
-
-export class ListTooLongError extends Error {
-  constructor() {
-    super('The feed list is too long to sync');
-    this.name = 'ListTooLongError';
-  }
-}
 
 const record = (store: Firestore, uid: string) => doc(store, 'users', uid);
 
@@ -37,16 +23,16 @@ export async function changeRecord(
   await runTransaction(store, async (transaction) => {
     const snapshot = await transaction.get(record(store, uid));
     const data = snapshot.exists() ? snapshot.data() : null;
-    if (data && data.version !== LIST_VERSION) throw new NewerListError();
+    if (data && data.version !== LIST_VERSION) throw new FeedSyncError('newer');
     const list = await change(data ? String(data.list) : null);
     if (list === null) return;
-    if (list.length > MAX_LIST_LENGTH) throw new ListTooLongError();
+    if (list.length > MAX_LIST_LENGTH) throw new FeedSyncError('tooLong');
     transaction.set(record(store, uid), { version: LIST_VERSION, updatedAt: serverTimestamp(), list });
   });
 }
 
 async function appStore(): Promise<Firestore> {
-  return getFirestore((await import('@/features/account/account')).firebaseApp);
+  return getFirestore((await import('@/features/account/firebaseAuth')).firebaseApp);
 }
 
 export async function changeOnlineList(uid: string, change: Parameters<typeof changeRecord>[2]): Promise<void> {

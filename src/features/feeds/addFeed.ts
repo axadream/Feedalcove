@@ -10,7 +10,7 @@ import type { ParsedFeed } from '@/lib/parser/types';
 import { detectLanguage, normalizeLanguageTag, sampleFeedText } from '@/lib/lang/detectLanguage';
 import { hostname, normalizeFeedUrl, withWebScheme } from '@/lib/url';
 import { initialFaviconUrl } from './favicon';
-import { createFolder } from './folders';
+import { createFolder, folderKey } from './folders';
 
 export class AlreadySubscribedError extends Error {
   readonly url: string;
@@ -177,7 +177,7 @@ export async function importOpml(result: OpmlResult, opts: ImportOptions = {}): 
   const total = wanted.length;
 
   const existingUrls = new Set((await db.feeds.toArray()).map((f) => f.url));
-  const foldersBefore = new Set((await db.folders.toArray()).map((f) => f.name.toLocaleLowerCase()));
+  const foldersBefore = new Set((await db.folders.toArray()).map((f) => folderKey(f.name)));
 
   const folderIdByName = new Map<string, string>();
   const addedIds: string[] = [];
@@ -190,7 +190,7 @@ export async function importOpml(result: OpmlResult, opts: ImportOptions = {}): 
     const cached = folderIdByName.get(name);
     if (cached) return cached;
     const folder = await createFolder(name);
-    const key = folder.name.toLocaleLowerCase();
+    const key = folderKey(folder.name);
     if (!foldersBefore.has(key)) {
       foldersCreated++;
       foldersBefore.add(key);

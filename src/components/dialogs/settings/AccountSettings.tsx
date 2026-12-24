@@ -59,19 +59,13 @@ function syncText(sync: FeedSyncState | null): string {
 }
 
 /** The switch for syncing the feed list. Turning it on asks for consent first, also right after signing in. */
-function FeedSyncRow({ uid, askNow, onAsked }: { uid: string; askNow: boolean; onAsked(): void }) {
+function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onAsk(asking: boolean): void }) {
   useT();
   const stored = useSetting('feedSync');
   // Another account's sync says nothing about this one.
   const sync = stored?.uid === uid ? stored : null;
-  const [asking, setAsking] = useState(false);
   const labelId = useId();
   const hintId = useId();
-
-  function close(): void {
-    setAsking(false);
-    onAsked();
-  }
 
   function change(task: Promise<void>): void {
     task.catch(() => toast.error(t('settings.saveFailed')));
@@ -91,7 +85,7 @@ function FeedSyncRow({ uid, askNow, onAsked }: { uid: string; askNow: boolean; o
           <Switch
             checked={sync?.on === true}
             onCheckedChange={(on) => {
-              if (on) setAsking(true);
+              if (on) onAsk(true);
               else change(turnSyncOff());
             }}
             aria-labelledby={labelId}
@@ -100,12 +94,12 @@ function FeedSyncRow({ uid, askNow, onAsked }: { uid: string; askNow: boolean; o
         </label>
       </Row>
       <SyncConsentDialog
-        open={asking || (askNow && !sync?.on)}
+        open={asking && !sync?.on}
         onAccept={() => {
           change(turnSyncOn(uid));
-          close();
+          onAsk(false);
         }}
-        onDecline={close}
+        onDecline={() => onAsk(false)}
       />
     </>
   );
@@ -203,7 +197,7 @@ export function AccountSettings() {
         </Row>
       </div>
 
-      {user ? <FeedSyncRow uid={user.uid} askNow={askSync && !dialogOpen} onAsked={() => setAskSync(false)} /> : null}
+      {user ? <FeedSyncRow uid={user.uid} asking={askSync && !dialogOpen} onAsk={setAskSync} /> : null}
 
       {provider === '' ? null : (
         <Row label={t('account.delete')} hint={t('account.deleteHint')}>
