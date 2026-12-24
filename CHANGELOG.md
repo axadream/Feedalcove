@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - OpenHorizon is now called **Feedalcove**. Only the name and the web address change. Your feeds, articles and settings stay in your browser.
-- The app moves to `/Feedalcove/`. The old address sends you to the new one. If you installed the app, install it again from the new address. On iPhone and iPad, export your feeds from the old icon first (Settings, then OPML export), because each icon there keeps its own data.
+- The app moves to `/Feedalcove/`. The old address sends you to the new one. If you installed the app, you can install it again from the new address. On iPhone and iPad each icon keeps its own data, and an OPML export moves only your feeds and folders. Keep the old icon until you no longer need its saved articles.
 - Exported files are now named `feedalcove.opml` and `feedalcove-en.json`. Files you exported before still import.
 
 ## [0.3.1] - 2026-12-03

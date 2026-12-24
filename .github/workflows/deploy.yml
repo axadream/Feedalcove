@@ -39,7 +39,7 @@ jobs:
       - name: Build for GitHub Pages
         run: npx vite build
         env:
-          # The app is served at /<repository name>/, so the address follows a repository rename.
+          # The app is served at /<repository name>/, so start a new run of this workflow after renaming the repository.
           VITE_BASE: /${{ github.event.repository.name }}/
           VITE_DISABLE_LOCAL_PROXY: 1
           VITE_CORS_PROXY: ${{ vars.VITE_CORS_PROXY }}
