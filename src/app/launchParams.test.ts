@@ -144,7 +144,7 @@ describe('parseLaunchParams: OAuth callback (?code= ?state=)', () => {
   });
 
   it('removes the OAuth keys and keeps the path', () => {
-    expect(removeSearchParams('https://x.test/OpenHorizon/?code=a&state=b', ['code', 'state'])).toBe('/OpenHorizon/');
+    expect(removeSearchParams('https://x.test/Feedalcove/?code=a&state=b', ['code', 'state'])).toBe('/Feedalcove/');
   });
 });
 
@@ -199,13 +199,13 @@ describe('firstLinkInText', () => {
 
 describe('removeSearchParams', () => {
   it('removes only the given keys and keeps the path and hash', () => {
-    expect(removeSearchParams('https://x.test/OpenHorizon/?feed=a&view=unread#/top', ['feed'])).toBe(
-      '/OpenHorizon/?view=unread#/top',
+    expect(removeSearchParams('https://x.test/Feedalcove/?feed=a&view=unread#/top', ['feed'])).toBe(
+      '/Feedalcove/?view=unread#/top',
     );
   });
 
   it('leaves no query when the last key is removed', () => {
-    expect(removeSearchParams('https://x.test/OpenHorizon/?action=add', ['action'])).toBe('/OpenHorizon/');
+    expect(removeSearchParams('https://x.test/Feedalcove/?action=add', ['action'])).toBe('/Feedalcove/');
   });
 
   it('is a no-op when the keys are absent', () => {

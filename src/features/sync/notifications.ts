@@ -97,7 +97,7 @@ export async function showNewArticleNotifications(newArticles: Article[], origin
   if (summaryNeeded) {
     const total = groups.reduce((sum, g) => sum + g.articles.length, 0);
     const options = {
-      body: 'Open OpenHorizon to read them.',
+      body: 'Open Feedalcove to read them.',
       icon: ICON,
       badge: ICON,
       tag: 'summary',

@@ -69,7 +69,7 @@ export function DataSettings() {
         const url = URL.createObjectURL(new Blob([xml], { type: 'text/x-opml;charset=utf-8' }));
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'openhorizon.opml';
+        a.download = 'feedalcove.opml';
         document.body.append(a);
         a.click();
         a.remove();

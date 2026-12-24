@@ -1,7 +1,7 @@
 <h1 align="center">
-  <img src="public/icons/icon.svg" width="120" alt="OpenHorizon app icon" />
+  <img src="public/icons/icon.svg" width="120" alt="Feedalcove app icon" />
   <br />
-  OpenHorizon
+  Feedalcove
 </h1>
 
 <p align="center">
@@ -16,20 +16,22 @@
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" />
   <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?logo=tailwindcss&logoColor=white" />
   <img alt="Dark Metallic Theme" src="https://img.shields.io/badge/Theme-Dark%20Metallic%20Theme-0F1115?labelColor=00B4D8" />
-  <a href="https://github.com/axadream/OpenHorizon/actions/workflows/deploy.yml"><img alt="GitHub Pages deploy status" src="https://github.com/axadream/OpenHorizon/actions/workflows/deploy.yml/badge.svg" /></a>
+  <a href="https://github.com/axadream/Feedalcove/actions/workflows/deploy.yml"><img alt="GitHub Pages deploy status" src="https://github.com/axadream/Feedalcove/actions/workflows/deploy.yml/badge.svg" /></a>
 </p>
 
 <p align="center">
-  <a href="https://axadream.github.io/OpenHorizon/"><strong>Open the live demo</strong></a>
+  <a href="https://axadream.github.io/Feedalcove/"><strong>Open the live demo</strong></a>
 </p>
 
 ---
 
-OpenHorizon is a mobile-first, installable PWA RSS reader inspired by the free desktop app [Orizont RSS](https://grifnas.github.io/OrizontRSS/index.en.html) by Grigore Frișan. It is privacy-friendly by design: everything stays in your browser. There is no account and no server-side storage.
+Feedalcove is a mobile-first, installable PWA RSS reader inspired by the free desktop app [Orizont RSS](https://grifnas.github.io/OrizontRSS/index.en.html) by Grigore Frișan. It is privacy-friendly by design: everything stays in your browser. There is no account and no server-side storage.
+
+Feedalcove was called OpenHorizon until version 0.4.0.
 
 ## Live demo and install
 
-**Try it now at [axadream.github.io/OpenHorizon](https://axadream.github.io/OpenHorizon/).** Once the page is open, you can install OpenHorizon as an app on your phone or computer (see [Install on your phone](#install-on-your-phone)).
+**Try it now at [axadream.github.io/Feedalcove](https://axadream.github.io/Feedalcove/).** Once the page is open, you can install Feedalcove as an app on your phone or computer (see [Install on your phone](#install-on-your-phone)).
 
 ## Key features
 
@@ -39,7 +41,7 @@ OpenHorizon is a mobile-first, installable PWA RSS reader inspired by the free d
 - **Organisation**: OPML import and export, folders, favorites, an unread filter and Read Later.
 - **Offline first**: articles are stored locally in IndexedDB (through Dexie), so you can read offline after your first visit.
 - **Background sync**: refresh every 15 minutes, 30 minutes or 1 hour, or sync manually. Periodic Background Sync is used where the browser supports it. Favorite feeds can send system notifications.
-- **Sharing**: the Web Share API, with a fallback sheet for X, WhatsApp, Telegram, Reddit, LinkedIn, Facebook, email and copy link. Shared text is branded `Shared via OpenHorizon app | Article title`.
+- **Sharing**: the Web Share API, with a fallback sheet for X, WhatsApp, Telegram, Reddit, LinkedIn, Facebook, email and copy link. Shared text is branded `Shared via Feedalcove app | Article title`.
 - **Reader preferences**: text size, line height, column width, image display and fullscreen reading, with four fonts: Serif, Sans, Mono and Dyslexic.
 - **Themes**: Metallic (default), OLED black, Sepia, High contrast and System, with a custom accent colour (any colour, or one of eight presets; the text on it is chosen for contrast).
 - **Fonts**: Sans, Serif, Mono and Dyslexic (OpenDyslexic) for the whole interface, not only the reader.
@@ -56,25 +58,25 @@ OpenHorizon is a mobile-first, installable PWA RSS reader inspired by the free d
 
 | Main window (3-pane) | Reader | Mobile view |
 | :---: | :---: | :---: |
-| <img src="assets/screenshots/desktop.png" alt="Desktop view of OpenHorizon with the three panes: feeds on the left, the article list in the middle and the open article on the right" width="100%" /> | <img src="assets/screenshots/reader.png" alt="Reader view of OpenHorizon showing a full article with the reader toolbar and typography controls" width="100%" /> | <img src="assets/screenshots/mobile.png" alt="Mobile view of OpenHorizon with a single pane and the bottom navigation bar" width="100%" /> |
+| <img src="assets/screenshots/desktop.png" alt="Desktop view of Feedalcove with the three panes: feeds on the left, the article list in the middle and the open article on the right" width="100%" /> | <img src="assets/screenshots/reader.png" alt="Reader view of Feedalcove showing a full article with the reader toolbar and typography controls" width="100%" /> | <img src="assets/screenshots/mobile.png" alt="Mobile view of Feedalcove with a single pane and the bottom navigation bar" width="100%" /> |
 
 ## Install on your phone
 
-OpenHorizon runs in any modern browser, and you can add it to your home screen like a native app.
+Feedalcove runs in any modern browser, and you can add it to your home screen like a native app.
 
-- **iOS (Safari)**: open the [live demo](https://axadream.github.io/OpenHorizon/), tap **Share**, choose **Add to Home Screen**, then tap **Add**.
+- **iOS (Safari)**: open the [live demo](https://axadream.github.io/Feedalcove/), tap **Share**, choose **Add to Home Screen**, then tap **Add**.
 - **Android (Chrome, Edge or Brave)**: tap the install banner when it appears, or open the **⋮** menu and choose **Install app** or **Add to Home screen**.
 - **Desktop (Chrome or Edge)**: click the install icon in the address bar.
 
 ## Installing & OS integration
 
-An installed OpenHorizon connects to the operating system where the browser supports it. Each integration is optional and feature-detected, so a browser without it simply does not show it. Support changes between browser releases; check your browser's documentation for the latest status.
+An installed Feedalcove connects to the operating system where the browser supports it. Each integration is optional and feature-detected, so a browser without it simply does not show it. Support changes between browser releases; check your browser's documentation for the latest status.
 
 | Integration | What it does | Where it works |
 | --- | --- | --- |
-| Share target | Share a link from another app to OpenHorizon. It opens **Add feed** on the Discover tab, which finds the feed on that page, or checks the link if it is already a feed. | Chromium (Chrome, Edge) on Android and ChromeOS, installed. Not iOS Safari or Firefox. |
+| Share target | Share a link from another app to Feedalcove. It opens **Add feed** on the Discover tab, which finds the feed on that page, or checks the link if it is already a feed. | Chromium (Chrome, Edge) on Android and ChromeOS, installed. Not iOS Safari or Firefox. |
 | App shortcuts | Long-press or right-click the app icon for **Add feed**, **Unread**, **Favorites**, **Sync feeds** and **Share app**. Shortcuts are static manifest entries: no browser ships a dynamic shortcuts API. | Chromium when installed. Not Safari or Firefox. |
-| OPML file handler | Open a `.opml` or `.xml` file with OpenHorizon. The **Import OPML** tab opens with the file loaded. | Chromium desktop (Windows, macOS, ChromeOS, Linux), installed. Not Android, iOS or Firefox. |
+| OPML file handler | Open a `.opml` or `.xml` file with Feedalcove. The **Import OPML** tab opens with the file loaded. | Chromium desktop (Windows, macOS, ChromeOS, Linux), installed. Not Android, iOS or Firefox. |
 | `web+rss:` protocol handler | Links such as `web+rss:https://example.com/feed.xml` open **Add feed** with the address filled in. | Chromium when installed. Only the `web+rss` scheme can be registered. |
 | App icon badge | The installed app icon shows the unread count. Turn it off in **Settings → Notifications → App icon badge**. | Where the Badging API exists: Chromium on desktop, installed; Safari 16.4 or later for apps added to the iOS and iPadOS Home Screen. Otherwise the switch is disabled and explains why. |
 | Keep screen on | While an article is open in the reader the screen stays awake. Turn it off in **Reading preferences**. On phones it applies only while the reader is showing. | Browsers with the Screen Wake Lock API (Chromium, Safari 16.4 or later, Firefox). Otherwise the option is hidden. |
@@ -82,7 +84,7 @@ An installed OpenHorizon connects to the operating system where the browser supp
 
 ### Why `web+rss:` and not `feed:`
 
-Browsers do not let a web page register the `feed:` scheme, so OpenHorizon registers `web+rss:`. Links that arrive as text in the app are converted, however they are written: `feed://example.com/feed.xml` and `feed:https://example.com/feed.xml` (pasted, shared, or typed into **Add feed**) both become `https://` addresses.
+Browsers do not let a web page register the `feed:` scheme, so Feedalcove registers `web+rss:`. Links that arrive as text in the app are converted, however they are written: `feed://example.com/feed.xml` and `feed:https://example.com/feed.xml` (pasted, shared, or typed into **Add feed**) both become `https://` addresses.
 
 ### Launch links
 
@@ -103,7 +105,7 @@ The app asks the browser to keep its data (persistent storage), at most once eve
 
 ## Feeds and CORS
 
-Browsers block most feed requests made across websites (CORS), so OpenHorizon has to fetch feeds through a route that allows them. It tries each route in order and stops at the first one that works:
+Browsers block most feed requests made across websites (CORS), so Feedalcove has to fetch feeds through a route that allows them. It tries each route in order and stops at the first one that works:
 
 1. a direct fetch from your browser,
 2. your own proxy, set with `VITE_CORS_PROXY`,
@@ -145,7 +147,7 @@ wllama (MIT, llama.cpp is MIT) and the SmolLM2 model (Apache-2.0) are not bundle
 
 The interface ships in English, Romanian, Hebrew and Simplified Chinese. Hebrew switches the whole layout to right-to-left. To add your own language:
 
-1. **Settings → Appearance → Translation files → Export English strings** downloads `openhorizon-en.json`: a `meta` object (`name`, BCP 47 `tag`, `direction`) and a flat `messages` object of key → text.
+1. **Settings → Appearance → Translation files → Export English strings** downloads `feedalcove-en.json`: a `meta` object (`name`, BCP 47 `tag`, `direction`) and a flat `messages` object of key → text.
 2. Translate the values. Keep the keys and every `{placeholder}` exactly as they are. Plural keys end in `.one`, `.two`, `.few`, `.many` or `.other`; keep the forms your language needs and drop the rest.
 3. Set `meta.name` (shown in the language picker), `meta.tag` (for example `de` or `pt-BR`, used for dates and plural rules) and `meta.direction` (`ltr` or `rtl`).
 4. **Import translation…** reads the file, switches the app to it and reports how many keys are missing. Missing keys fall back to English, so a partial file works. **Remove custom translation** returns to the bundled languages.
@@ -229,7 +231,7 @@ npm run dev            # development server at http://localhost:5173
 | `npm run typecheck` | Type-check the application code |
 | `npm run build` | Type-check and build for production into `dist/` |
 | `npm run preview` | Serve the production build locally, including `/api/proxy` |
-| `npm run build:pages` | Build for GitHub Pages with base path `/OpenHorizon/` |
+| `npm run build:pages` | Build for GitHub Pages with base path `/Feedalcove/` |
 | `npm run deploy` | Manual fallback: build for Pages and publish `dist/` to the `gh-pages` branch |
 | `npm run proxy` | Run the standalone CORS proxy on port 8787 |
 
@@ -237,7 +239,7 @@ Copy `.env.example` to `.env.local` to configure the app. The variables are:
 
 - `VITE_CORS_PROXY`: your own feed proxy (see [Feeds and CORS](#feeds-and-cors)).
 - `VITE_DISABLE_LOCAL_PROXY`: set to `1` on static hosts without functions. `npm run build:pages` sets it for you.
-- `VITE_BASE`: the public base path, for example `/OpenHorizon/` for a GitHub Pages project site.
+- `VITE_BASE`: the public base path, for example `/Feedalcove/` for a GitHub Pages project site.
 
 **Automatic deployment.** The workflow in `.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies with `npm ci`, runs the type-check and tests, builds with `npm run build:pages`, and publishes `dist/` to GitHub Pages. Enable **Settings → Pages → Build and deployment → GitHub Actions** once for the repository.
 
@@ -252,7 +254,7 @@ Copy `.env.example` to `.env.local` to configure the app. The variables are:
 ## Project structure
 
 ```text
-OpenHorizon/
+Feedalcove/
 ├── public/              static assets, including icons/icon.svg
 ├── src/
 │   ├── app/             application shell and providers
@@ -272,11 +274,11 @@ OpenHorizon/
 
 ## Credits and acknowledgements
 
-OpenHorizon exists because of **Orizont RSS**, a free desktop RSS reader created by **Grigore Frișan**. Its clear layout, reading experience and philosophy of simple, personal feed reading inspired this project. Thank you for making and sharing it.
+Feedalcove exists because of **Orizont RSS**, a free desktop RSS reader created by **Grigore Frișan**. Its clear layout, reading experience and philosophy of simple, personal feed reading inspired this project. Thank you for making and sharing it.
 
 - Original project: [Orizont RSS](https://grifnas.github.io/OrizontRSS/index.en.html) by Grigore Frișan
 
-OpenHorizon also builds on excellent open-source work:
+Feedalcove also builds on excellent open-source work:
 
 - [Lucide](https://lucide.dev/) for icons
 - [Dexie](https://dexie.org/) for IndexedDB storage
@@ -290,4 +292,4 @@ A C# reference copy of a desktop RSS reader is kept in the local `OrizontRSS-mai
 
 ## License
 
-OpenHorizon is free software, licensed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**. See the [LICENSE](LICENSE) file for the full text.
+Feedalcove is free software, licensed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**. See the [LICENSE](LICENSE) file for the full text.

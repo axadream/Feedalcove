@@ -2,7 +2,7 @@ const TRACKING_PARAM = /^utm_/i;
 
 /**
  * App-root URL (honours the deploy base path) with an optional query string.
- * `search` is given without the leading '?', e.g. appUrl('article=42') -> '/OpenHorizon/?article=42'.
+ * `search` is given without the leading '?', e.g. appUrl('article=42') -> '/Feedalcove/?article=42'.
  */
 export function appUrl(search = ''): string {
   return search ? `${import.meta.env.BASE_URL}?${search}` : import.meta.env.BASE_URL;

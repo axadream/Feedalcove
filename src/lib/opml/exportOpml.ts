@@ -55,7 +55,7 @@ export async function exportOpmlWithStats(now: Date = new Date()): Promise<OpmlE
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<opml version="2.0">',
     '  <head>',
-    '    <title>OpenHorizon subscriptions</title>',
+    '    <title>Feedalcove subscriptions</title>',
     `    <dateCreated>${now.toUTCString()}</dateCreated>`,
     '  </head>',
     '  <body>',
@@ -85,7 +85,7 @@ export async function exportOpmlWithStats(now: Date = new Date()): Promise<OpmlE
   };
 }
 
-/** Full OPML document as a string. Caller downloads it as `openhorizon-YYYY-MM-DD.opml`. */
+/** Full OPML document as a string. Caller downloads it as `feedalcove-YYYY-MM-DD.opml`. */
 export async function exportOpml(): Promise<string> {
   return (await exportOpmlWithStats()).xml;
 }

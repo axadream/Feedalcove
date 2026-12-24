@@ -37,7 +37,7 @@ function requestHeaders(ctx: OpenAiContext, accept: string, json: boolean): Reco
   // OpenRouter asks apps to identify themselves (shown on its app rankings and key page).
   if (ctx.config.provider === 'openrouter') {
     if (typeof location !== 'undefined') headers['HTTP-Referer'] = new URL(import.meta.env.BASE_URL, location.origin).href;
-    headers['X-Title'] = 'OpenHorizon';
+    headers['X-Title'] = 'Feedalcove';
   }
   return headers;
 }

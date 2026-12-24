@@ -11,7 +11,7 @@ import type { View } from '@/store/types';
  *   ?url=&text=&title=     share target (manifest share_target, GET)
  *   ?action=add            "Add feed" shortcut
  *   ?action=sync           "Sync feeds" shortcut (refresh all feeds)
- *   ?action=share          "Share app" shortcut (share OpenHorizon itself)
+ *   ?action=share          "Share app" shortcut (share Feedalcove itself)
  *   ?view=unread|favorites smart-view shortcuts
  *   ?code=&state=  OAuth callback (Sign in with OpenRouter, see features/ai/oauth)
  *

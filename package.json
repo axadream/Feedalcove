@@ -1,14 +1,14 @@
 {
-    "name": "openhorizon",
+    "name": "feedalcove",
     "private": false,
-    "version": "0.3.1",
+    "version": "0.4.0",
     "license": "GPL-3.0-or-later",
-    "homepage": "https://axadream.github.io/OpenHorizon/",
+    "homepage": "https://axadream.github.io/Feedalcove/",
     "type": "module",
     "scripts": {
         "dev": "vite",
         "build": "tsc -b && vite build",
-        "build:pages": "cross-env VITE_BASE=/OpenHorizon/ VITE_DISABLE_LOCAL_PROXY=1 vite build",
+        "build:pages": "cross-env VITE_BASE=/Feedalcove/ VITE_DISABLE_LOCAL_PROXY=1 vite build",
         "deploy": "tsc -b && npm run build:pages && gh-pages -d dist --nojekyll",
         "lint": "oxlint",
         "preview": "vite preview",
@@ -61,6 +61,6 @@
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/axadream/OpenHorizon.git"
+        "url": "https://github.com/axadream/Feedalcove.git"
     }
 }

@@ -36,5 +36,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`OpenHorizon proxy listening on http://localhost:${PORT}/api/proxy?url={url}`);
+  console.log(`Feedalcove proxy listening on http://localhost:${PORT}/api/proxy?url={url}`);
 });

@@ -154,7 +154,7 @@ export function AppSettings() {
 
       <div className="flex flex-wrap items-center gap-2">
         <a
-          href="https://github.com/axadream/OpenHorizon"
+          href="https://github.com/axadream/Feedalcove"
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t('settings.githubLabel', { version: __APP_VERSION__ })}

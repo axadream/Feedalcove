@@ -71,7 +71,7 @@ describe('handleProxy validation', () => {
 });
 
 describe('handleProxy forwarding', () => {
-  it('forwards conditional headers, Accept and the OpenHorizon user agent', async () => {
+  it('forwards conditional headers, Accept and the Feedalcove user agent', async () => {
     await handleProxy(
       proxyRequest(FEED, {
         headers: {
@@ -88,7 +88,7 @@ describe('handleProxy forwarding', () => {
     expect(init.headers.Accept).toBe('application/atom+xml');
     expect(init.headers['If-None-Match']).toBe('"abc"');
     expect(init.headers['If-Modified-Since']).toBe('Mon, 01 Jan 2026 00:00:00 GMT');
-    expect(init.headers['User-Agent']).toBe('OpenHorizon/1.0 (+https://github.com/openhorizon)');
+    expect(init.headers['User-Agent']).toBe('Feedalcove/1.0 (+https://github.com/axadream/Feedalcove)');
     expect(init.signal).toBeDefined();
   });
 

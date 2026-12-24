@@ -61,7 +61,7 @@ export function NotificationSettings() {
     try {
       if (!('serviceWorker' in navigator)) throw new Error('Service workers are not available here.');
       const reg = await navigator.serviceWorker.ready;
-      await reg.showNotification('OpenHorizon test', {
+      await reg.showNotification('Feedalcove test', {
         body: 'Notifications are working.',
         icon: `${import.meta.env.BASE_URL}icons/icon-192.png`,
         badge: `${import.meta.env.BASE_URL}icons/icon-192.png`,

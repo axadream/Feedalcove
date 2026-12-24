@@ -1,6 +1,7 @@
 {
-  // Cloudflare Worker config for the OpenHorizon feed proxy (see worker/index.mjs).
+  // Cloudflare Worker config for the Feedalcove feed proxy (see worker/index.mjs).
   "$schema": "node_modules/wrangler/config-schema.json",
+  // The old app name is kept on purpose: a new name would deploy a second Worker at a new URL.
   "name": "openhorizon-proxy",
   "main": "worker/index.mjs",
   "compatibility_date": "2026-01-01",

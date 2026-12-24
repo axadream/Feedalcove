@@ -1,4 +1,4 @@
-# OpenHorizon — Architecture & Implementation Guide
+# Feedalcove — Architecture & Implementation Guide
 
 Status: v1.0 (authoritative). Read together with `docs/DESIGN.md`.
 
@@ -148,7 +148,7 @@ export interface SyncLogEntry {
 ```ts
 import Dexie, { type Table } from 'dexie';
 
-export class OpenHorizonDB extends Dexie {
+export class FeedalcoveDB extends Dexie {
   feeds!: Table<Feed, string>;
   folders!: Table<Folder, string>;
   articles!: Table<Article, string>;
@@ -156,7 +156,7 @@ export class OpenHorizonDB extends Dexie {
   syncLog!: Table<SyncLogEntry, number>;
 
   constructor() {
-    super('openhorizon');
+    super('openhorizon'); // first app name, kept so saved data is still found
     this.version(1).stores({
       feeds:    'id, &url, folderId, [folderId+sortOrder], isFavorite, lastFetchedAt',
       folders:  'id, sortOrder',
@@ -184,7 +184,7 @@ Why these indexes (the coder must use them, not table scans):
 
 `guid` is **unique per feed** (`&[feedId+guid]`), not globally: the same story in two feeds is legitimately two articles with independent read state. The spec's "guid unique" is satisfied at the per-feed level, which is the only level at which it is meaningful.
 
-`src/db/db.ts`: `export const db = new OpenHorizonDB();` — one instance, imported everywhere (including `sw.ts`; Dexie works in workers).
+`src/db/db.ts`: `export const db = new FeedalcoveDB();` — one instance, imported everywhere (including `sw.ts`; Dexie works in workers).
 
 ### 2.2 Settings access — `features/settings/settings.ts`
 
@@ -538,14 +538,14 @@ export function parseOpml(text: string): OpmlResult
 ### 7.2 Export — `exportOpml.ts`
 
 ```ts
-export async function exportOpml(): Promise<string>  // returns XML string; caller downloads as `openhorizon-YYYY-MM-DD.opml` (Blob, type 'text/x-opml')
+export async function exportOpml(): Promise<string>  // returns XML string; caller downloads as `feedalcove-YYYY-MM-DD.opml` (Blob, type 'text/x-opml')
 ```
 Format (exactly):
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <opml version="2.0">
   <head>
-    <title>OpenHorizon subscriptions</title>
+    <title>Feedalcove subscriptions</title>
     <dateCreated>Mon, 10 Nov 2026 12:00:00 GMT</dateCreated>
   </head>
   <body>
@@ -669,7 +669,7 @@ Notes for the coder:
 - `CacheFirst` is only used implicitly by precaching. Do not add runtime caching for article `<img>` beyond the SWR above (quota).
 - `registerType: 'prompt'` in the Vite PWA config; `UpdatePrompt.tsx` uses `useRegisterSW({ onRegisteredSW(url, reg) { /* start hourly reg.update() */ setInterval(() => reg?.update(), 60 * 60 * 1000) } })` and shows a sticky toast "Update available" with action "Reload" → `updateServiceWorker(true)`; `offlineReady` → toast "Ready to work offline".
 - `self.skipWaiting()` on `message {type:'SKIP_WAITING'}` is provided by vite-plugin-pwa's generated glue only in generateSW mode; in injectManifest add it manually: `self.addEventListener('message', e => { if (e.data?.type === 'SKIP_WAITING') self.skipWaiting(); })`. `clientsClaim()` from `workbox-core` after activation.
-- `vite.config.ts` (scaffolding agent): `VitePWA({ strategies: 'injectManifest', srcDir: 'src', filename: 'sw.ts', registerType: 'prompt', injectManifest: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webmanifest}'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 }, manifest: { name: 'OpenHorizon', short_name: 'OpenHorizon', start_url: '/', display: 'standalone', background_color: '#0F1115', theme_color: '#1A1D24', icons: [192, 512, 512-maskable], shortcuts: [{ name: 'Unread', url: '/?view=unread' }] }, devOptions: { enabled: true, type: 'module' } })`. `define: { __APP_VERSION__: JSON.stringify(pkg.version) }`.
+- `vite.config.ts` (scaffolding agent): `VitePWA({ strategies: 'injectManifest', srcDir: 'src', filename: 'sw.ts', registerType: 'prompt', injectManifest: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webmanifest}'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 }, manifest: { name: 'Feedalcove', short_name: 'Feedalcove', start_url: '/', display: 'standalone', background_color: '#0F1115', theme_color: '#1A1D24', icons: [192, 512, 512-maskable], shortcuts: [{ name: 'Unread', url: '/?view=unread' }] }, devOptions: { enabled: true, type: 'module' } })`. `define: { __APP_VERSION__: JSON.stringify(pkg.version) }`.
 
 ---
 
