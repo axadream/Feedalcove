@@ -436,6 +436,19 @@ export const en = {
   'settings.githubLabel': 'Feedalcove on GitHub, version {version}, opens in a new tab',
   'settings.version': 'Version {version}',
 
+  // ---- app updates ----
+  'update.check': 'Check for updates',
+  'update.checking': 'Checking for updates…',
+  'update.available': 'Update available',
+  'update.availableDesc': 'A new version of Feedalcove is ready.',
+  'update.reload': 'Reload',
+  'update.offlineReady': 'Ready to work offline',
+  'update.current': 'Feedalcove is up to date',
+  'update.offline': "You're offline",
+  'update.offlineDesc': 'Reconnect, then check for updates again.',
+  'update.failed': 'Could not check for updates',
+  'update.failedDesc': 'Try again in a few minutes.',
+
   // ---- layout / view names ----
   'view.all': 'All',
   'view.unread': 'Unread',

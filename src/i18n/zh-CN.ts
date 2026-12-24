@@ -424,6 +424,19 @@ export const zhCN: Messages<typeof en> = {
   'settings.githubLabel': 'Feedalcove 的 GitHub 页面，版本 {version}，将在新标签页中打开',
   'settings.version': '版本 {version}',
 
+  // ---- app updates ----
+  'update.check': '检查更新',
+  'update.checking': '正在检查更新…',
+  'update.available': '有可用更新',
+  'update.availableDesc': 'Feedalcove 新版本已就绪。',
+  'update.reload': '重新加载',
+  'update.offlineReady': '已可离线使用',
+  'update.current': 'Feedalcove 已是最新版本',
+  'update.offline': '你已离线',
+  'update.offlineDesc': '请重新连接，然后再次检查更新。',
+  'update.failed': '无法检查更新',
+  'update.failedDesc': '请过几分钟再试。',
+
   // ---- layout / view names ----
   'view.all': '全部',
   'view.unread': '未读',

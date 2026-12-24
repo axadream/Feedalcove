@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Dialog } from '@/components/ui/Dialog';
+import { ToastRegion } from '@/components/ui/Toast';
 import { t, useT } from '@/i18n/i18n';
 import { useDialog } from '@/store/selectors';
 import { useUiStore } from '@/store/uiStore';
@@ -57,7 +58,13 @@ export function SettingsDialog() {
       }}
       title={t('settings.title')}
     >
-      {payload === false ? null : <SettingsBody section={payload.section} />}
+      {payload === false ? null : (
+        <>
+          <SettingsBody section={payload.section} />
+          {/* The modal makes the app's own toast region inert: unclickable and not announced. At the top, so a toast does not cover the update button at the end of the list. */}
+          <ToastRegion className="top-16 bottom-auto md:bottom-auto" />
+        </>
+      )}
     </Dialog>
   );
 }

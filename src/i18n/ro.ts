@@ -446,6 +446,19 @@ export const ro: Messages<typeof en> = {
   'settings.githubLabel': 'Feedalcove pe GitHub, versiunea {version}, se deschide într-un tab nou',
   'settings.version': 'Versiunea {version}',
 
+  // ---- app updates ----
+  'update.check': 'Caută actualizări',
+  'update.checking': 'Se caută actualizări…',
+  'update.available': 'Actualizare disponibilă',
+  'update.availableDesc': 'O versiune nouă de Feedalcove este gata.',
+  'update.reload': 'Reîncarcă',
+  'update.offlineReady': 'Gata de utilizare offline',
+  'update.current': 'Feedalcove este la zi',
+  'update.offline': 'Ești offline',
+  'update.offlineDesc': 'Reconectează-te, apoi caută din nou actualizări.',
+  'update.failed': 'Nu s-au putut căuta actualizări',
+  'update.failedDesc': 'Încearcă din nou peste câteva minute.',
+
   // ---- views ----
   'view.all': 'Toate',
   'view.unread': 'Necitite',
