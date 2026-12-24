@@ -1,6 +1,14 @@
 {
   "model": "opusplan",
   "permissions": {
+        "allow": [
+      "PowerShell(npm run check)",
+      "PowerShell(npm run build)",
+      "PowerShell(npx vitest run *)",
+      "PowerShell(git status *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git log *)"
+    ],
     "deny": [
       "Read(./node_modules/**)",
       "Read(./dist/**)",
