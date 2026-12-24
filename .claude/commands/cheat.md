@@ -12,7 +12,8 @@ Read only `## Current batch` and the first unchecked task in `.claude/state/plan
 - After a batch: `/alepax-devkit:learn`, then `/alepax-devkit:learn trace <slug>`
 - Before a new feature: `/alepax-devkit:module` (what is already built), `/alepax-devkit:cc-prompt issues` (mistakes that repeat)
 - After a feature works: `/alepax-devkit:module save <feature>`
-- Now and then: `/skill-doctor`, `/doctor prompt-audit`, `/usage`
+- Now and then: `/skill-doctor`, `/doctor prompt-audit`, `/usage`; `/fewer-permission-prompts` if Claude keeps asking for approval
+- Improve the skills: `/alepax-devkit:cc-prompt update` or `/alepax-devkit:learn update` (changes nothing without a yes)
 
 ## Cheat card
 1. `/resume-work`: start
