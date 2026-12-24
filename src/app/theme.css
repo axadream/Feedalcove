@@ -16,7 +16,7 @@
   --color-silver:        #C0C7D0;
   --color-text:          #E6EAF0;
   --color-text-muted:    #949CA8;
-  --color-text-faint:    #6B7380;
+  --color-text-faint:    #838B98;
   --color-text-inverse:  #0F1115;
 
   /* ---- Borders ---- */
@@ -385,12 +385,12 @@
   --color-silver: #3B2F22;
   --color-text: #22190F;
   --color-text-muted: #5E4D39;
-  --color-text-faint: #7A6850;
+  --color-text-faint: #6F5E48;
   --color-text-inverse: #FBF6EA;
   --color-border: rgba(60, 40, 20, 0.14);
   --color-border-strong: rgba(60, 40, 20, 0.24);
   --color-border-accent: rgba(138, 75, 18, 0.45);
-  --color-accent: #8A4B12;
+  --color-accent: #844610;
   --color-accent-hover: #9C5A1C;
   --color-accent-active: #6D3A0D;
   --color-accent-soft: rgba(138, 75, 18, 0.12);
@@ -422,7 +422,7 @@
       transparent 1px, transparent 3px),
     linear-gradient(180deg, #FBF6EA 0%, #F1E8D3 55%, #E8DCC1 100%);
   --gradient-card: linear-gradient(160deg, #FBF6EA 0%, #F2E9D5 45%, #EBE0C7 100%);
-  --gradient-accent: linear-gradient(180deg, #A2601F 0%, #8A4B12 60%, #74400F 100%);
+  --gradient-accent: linear-gradient(180deg, #A2601F 0%, #844610 60%, #74400F 100%);
   --gradient-fade-bg: linear-gradient(180deg, rgba(244,236,216,0) 0%, #F4ECD8 100%);
   --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
 }
