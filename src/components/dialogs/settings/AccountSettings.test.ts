@@ -1,0 +1,140 @@
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { db } from '@/db/db';
+import type { AccountProviderId } from '@/db/schema';
+import type { AccountErrorKind, AccountUser } from '@/features/account/account';
+import { getSetting, setSetting } from '@/features/settings/settings';
+import { AccountSettings } from './AccountSettings';
+
+const fake = vi.hoisted(() => ({
+  loaded: 0,
+  signIn: vi.fn<(provider: string) => Promise<void>>(),
+  signOut: vi.fn<() => Promise<void>>(),
+  deleteAccount: vi.fn<() => Promise<void>>(),
+  signInAgainAndDelete: vi.fn<() => Promise<void>>(),
+}));
+
+/** An error the fake module sorts by its message. */
+const failure = (kind: AccountErrorKind) => new Error(kind);
+
+vi.mock('@/features/account/account', () => {
+  fake.loaded += 1;
+  return {
+    watchAccount: (onChange: (user: AccountUser | null) => void) => {
+      void getSetting('accountProvider').then((provider) =>
+        onChange(provider === '' ? null : { provider, email: 'a@example.com' }),
+      );
+      return () => undefined;
+    },
+    accountErrorKind: (err: Error) => err.message,
+    signIn: fake.signIn,
+    signOut: fake.signOut,
+    deleteAccount: fake.deleteAccount,
+    signInAgainAndDelete: fake.signInAgainAndDelete,
+  };
+});
+
+let host: HTMLDivElement;
+let root: Root;
+
+const button = (text: string) => {
+  const found = [...host.querySelectorAll('button')].find((b) => b.textContent === text);
+  if (!found) throw new Error(`No button "${text}" in: ${host.textContent}`);
+  return found;
+};
+const press = (text: string) => act(async () => button(text).click());
+/** React applies updates when act() ends, so each try gets its own. */
+const waitFor = (check: () => void) =>
+  vi.waitFor(async () => {
+    await act(async () => undefined);
+    check();
+  });
+
+async function render(search = '', provider: AccountProviderId | '' = ''): Promise<void> {
+  window.history.replaceState(null, '', `/${search}`);
+  await setSetting('accountProvider', provider);
+  await act(async () => root.render(createElement(AccountSettings)));
+}
+
+beforeEach(async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // jsdom has no modal dialogs.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  for (const fn of [fake.signIn, fake.signOut, fake.deleteAccount, fake.signInAgainAndDelete]) fn.mockReset();
+  fake.signIn.mockImplementation((provider) => setSetting('accountProvider', provider as AccountProviderId));
+  for (const fn of [fake.signOut, fake.deleteAccount, fake.signInAgainAndDelete]) {
+    fn.mockImplementation(() => setSetting('accountProvider', ''));
+  }
+  await db.settings.clear();
+  host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+});
+
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  window.history.replaceState(null, '', '/');
+  vi.unstubAllGlobals();
+});
+
+describe('AccountSettings', () => {
+  // First on purpose: a module loads once per file.
+  it('is hidden, and loads no Firebase code, until login is previewed and opened', async () => {
+    await render();
+    expect(host.textContent).toBe('');
+    await render('?account=test');
+    expect(host.textContent).toContain('Not signed in');
+    expect(fake.loaded).toBe(0);
+    await press('Sign in');
+    await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
+    expect(fake.loaded).toBe(1);
+  });
+
+  it('signs in, closes the dialog and moves focus to the status', async () => {
+    await render('?account=test');
+    await press('Sign in');
+    await waitFor(() => expect(button('Continue with GitHub').disabled).toBe(false));
+    await press('Continue with GitHub');
+    expect(fake.signIn).toHaveBeenCalledWith('github.com');
+    await waitFor(() => expect(host.textContent).toContain('Signed in with GitHub'));
+    expect(host.querySelector('dialog')?.open).toBe(false);
+    expect(document.activeElement?.textContent).toContain('Signed in with GitHub');
+  });
+
+  it('says which provider to use when the address already has an account', async () => {
+    fake.signIn.mockRejectedValue(failure('otherProvider'));
+    await render('?account=test');
+    await press('Sign in');
+    await waitFor(() => expect(button('Continue with GitHub').disabled).toBe(false));
+    await press('Continue with GitHub');
+    await waitFor(() => expect(host.querySelector('dialog [role=alert]')?.textContent).toContain('Use Google instead'));
+    expect(host.querySelector('dialog')?.open).toBe(true);
+  });
+
+  it('shows a signed-in user without the preview address, and signs out', async () => {
+    await render('', 'google.com');
+    await waitFor(() => expect(host.textContent).toContain('a@example.com'));
+    await press('Sign out');
+    expect(fake.signOut).toHaveBeenCalled();
+    await waitFor(() => expect(host.textContent).toBe(''));
+  });
+
+  it('asks before it deletes, and signs in again when the sign-in is too old', async () => {
+    fake.deleteAccount.mockRejectedValue(failure('recentLogin'));
+    await render('?account=test', 'google.com');
+    await waitFor(() => expect(button('Delete my account').disabled).toBe(false));
+    await press('Delete my account');
+    expect(fake.deleteAccount).not.toHaveBeenCalled();
+    await press('Confirm delete');
+    await waitFor(() => expect(host.querySelector('[role=alert]')?.textContent).toContain('sign in again'));
+    await press('Sign in again and delete');
+    expect(fake.signInAgainAndDelete).toHaveBeenCalled();
+    await waitFor(() => expect(host.textContent).toContain('Not signed in'));
+  });
+});

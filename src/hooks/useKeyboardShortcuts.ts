@@ -170,7 +170,10 @@ function focusPane(pane: Pane): void {
 /** Esc chain (DESIGN 8.4): dialog, fullscreen, reading slide-over, mobile back one pane, clear search. One step per press. */
 function escapeChain(e: KeyboardEvent): void {
   const s = useUiStore.getState();
-  const dialogOpen = document.querySelector('dialog[open]') !== null || DIALOG_NAMES.some((n) => selectIsDialogOpen(s, n));
+  const openDialogs = document.querySelectorAll('dialog[open]').length;
+  // A dialog on top of another one: the browser closes only the top one (Dialog, onCancel).
+  if (openDialogs > 1) return;
+  const dialogOpen = openDialogs === 1 || DIALOG_NAMES.some((n) => selectIsDialogOpen(s, n));
   if (dialogOpen) {
     e.preventDefault();
     s.closeAllDialogs();

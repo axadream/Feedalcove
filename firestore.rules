@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// Access rules for synced feed lists. Tests: rules-tests/, run by the "rules" job in CI.
+// These rules, not the public web config, protect the data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // One record per user. Everything not listed here is refused, also listing users.
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      // `list` is the feed list as JSON text: rules can limit the length of a text, not the contents of a list.
+      function isValid() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['version', 'updatedAt', 'list'])
+          && data.keys().hasAll(['version', 'updatedAt', 'list'])
+          && data.version == 1
+          && data.updatedAt == request.time
+          && data.list is string
+          && data.list.size() <= 250000;
+      }
+
+      allow get, delete: if isOwner();
+      allow create, update: if isOwner() && isValid();
+    }
+  }
+}

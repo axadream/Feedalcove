@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="What Feedalcove stores, where, and which services it contacts." />
+    <title>Privacy - Feedalcove</title>
+    <link rel="icon" type="image/svg+xml" href="../icons/icon.svg" />
+    <style>
+      :root { color-scheme: dark light; --bg: #0f1115; --text: #e6e8ec; --link: #67e8f9; }
+      @media (prefers-color-scheme: light) { :root { --bg: #ffffff; --text: #1c1f26; --link: #0e6478; } }
+      body {
+        margin: 0 auto;
+        max-width: 42rem;
+        padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem 3rem;
+        background: var(--bg);
+        color: var(--text);
+        font: 1rem/1.6 system-ui, sans-serif;
+      }
+      h1 { font-size: 1.6rem; line-height: 1.3; }
+      h2 { font-size: 1.2rem; margin-top: 2.2rem; }
+      li { margin: 0.4rem 0; }
+      a { color: var(--link); }
+      a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 2px; }
+      nav a { display: inline-flex; align-items: center; min-height: 44px; }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Feedalcove"><a href="../">Open Feedalcove</a></nav>
+    <main>
+      <h1>Privacy</h1>
+      <p>Last changed: 25 December 2026</p>
+      <p>
+        In short: your feeds and articles stay on your device. There are no ads, no analytics and no cookies set by
+        Feedalcove. An account is optional.
+      </p>
+
+      <h2>Who is responsible</h2>
+      <p>
+        Alex Pintea runs Feedalcove at alepax.com. For any question or request about your data, write to
+        <a href="mailto:privacy@alepax.com">privacy@alepax.com</a>.
+      </p>
+
+      <h2>What stays on your device</h2>
+      <p>
+        Your feeds, folders, articles, read and favorite marks, settings, and AI key if you save one are kept in your
+        browser's storage. Settings, Data, "Delete all data" removes the feeds, folders, articles and settings, and signs
+        you out on that device. To remove everything, including the look you chose and cached images, clear the site data
+        for alepax.com in your browser.
+      </p>
+
+      <h2>If you sign in</h2>
+      <p>Signing in is being tested and is not offered to everyone yet. It does not upload your feeds.</p>
+      <ul>
+        <li>
+          <strong>What is stored:</strong> your name, email address and profile picture link, as Google or GitHub share
+          them, which of the two you used, an account number, and when you signed up and last signed in.
+        </li>
+        <li><strong>What is also processed:</strong> your IP address and browser type, to keep sign-in secure.</li>
+        <li><strong>Why:</strong> only to provide the account you asked for.</li>
+        <li>
+          <strong>Where:</strong> Firebase Authentication, a Google service. Google says it runs only from data centers in
+          the United States. See
+          <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a>.
+        </li>
+        <li>
+          <strong>How long:</strong> until you delete the account. Google says it then removes the data from its live and
+          backup systems within 180 days, and keeps logged IP addresses for a few weeks.
+        </li>
+        <li>
+          <strong>How to delete it:</strong> Settings, Account, "Delete my account". You can also ask by email. The feeds
+          on your device stay.
+        </li>
+      </ul>
+      <p>Google or GitHub also learns that you signed in to Feedalcove. Their own privacy policies apply to that.</p>
+
+      <h2>What the app contacts without an account</h2>
+      <p>To show you articles, your browser contacts other services. Like any website, they can see your IP address.</p>
+      <ul>
+        <li><strong>GitHub Pages</strong> delivers the app itself.</li>
+        <li>
+          <strong>The sites you follow</strong> deliver their feeds, articles and images. Feedalcove does not tell image
+          servers which page you are on.
+        </li>
+        <li>
+          <strong>A feed proxy</strong> run for Feedalcove on Cloudflare fetches a feed or page when the site does not let
+          browsers read it directly. It receives the address of that feed or page. Its code keeps no record of requests;
+          Cloudflare processes them as the host.
+        </li>
+        <li>
+          <strong>Public proxies</strong> are tried when that fails: Jina AI (r.jina.ai), AllOrigins, corsproxy.io,
+          CodeTabs and rss2json. They receive the same address. If a feed address contains a private key, they see that too.
+        </li>
+        <li>
+          <strong>Google and DuckDuckGo</strong> deliver site icons. They receive the domain names of the sites you follow.
+        </li>
+        <li>
+          <strong>YouTube</strong> delivers thumbnails, and your channel searches go to it. The video player loads only when
+          you press play.
+        </li>
+      </ul>
+
+      <h2>AI summaries</h2>
+      <p>
+        These are off until you turn them on. With an online AI service, the article text goes to the service you chose,
+        and the app asks you first. With a model on your device, the text stays there; the model may be downloaded from
+        Hugging Face and jsDelivr.
+      </p>
+
+      <h2>Your rights</h2>
+      <p>
+        You can ask to see, correct, export or delete the data about you, or object to its use, by writing to the address
+        above. If you live in the EU, you can also complain to the data protection authority in your country.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        When this page changes, the date at the top changes. Earlier versions are in the
+        <a href="https://github.com/axadream/Feedalcove/commits/main/public/privacy/index.html">public history</a>.
+      </p>
+    </main>
+  </body>
+</html>

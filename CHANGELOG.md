@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - New installs start with 23 feeds in five folders: Feedalcove, News, Tech and science, Christian and AI. Settings, Data, "Remove starter feeds" removes the ones that are left, and can be undone. If you already use Feedalcove, your feeds do not change.
 - Feedalcove has its own feed with the changes in each version: `https://alepax.com/Feedalcove/feed.xml`.
+- A privacy page: https://alepax.com/Feedalcove/privacy/. It says what stays on your device and which services the app contacts.
 - "Check for updates" in Settings, next to the version. It says whether a new version is ready, you are up to date, or the check could not be made.
 
 ### Changed
@@ -24,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Opening an article now always moves focus to its title, so screen readers announce it and read on from there. This includes opening the same article again. Before, focus was often lost on phones, above all with reduced motion turned on. TalkBack and VoiceOver are not tested yet.
 - Closing an article on a phone returns focus to it in the list, or to the next one if it has left the list.
 - The title is read before the source and date, articles use the voice of the feed's language, and image links and YouTube players without a name now have one.
+- Closing the AI consent question in Settings no longer closes Settings too.
 - A playing video no longer carries over to the next video article.
 - Messages shown while Settings is open can now be clicked, and are inside the dialog where screen readers can reach them.
 - The documentation gives the current web address, `https://alepax.com/Feedalcove/`. If you use Ollama with the public site, set `OLLAMA_ORIGINS=https://alepax.com`.

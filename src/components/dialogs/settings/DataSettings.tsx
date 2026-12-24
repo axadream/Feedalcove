@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { CheckCheck, Download, ListX, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { db } from '@/db/db';
+import { clearAccountSession } from '@/features/account/accountSession';
 import { markAllRead, undoMarkAllRead } from '@/features/articles/articleActions';
 import { countStarterFeeds, removeStarterFeeds, restoreStarterFeeds } from '@/features/feeds/starterFeeds';
 import { requestStoragePersistence, useStorageStatus } from '@/features/system/storage';
@@ -166,7 +167,8 @@ export function DataSettings() {
     }
     if (timer.current !== null) window.clearTimeout(timer.current);
     setDeleting(true);
-    Promise.all(db.tables.map((table) => table.clear()))
+    clearAccountSession()
+      .then(() => Promise.all(db.tables.map((table) => table.clear())))
       .then(() => window.location.reload())
       .catch((err: unknown) => {
         setDeleting(false);

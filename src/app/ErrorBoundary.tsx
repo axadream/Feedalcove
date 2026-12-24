@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { DB_NAME } from '@/db/migrations';
+import { clearAccountSession } from '@/features/account/accountSession';
 
 interface ErrorBoundaryProps {
   children?: ReactNode;
@@ -33,11 +34,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       window.setTimeout(() => this.setState({ confirmReset: false }), 5000);
       return;
     }
-    const req = indexedDB.deleteDatabase(DB_NAME);
     const done = () => window.location.reload();
-    req.onsuccess = done;
-    req.onerror = done;
-    req.onblocked = done;
+    const deleteDatabase = () => {
+      const req = indexedDB.deleteDatabase(DB_NAME);
+      req.onsuccess = done;
+      req.onerror = done;
+      req.onblocked = done;
+    };
+    // Also sign out; if that fails, the reset still goes on.
+    clearAccountSession().then(deleteDatabase, deleteDatabase);
   };
 
   render(): ReactNode {

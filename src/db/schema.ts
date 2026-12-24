@@ -119,6 +119,9 @@ export interface AiArticleCache {
   hash: string;
 }
 
+/** Firebase's provider ids. */
+export type AccountProviderId = 'google.com' | 'github.com';
+
 export interface Settings {
   syncFrequency: '15m' | '30m' | '1h' | 'manual';
   notificationsEnabled: boolean;
@@ -160,6 +163,8 @@ export interface Settings {
   aiOpenRouterModel: string;
   /** Show only feeds whose language matches the app language in the feed list. Off = show all. */
   feedLanguageFilter: boolean;
+  /** Who the user signed in with ('' when signed out). No name or email is kept here (features/account). */
+  accountProvider: '' | AccountProviderId;
 }
 
 /**

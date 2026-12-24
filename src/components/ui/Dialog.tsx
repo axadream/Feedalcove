@@ -58,12 +58,14 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(e) => {
+        // React also passes on events from a dialog (or file input) inside this one.
+        if (e.target !== e.currentTarget) return;
         // Escape: let React state decide whether to close.
         e.preventDefault();
         onOpenChange(false);
       }}
-      onClose={() => {
-        if (open) onOpenChange(false);
+      onClose={(e) => {
+        if (open && e.target === e.currentTarget) onOpenChange(false);
       }}
       onPointerDown={(e) => {
         pointerDownOnBackdrop.current = e.target === e.currentTarget;

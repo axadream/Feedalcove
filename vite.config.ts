@@ -177,6 +177,8 @@ export default defineConfig({
         // Temporary, unlinked page for trying out login on real devices.
         'login-test': fileURLToPath(new URL('./login-test/index.html', import.meta.url)),
       },
+      // One named chunk, so the offline cache below can leave it out: only people who sign in need it.
+      output: { codeSplitting: { groups: [{ name: 'firebase', test: /node_modules[\\/]@?firebase[\\/]/ }] } },
     },
   },
   test: {
@@ -196,7 +198,7 @@ export default defineConfig({
       filename: 'sw.ts',
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['login-test/**', 'assets/login-test-*'],
+        globIgnores: ['login-test/**', 'assets/login-test-*', 'assets/firebase-*'],
       },
       devOptions: {
         enabled: true,
