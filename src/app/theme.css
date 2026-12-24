@@ -315,7 +315,9 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Exactly 0: with any longer value every nested element transitions its inherited `visibility` one
+       frame after its parent, and focus() is ignored inside a pane that has just been shown. */
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
   .animate-pulse-dot {

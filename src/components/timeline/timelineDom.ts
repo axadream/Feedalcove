@@ -1,5 +1,8 @@
 /* How code outside a row finds the timeline list and its rows. */
 
+import { neighbourArticleId } from '@/store/selectors';
+import { useUiStore } from '@/store/uiStore';
+
 export const TIMELINE_LIST_ID = 'timeline-list';
 
 /** The one row button in the Tab order. */
@@ -10,6 +13,16 @@ export const rowDomId = (id: string): string => `article-${id}`;
 /** The row's primary button. */
 export function rowButton(id: string): HTMLElement | null {
   return document.getElementById(rowDomId(id))?.querySelector<HTMLElement>('[data-row-main]') ?? null;
+}
+
+/** The open article's row. If it has left the list (read in Unread, for example), the row that took its place. */
+export function openArticleRow(): HTMLElement | null {
+  const id = useUiStore.getState().selectedArticleId;
+  for (const candidate of [id, neighbourArticleId(id, 1), neighbourArticleId(id, -1)]) {
+    const row = candidate === null ? null : rowButton(candidate);
+    if (row) return row;
+  }
+  return document.querySelector<HTMLElement>(ACTIVE_ROW_SELECTOR);
 }
 
 /** Where the action sheet opens when there is no pointer: near the row's left edge, mid height. */

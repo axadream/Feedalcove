@@ -17,11 +17,12 @@ import { readerPrefsToCssVars } from '@/features/reader/readerPrefs';
 import { share } from '@/features/sharing/share';
 import { t, useT } from '@/i18n/i18n';
 import { cn } from '@/lib/cn';
+import { focusWhenReady } from '@/lib/focus';
 import { youTubeVideoIdOf } from '@/lib/youtube';
 import { formatFull } from '@/lib/time';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useWakeLock } from '@/hooks/useWakeLock';
-import { useMobilePane, useReaderFullscreen, useReaderPrefs, useSelectedArticleId } from '@/store/selectors';
+import { useMobilePane, useReaderFullscreen, useReaderOpenSeq, useReaderPrefs, useSelectedArticleId } from '@/store/selectors';
 import { useUiStore } from '@/store/uiStore';
 
 /** Delay before an opened unread article is marked read (DESIGN §6.4). */
@@ -83,20 +84,29 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
     if (articleId) useAiPanelStore.getState().syncArticle(articleId);
   }, [articleId]);
 
-  // New article: scroll to top and move focus to the heading for screen readers. Desktop keeps
-  // focus where it is when it sits in the timeline list, so J/K navigation keeps working.
+  // New article: scroll to top.
   useEffect(() => {
     if (!articleId) return;
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
     setScrolled(false);
     setTextSource('full');
-    const heading = headingRef.current;
-    if (!heading) return;
-    const active = document.activeElement;
-    const inList = active instanceof HTMLElement && active.closest(`#${TIMELINE_LIST_ID}`) !== null;
-    const mobile = window.matchMedia('(max-width: 767.98px)').matches;
-    if (mobile || !inList) heading.focus({ preventScroll: true });
   }, [articleId]);
+
+  // Move focus to the title, so a screen reader announces it and reads on from there: whenever an
+  // article is opened (the same one again included) and, on mobile, whenever this pane comes on screen.
+  // J/K on desktop is not an open: focus stays in the timeline list when it is there.
+  const openSeq = useReaderOpenSeq();
+  const focusedFor = useRef({ articleId: '', openSeq: 0 });
+  useEffect(() => {
+    if (!articleId || articleId !== selectedId || inert) return;
+    const last = focusedFor.current;
+    const opened = last.openSeq !== openSeq;
+    const changed = last.articleId !== articleId;
+    focusedFor.current = { articleId, openSeq };
+    const inList = document.activeElement?.closest(`#${TIMELINE_LIST_ID}`) != null;
+    if (!isMobile && !opened && (!changed || inList)) return;
+    return focusWhenReady(() => headingRef.current, { preventScroll: true });
+  }, [articleId, selectedId, openSeq, inert, isMobile]);
 
   // Auto mark-read: keyed on the article id only, so flipping read state by hand afterwards
   // does not trigger it again. markRead() skips articles that are already read.
@@ -162,24 +172,15 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
         onScroll={onScroll}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 md:px-8 md:py-10"
       >
-        <article id="reader-article" tabIndex={-1} aria-labelledby="reader-title" className="mx-auto w-full outline-none" style={cssVars}>
-          <header className="mx-auto mb-6 max-w-[var(--reader-measure)]">
-            <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-text-muted">
-              <FeedAvatar title={feed?.title ?? ''} src={feed?.faviconUrl} size={16} />
-              <span className="min-w-0 truncate">{feed?.title ?? t('common.unknownFeed')}</span>
-              <span aria-hidden="true">·</span>
-              <time dateTime={new Date(article.publishedAt).toISOString()}>{formatFull(article.publishedAt)}</time>
-              {article.author ? (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="min-w-0 truncate">{article.author}</span>
-                </>
-              ) : null}
-            </div>
+        {/* Keyed: every article gets its own title element, so focusing it is announced. */}
+        <article key={article.id} aria-labelledby="reader-title" className="mx-auto w-full" style={cssVars}>
+          {/* The title comes first in reading order; the source line is only shown above it. */}
+          <header className="mx-auto mb-6 flex max-w-[var(--reader-measure)] flex-col">
             <h1
               id="reader-title"
               ref={headingRef}
               dir="auto"
+              lang={feed?.language}
               tabIndex={-1}
               className="mt-2 font-sans text-2xl font-bold leading-tight tracking-[-0.01em] text-text outline-none lg:text-3xl"
             >
@@ -191,6 +192,18 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
                 article.title
               )}
             </h1>
+            <div className="order-first flex min-w-0 flex-wrap items-center gap-2 text-sm text-text-muted">
+              <FeedAvatar title={feed?.title ?? ''} src={feed?.faviconUrl} size={16} />
+              <span className="min-w-0 truncate">{feed?.title ?? t('common.unknownFeed')}</span>
+              <span aria-hidden="true">·</span>
+              <time dateTime={new Date(article.publishedAt).toISOString()}>{formatFull(article.publishedAt)}</time>
+              {article.author ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="min-w-0 truncate">{article.author}</span>
+                </>
+              ) : null}
+            </div>
             {showHero ? (
               <img
                 src={article.thumbnailUrl}
@@ -210,7 +223,7 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
           ) : null}
 
           {article.fullContent ? <FullArticleToggle value={textSource} onChange={setTextSource} /> : null}
-          <ReaderContent article={article} prefs={prefs} showImages={showImages} useFull={textSource === 'full'} />
+          <ReaderContent article={article} prefs={prefs} showImages={showImages} useFull={textSource === 'full'} lang={feed?.language} />
 
           <footer className="mx-auto mt-10 flex max-w-[var(--reader-measure)] flex-wrap items-center gap-2 border-t border-border pt-6">
             {article.link ? (

@@ -12,6 +12,8 @@ export interface ReaderContentProps {
   showImages: boolean;
   /** Show the stored full article text (when loaded) instead of the feed text. */
   useFull?: boolean;
+  /** Language of the feed, so a screen reader picks the right voice. */
+  lang?: string;
 }
 
 function escapeHtml(text: string): string {
@@ -28,7 +30,7 @@ function escapeHtml(text: string): string {
  * For YouTube video links the privacy-first player sits above the body, and embedded YouTube
  * iframes in the body are dropped so there is only one player.
  */
-export function ReaderContent({ article, prefs, showImages, useFull = false }: ReaderContentProps) {
+export function ReaderContent({ article, prefs, showImages, useFull = false, lang }: ReaderContentProps) {
   const videoId = youTubeVideoIdOf(article.link);
   const body = useFull && article.fullContent ? article.fullContent : article.contentRaw;
   const source = body.trim() ? body : `<p>${escapeHtml(article.summary)}</p>`;
@@ -46,6 +48,7 @@ export function ReaderContent({ article, prefs, showImages, useFull = false }: R
       ) : null}
       <div
         dir="auto"
+        lang={lang}
         className={cn(
           'reader-content',
           // Images, video and embeds are hidden with arbitrary variants. The important modifier is

@@ -396,7 +396,7 @@ Tailwind usage: `ease-standard`, `ease-spring`, `animate-fade-in`, `animate-fade
 ```css
 @media (prefers-reduced-motion: reduce) {
   :root { --duration-instant: 0ms; --duration-fast: 0ms; --duration-base: 0ms; --duration-slow: 0ms; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
   .animate-pulse-dot { animation: none !important; box-shadow: 0 0 0 2px var(--color-accent-glow); } /* static halo replaces pulse */
 }
 ```

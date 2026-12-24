@@ -1,5 +1,5 @@
-import { useEffect, type CSSProperties } from 'react';
-import { ACTIVE_ROW_SELECTOR } from '@/components/timeline/timelineDom';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import { ACTIVE_ROW_SELECTOR, openArticleRow } from '@/components/timeline/timelineDom';
 import { ReaderPane } from '@/components/reader/ReaderPane';
 import { TimelinePane } from '@/components/timeline/TimelinePane';
 import { ActivityBar } from '@/components/layout/ActivityBar';
@@ -26,6 +26,7 @@ import { useMobileHistory } from '@/hooks/useMobileHistory';
 import { useStoragePersistence } from '@/features/system/storage';
 import { t, useT } from '@/i18n/i18n';
 import { cn } from '@/lib/cn';
+import { focusWhenReady } from '@/lib/focus';
 import { toast } from '@/lib/toast';
 import { useMobilePane, useReaderFullscreen, useTimelineOverlay } from '@/store/selectors';
 import { useUiStore } from '@/store/uiStore';
@@ -43,20 +44,28 @@ function paneState(pane: MobilePane, active: MobilePane): PaneState {
   return i < a ? 'left' : 'right';
 }
 
+/*
+ * A pane becomes visible at once when it enters and hidden only when its exit ends. Animating
+ * `visibility` on the way in would keep it hidden until the first animation frame, and focus() on
+ * anything inside a hidden pane is ignored.
+ */
+const ENTER_TRANSITION = 'visible transition-[transform,opacity]';
+const EXIT_TRANSITION = 'invisible transition-[transform,opacity,visibility]';
+
 /* Earlier panes leave towards the start edge, later ones enter from the end edge (mirrored in RTL). */
 const PANE_STATE_CLASS: Record<PaneState, string> = {
-  active: 'z-[var(--z-pane)] translate-x-0 opacity-100 visible pointer-events-auto',
-  left: '-translate-x-[30%] rtl:translate-x-[30%] opacity-0 invisible pointer-events-none',
-  right: 'translate-x-full rtl:-translate-x-full opacity-0 invisible pointer-events-none',
+  active: `z-[var(--z-pane)] translate-x-0 opacity-100 pointer-events-auto ${ENTER_TRANSITION}`,
+  left: `-translate-x-[30%] rtl:translate-x-[30%] opacity-0 pointer-events-none ${EXIT_TRANSITION}`,
+  right: `translate-x-full rtl:-translate-x-full opacity-0 pointer-events-none ${EXIT_TRANSITION}`,
 };
 
 /** Mobile-only absolute stacking classes for a pane; desktop panes lay out in the grid instead. */
 function mobilePaneClass(state: PaneState, fullscreen: boolean): string {
   return cn(
     'absolute inset-x-0 top-0 min-h-0',
-    'transition-[transform,opacity,visibility] duration-[var(--duration-slow)] ease-standard will-change-transform motion-reduce:transition-none',
     fullscreen ? 'bottom-0' : 'bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))]',
     PANE_STATE_CLASS[state],
+    'duration-[var(--duration-slow)] ease-standard will-change-transform motion-reduce:transition-none',
   );
 }
 
@@ -64,10 +73,10 @@ function mobilePaneClass(state: PaneState, fullscreen: boolean): string {
 function readingOverlayClass(open: boolean): string {
   return cn(
     'absolute inset-y-0 start-[var(--nav-w-collapsed)] z-[var(--z-pane)] w-[min(var(--timeline-w),calc(100%-var(--nav-w-collapsed)))] shadow-[var(--shadow-3)]',
-    'transition-[transform,opacity,visibility] duration-[var(--duration-slow)] ease-standard motion-reduce:transition-none',
     open
-      ? 'translate-x-0 opacity-100 visible pointer-events-auto'
-      : 'ltr:-translate-x-full rtl:translate-x-full opacity-0 invisible pointer-events-none',
+      ? `translate-x-0 opacity-100 pointer-events-auto ${ENTER_TRANSITION}`
+      : `ltr:-translate-x-full rtl:translate-x-full opacity-0 pointer-events-none ${EXIT_TRANSITION}`,
+    'duration-[var(--duration-slow)] ease-standard motion-reduce:transition-none',
   );
 }
 
@@ -123,9 +132,18 @@ export function AppShell() {
   // The slide-over takes focus when it opens, so the arrow keys work straight away.
   useEffect(() => {
     if (!reading || !overlayOpen) return;
-    const frame = window.setTimeout(() => document.querySelector<HTMLElement>(ACTIVE_ROW_SELECTOR)?.focus(), 0);
-    return () => window.clearTimeout(frame);
+    return focusWhenReady(() => document.querySelector<HTMLElement>(ACTIVE_ROW_SELECTOR));
   }, [reading, overlayOpen]);
+
+  // Mobile: closing the reader puts focus back on the article that was open.
+  const previousPane = useRef(mobilePane);
+  useEffect(() => {
+    const from = previousPane.current;
+    previousPane.current = mobilePane;
+    if (!isMobile || from !== 'reader' || mobilePane !== 'timeline') return;
+    // The list kept its scroll position, and the pane is still sliding in.
+    return focusWhenReady(openArticleRow, { preventScroll: true });
+  }, [isMobile, mobilePane]);
 
   const navWidth = fullscreen ? 0 : rail ? 64 : 260;
   const timelineWidth = fullscreen || reading ? 0 : tablet ? 340 : wide ? 420 : 380;

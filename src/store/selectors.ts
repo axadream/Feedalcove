@@ -11,6 +11,7 @@ import type { DialogName, DialogSlots, MobilePane, SharePayload, SyncProgress, T
 export const useSelectedArticleId = (): string | null => useUiStore((s) => s.selectedArticleId);
 export const useView = (): View => useUiStore((s) => s.view);
 export const useMobilePane = (): MobilePane => useUiStore((s) => s.mobilePane);
+export const useReaderOpenSeq = (): number => useUiStore((s) => s.readerOpenSeq);
 export const useNavCollapsed = (): boolean => useUiStore((s) => s.navCollapsed);
 export const useReaderFullscreen = (): boolean => useUiStore((s) => s.readerFullscreen);
 export const useTimelineOverlay = (): boolean => useUiStore((s) => s.timelineOverlay);
