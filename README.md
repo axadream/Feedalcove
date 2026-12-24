@@ -129,6 +129,8 @@ VITE_CORS_PROXY=https://openhorizon-proxy.<account>.workers.dev/api/proxy?url={u
 
 For a GitHub Pages build, add the same value as a repository variable named `VITE_CORS_PROXY` under **Settings → Secrets and variables → Actions → Variables**. The deploy workflow passes it to the build. The `{url}` placeholder is replaced with the encoded feed address.
 
+The proxy only answers the app: requests from `https://alepax.com`, from localhost, or from the same host as the proxy. Other callers get a 403 error. If you host the app at another address than its proxy, change `APP_ORIGINS` in `server/proxyHandler.mjs` before you deploy. This keeps other websites out; it is not a login, because a script can forge the headers it checks.
+
 ## AI summaries
 
 Optional, and off until you turn it on in Settings > AI summaries. The reader's **Summarize** button shows a summary, key takeaways and tags for an article.
