@@ -446,6 +446,18 @@ export const he: Messages<typeof en> = {
   'settings.githubLabel': 'Feedalcove ב-GitHub, גרסה {version}, נפתח בכרטיסייה חדשה',
   'settings.version': 'גרסה {version}',
 
+  // ---- app updates ----
+  'update.check': 'בדוק אם יש עדכונים',
+  'update.checking': 'בודק אם יש עדכונים…',
+  'update.available': 'יש עדכון זמין',
+  'update.availableDesc': 'גרסה חדשה של Feedalcove מוכנה.',
+  'update.reload': 'טען מחדש',
+  'update.offlineReady': 'מוכן לעבודה לא מקוונת',
+  'update.current': 'Feedalcove מעודכנת',
+  'update.offlineDesc': 'התחבר שוב, ואז בדוק שוב אם יש עדכונים.',
+  'update.failed': 'לא ניתן היה לבדוק אם יש עדכונים',
+  'update.failedDesc': 'נסה שוב בעוד כמה דקות.',
+
   // ---- layout / view names ----
   'view.all': 'הכול',
   'view.unread': 'לא נקראו',

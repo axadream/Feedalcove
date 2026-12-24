@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- "Check for updates" in Settings, next to the version. It says whether a new version is ready, you are up to date, or the check could not be made.
+
+### Changed
+
+- If you dismiss the "Update available" message, it comes back the next time you open the app, until you reload.
+- The update and offline messages are now translated.
+
+### Fixed
+
+- Messages shown while Settings is open can now be clicked, and are inside the dialog where screen readers can reach them.
+- The documentation gives the current web address, `https://alepax.com/Feedalcove/`. If you use Ollama with the public site, set `OLLAMA_ORIGINS=https://alepax.com`.
+
 ## [0.4.1] - 2026-12-24
 
 ### Fixed

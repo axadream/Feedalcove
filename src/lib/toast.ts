@@ -143,6 +143,8 @@ export const toast = {
       UNDO_DURATION,
     ),
   dismiss,
+  /** True until the toast is dismissed, times out or is pushed out by newer ones. */
+  isShowing: (id: string) => toasts.some((t) => t.id === id && !t.leaving),
   /** Stop the auto-dismiss timer (hover / focus). */
   pause,
   /** Restart the auto-dismiss timer with the remaining time. */
