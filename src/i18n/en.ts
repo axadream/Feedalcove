@@ -444,7 +444,6 @@ export const en = {
   'update.reload': 'Reload',
   'update.offlineReady': 'Ready to work offline',
   'update.current': 'Feedalcove is up to date',
-  'update.offline': "You're offline",
   'update.offlineDesc': 'Reconnect, then check for updates again.',
   'update.failed': 'Could not check for updates',
   'update.failedDesc': 'Try again in a few minutes.',

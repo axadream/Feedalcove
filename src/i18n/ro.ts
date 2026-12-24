@@ -454,7 +454,6 @@ export const ro: Messages<typeof en> = {
   'update.reload': 'Reîncarcă',
   'update.offlineReady': 'Gata de utilizare offline',
   'update.current': 'Feedalcove este la zi',
-  'update.offline': 'Ești offline',
   'update.offlineDesc': 'Reconectează-te, apoi caută din nou actualizări.',
   'update.failed': 'Nu s-au putut căuta actualizări',
   'update.failedDesc': 'Încearcă din nou peste câteva minute.',

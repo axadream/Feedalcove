@@ -454,7 +454,6 @@ export const he: Messages<typeof en> = {
   'update.reload': 'טען מחדש',
   'update.offlineReady': 'מוכן לעבודה לא מקוונת',
   'update.current': 'Feedalcove מעודכנת',
-  'update.offline': 'אין חיבור לאינטרנט',
   'update.offlineDesc': 'התחבר שוב, ואז בדוק שוב אם יש עדכונים.',
   'update.failed': 'לא ניתן היה לבדוק אם יש עדכונים',
   'update.failedDesc': 'נסה שוב בעוד כמה דקות.',

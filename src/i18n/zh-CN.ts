@@ -432,7 +432,6 @@ export const zhCN: Messages<typeof en> = {
   'update.reload': '重新加载',
   'update.offlineReady': '已可离线使用',
   'update.current': 'Feedalcove 已是最新版本',
-  'update.offline': '你已离线',
   'update.offlineDesc': '请重新连接，然后再次检查更新。',
   'update.failed': '无法检查更新',
   'update.failedDesc': '请过几分钟再试。',

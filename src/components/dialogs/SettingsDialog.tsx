@@ -61,7 +61,7 @@ export function SettingsDialog() {
       {payload === false ? null : (
         <>
           <SettingsBody section={payload.section} />
-          {/* The modal makes the app's own toast region inert: unclickable and not announced. At the top, so a toast does not cover the update button at the end of the list. */}
+          {/* The modal makes the app's toast region inert. At the top, clear of the update button. */}
           <ToastRegion className="top-16 bottom-auto md:bottom-auto" />
         </>
       )}

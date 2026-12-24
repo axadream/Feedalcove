@@ -56,6 +56,8 @@ function installSettled(worker: ServiceWorker): Promise<void> {
   });
 }
 
+const failure = (): UpdateCheckResult => (navigator.onLine ? 'failed' : 'offline');
+
 /** Look for a new build now. `ready` means it is downloaded and waiting for a reload. */
 export async function checkForUpdate(): Promise<UpdateCheckResult> {
   try {
@@ -70,11 +72,11 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
     if (installing) {
       await installSettled(installing);
       // The download broke off or the new build is faulty: the old one keeps running.
-      if (installing.state === 'redundant') return navigator.onLine ? 'failed' : 'offline';
+      if (installing.state === 'redundant') return failure();
     }
     return registration.waiting ? 'ready' : 'current';
   } catch {
-    return navigator.onLine ? 'failed' : 'offline';
+    return failure();
   }
 }
 
@@ -114,7 +116,7 @@ export async function checkForUpdateAndReport(): Promise<void> {
       toast.success(t('update.current'), { description: t('settings.version', { version: __APP_VERSION__ }) });
       break;
     case 'offline':
-      toast.warning(t('update.offline'), { description: t('update.offlineDesc') });
+      toast.warning(t('diag.offlineTitle'), { description: t('update.offlineDesc') });
       break;
     case 'failed':
       toast.error(t('update.failed'), { description: t('update.failedDesc') });

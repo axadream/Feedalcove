@@ -186,7 +186,11 @@ describe('update toasts', () => {
   let root: Root;
 
   const count = (text: string) => (host.textContent ?? '').split(text).length - 1;
-  const dismissAll = () => host.querySelectorAll<HTMLButtonElement>('button[aria-label="Dismiss"]').forEach((b) => b.click());
+  const dismissAll = () =>
+    act(() => {
+      host.querySelectorAll<HTMLButtonElement>('button[aria-label="Dismiss"]').forEach((b) => b.click());
+      vi.advanceTimersByTime(200);
+    });
 
   beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -197,10 +201,7 @@ describe('update toasts', () => {
   });
 
   afterEach(() => {
-    act(() => {
-      dismissAll();
-      vi.advanceTimersByTime(200);
-    });
+    dismissAll();
     act(() => root.unmount());
     host.remove();
     vi.unstubAllGlobals();
@@ -212,10 +213,7 @@ describe('update toasts', () => {
       offerUpdate();
     });
     expect(count('Update available')).toBe(1);
-    act(() => {
-      dismissAll();
-      vi.advanceTimersByTime(200);
-    });
+    dismissAll();
     expect(count('Update available')).toBe(0);
     act(() => offerUpdate());
     expect(count('Update available')).toBe(1);
