@@ -89,7 +89,8 @@ registerRoute(
     request.mode === 'navigate' &&
     url.origin === self.location.origin &&
     !url.pathname.startsWith('/api/') &&
-    !url.pathname.endsWith('/feed.xml'),
+    !url.pathname.endsWith('/feed.xml') &&
+    !/\/login-test(\/|$)/.test(url.pathname),
   createHandlerBoundToURL('index.html'),
 );
 
