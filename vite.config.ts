@@ -76,6 +76,19 @@ function changelogFeedPlugin(): Plugin {
   }
 }
 
+/** The login test page installs as its own app: drop the link to the main manifest that VitePWA adds to every page. */
+function loginTestManifestPlugin(): Plugin {
+  return {
+    name: 'oh-login-test-manifest',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html, { path }) =>
+        path.startsWith('/login-test/') ? html.replace(/\s*<link rel="manifest" href="[^"]*manifest\.webmanifest">/, '') : html,
+    },
+  }
+}
+
 /**
  * Installed-app integration (Web App Manifest members beyond the plugin's typed subset). Every URL is
  * built from `base` and resolves inside the scope. Browser support differs: see README "Installing & OS integration".
@@ -157,6 +170,15 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0'),
   },
+  build: {
+    rolldownOptions: {
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        // Temporary, unlinked page for trying out login on real devices.
+        'login-test': fileURLToPath(new URL('./login-test/index.html', import.meta.url)),
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],
@@ -174,6 +196,7 @@ export default defineConfig({
       filename: 'sw.ts',
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['login-test/**', 'assets/login-test-*'],
       },
       devOptions: {
         enabled: true,
@@ -204,5 +227,6 @@ export default defineConfig({
         ],
       },
     }),
+    loginTestManifestPlugin(),
   ],
 })

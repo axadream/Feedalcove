@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Temporary page for the login test (src/loginTest/main.ts). Not linked from the app; remove it once login ships. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0F1115" />
+    <meta name="apple-mobile-web-app-title" content="Login test" />
+    <title>Feedalcove login test</title>
+    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0 auto;
+        max-width: 34rem;
+        padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem 2rem;
+        background: #0f1115;
+        color: #e6e8ec;
+        font: 1rem/1.5 system-ui, sans-serif;
+      }
+      h1 { font-size: 1.4rem; }
+      h2 { font-size: 1.1rem; margin-top: 2rem; }
+      button {
+        display: block;
+        width: 100%;
+        min-height: 48px;
+        margin: 0.6rem 0;
+        border: 1px solid #5b6270;
+        border-radius: 8px;
+        background: #20242c;
+        color: inherit;
+        font: inherit;
+      }
+      button[hidden] { display: none; }
+      button:disabled { opacity: 0.5; }
+      button:focus-visible { outline: 3px solid #22d3ee; outline-offset: 2px; }
+      #status { font-weight: 600; }
+      pre {
+        padding: 0.8rem;
+        border-radius: 8px;
+        background: #181b21;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Feedalcove login test</h1>
+      <p>This page only tests whether signing in works on this device. It saves no feeds.</p>
+      <p id="status" role="status">Loading…</p>
+      <button type="button" id="google" disabled>Sign in with Google</button>
+      <button type="button" id="github" disabled>Sign in with GitHub</button>
+      <button type="button" id="sign-out" hidden>Sign out</button>
+      <button type="button" id="delete" hidden>Delete my test login</button>
+      <h2>Result</h2>
+      <p>Send this text to Alex. It holds no name or email address.</p>
+      <pre id="report" tabindex="0" aria-label="Test result"></pre>
+      <button type="button" id="copy">Copy the result</button>
+    </main>
+    <script type="module" src="/src/loginTest/main.ts"></script>
+  </body>
+</html>
