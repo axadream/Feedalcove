@@ -14,6 +14,7 @@ import { db } from '@/db/db';
 import { useAppearanceSync } from '@/features/appearance/useAppearanceSync';
 import { useAppearanceStore } from '@/features/appearance/appearanceStore';
 import { OPEN_ARTICLE_EVENT } from '@/features/sync/protocol';
+import { useCloudSync } from '@/features/cloudSync/useCloudSync';
 import { useSyncScheduler } from '@/features/sync/scheduler';
 import { useServiceWorkerBridge } from '@/features/sync/swBridge';
 import { useAppBadge } from '@/hooks/useAppBadge';
@@ -90,6 +91,7 @@ export function AppShell() {
   useT(); // re-render the shell when the language changes
   useAppearanceSync();
   useSyncScheduler();
+  useCloudSync();
   useServiceWorkerBridge();
   useBootUrl();
   useLaunchParams();

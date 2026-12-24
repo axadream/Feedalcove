@@ -568,12 +568,26 @@ Escape `&<>"'` in attributes (`lib/text.escapeXml`). Folders sorted by `sortOrde
 
 Login with Firebase Authentication (Google, GitHub, pop-up window). Optional, and hidden until sync ships: Settings shows the Account section only with `?account=test` or when somebody is signed in.
 
-- `account.ts` is the only app module that imports Firebase. `AccountSettings` loads it with `import()` when the sign-in dialog opens or somebody is signed in; the `firebase-*` chunk is left out of the offline cache.
+- Only `account.ts`, `firebaseAuth.ts` and `cloudSync/cloudList.ts` import Firebase. `AccountSettings` loads it with `import()` when the sign-in dialog opens or somebody is signed in; the `firebase-*` chunk is left out of the offline cache.
 - The provider's window must open directly from the click, so the buttons stay disabled until the module has loaded.
 - The setting `accountProvider` remembers that somebody is signed in. Firebase keeps the session in its own database; `clearAccountSession()` empties it for "Delete all data" without loading Firebase.
-- `firestore.rules` allow each user one record at `users/{uid}`. No feed is uploaded yet. CI tests the rules in the emulator (`rules-tests/`).
+- `firestore.rules` allow each user one record at `users/{uid}`. CI tests the rules in the emulator (`rules-tests/`).
 - The service worker never caches Firebase's answers.
 - `public/privacy/index.html` must change with every new service, stored field or upload.
+
+### 7.5 Feed list sync — `features/cloudSync/`
+
+Keeps feeds and folders the same on a user's devices. Off until the user agrees (`SyncConsentDialog`). Not to be confused with `features/sync`, which fetches articles.
+
+- The setting `feedSync` holds the account id, the consent and the `base`: the list as it was after the last sync. `merge.ts` compares base, local and online list. Missing on one side = deleted there; not in the base = new. So there are no tombstones, clocks or offline queue. `Feed.updatedAt` is of no use here: every refresh changes it.
+- Same detail changed on two devices: the one that syncs last wins. A deletion wins over an edit. Titles count only when the user renamed the feed.
+- Feeds match by normalized address, folders by name without case. A renamed folder is a deleted and a new one.
+- `cloudSync.ts` reads, merges and writes in one Firestore transaction, then `applyList.ts` writes to Dexie and merges again what the user changed meanwhile. A crash in between is harmless: the next sync gives the same result.
+- First sync with an existing online list: untouched starter feeds count as part of the base, so the ones not online go; nothing else is removed.
+- A feed removed elsewhere that has saved articles here stays, marked `localOnly`, and is no longer synced.
+- Online list missing although there is a base: sync turns itself off and never uploads the list again by itself.
+- Clear the database only with `clearAllData()` (`db/db.ts`): in several steps, sync could read "no feeds" as "all deleted".
+- Runs in the page only (`useCloudSync`), under a Web Lock. Uses Firestore Lite: no live updates, no second offline copy.
 
 ---
 

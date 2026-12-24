@@ -28,6 +28,8 @@ export interface Feed {
   listKind?: ListKind;
   /** 1 = came with the app on first install (starterFeeds.ts), not chosen by the user. Unindexed. */
   starter?: Flag;
+  /** 1 = removed on another device but kept here for its saved articles; no longer synced (features/cloudSync). Unindexed. */
+  localOnly?: Flag;
   /**
    * BCP 47 language of the feed: declared by the feed (channel language / xml:lang), otherwise
    * detected from article text at sync time (lib/lang/detectLanguage). Undefined when unknown.
@@ -122,6 +124,43 @@ export interface AiArticleCache {
 /** Firebase's provider ids. */
 export type AccountProviderId = 'google.com' | 'github.com';
 
+/** One feed as kept in the user's online list (features/cloudSync). */
+export interface SyncedFeed {
+  url: string;
+  title: string;
+  /** 1 = the user chose the title. Otherwise it comes from the feed and does not count as a change. */
+  renamed: Flag;
+  /** Folder name; null = unfiled. */
+  folder: string | null;
+  favorite: Flag;
+  starter: Flag;
+  order: number;
+}
+
+export interface SyncedFolder {
+  name: string;
+  order: number;
+}
+
+export interface FeedList {
+  feeds: SyncedFeed[];
+  folders: SyncedFolder[];
+}
+
+/** Why the last sync with the online list did not work. */
+export type FeedSyncProblem = 'offline' | 'missing' | 'damaged' | 'newer' | 'tooLong' | 'limit' | 'refused';
+
+/** Sync of the feed list on this device. It belongs to one account: another one has to be asked again. */
+export interface FeedSyncState {
+  uid: string;
+  on: boolean;
+  consentAt: number;
+  /** The list as it was after the last sync; null before the first one. */
+  base: FeedList | null;
+  lastSyncAt: number | null;
+  problem: FeedSyncProblem | null;
+}
+
 export interface Settings {
   syncFrequency: '15m' | '30m' | '1h' | 'manual';
   notificationsEnabled: boolean;
@@ -165,6 +204,8 @@ export interface Settings {
   feedLanguageFilter: boolean;
   /** Who the user signed in with ('' when signed out). No name or email is kept here (features/account). */
   accountProvider: '' | AccountProviderId;
+  /** Sync of the feed list with the account; null until the user agrees to it. */
+  feedSync: FeedSyncState | null;
 }
 
 /**

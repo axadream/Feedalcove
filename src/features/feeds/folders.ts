@@ -7,6 +7,9 @@ function cleanName(name: string): string {
   return clean;
 }
 
+/** Folders with the same key are the same folder. Not toLocaleLowerCase: synced devices with different languages must agree. */
+export const folderKey = (name: string): string => name.toLowerCase();
+
 /**
  * Create a folder, or return the existing one with the same name (case-insensitive).
  * Used by OPML import, so repeated names never duplicate folders.
@@ -14,8 +17,8 @@ function cleanName(name: string): string {
 export async function createFolder(name: string): Promise<Folder> {
   const clean = cleanName(name);
   const all = await db.folders.toArray();
-  const lower = clean.toLocaleLowerCase();
-  const existing = all.find((f) => f.name.toLocaleLowerCase() === lower);
+  const lower = folderKey(clean);
+  const existing = all.find((f) => folderKey(f.name) === lower);
   if (existing) return existing;
 
   const now = Date.now();
@@ -33,8 +36,8 @@ export async function createFolder(name: string): Promise<Folder> {
 
 export async function renameFolder(id: string, name: string): Promise<void> {
   const clean = cleanName(name);
-  const lower = clean.toLocaleLowerCase();
-  const clash = (await db.folders.toArray()).find((f) => f.id !== id && f.name.toLocaleLowerCase() === lower);
+  const lower = folderKey(clean);
+  const clash = (await db.folders.toArray()).find((f) => f.id !== id && folderKey(f.name) === lower);
   if (clash) throw new Error(`A folder named "${clean}" already exists`);
   await db.folders.update(id, { name: clean });
 }

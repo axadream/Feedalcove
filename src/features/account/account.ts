@@ -1,11 +1,10 @@
 /*
- * Login with Firebase Authentication. The only app module that imports Firebase: load it with import(), so
- * people who never sign in do not download it. Page only, never sw.ts.
+ * Login with Firebase Authentication. Imports Firebase: load it with import(), so people who never
+ * sign in do not download it. Page only, never sw.ts.
  */
-import { FirebaseError, initializeApp } from 'firebase/app';
+import { FirebaseError } from 'firebase/app';
 import {
   deleteUser,
-  getAuth,
   GithubAuthProvider,
   GoogleAuthProvider,
   onAuthStateChanged,
@@ -15,10 +14,12 @@ import {
   type User,
 } from 'firebase/auth';
 import type { AccountProviderId } from '@/db/schema';
+import { forgetOnlineList } from '@/features/cloudSync/cloudSync';
 import { getSetting, setSetting } from '@/features/settings/settings';
-import { firebaseConfig } from './firebaseConfig';
+import { auth } from './firebaseAuth';
 
 export interface AccountUser {
+  uid: string;
   provider: AccountProviderId;
   /** null when the provider shares no address (GitHub accounts with a private one). */
   email: string | null;
@@ -40,6 +41,7 @@ const ERROR_KINDS: Record<string, AccountErrorKind> = {
   'auth/cancelled-popup-request': 'closed',
   'auth/user-cancelled': 'closed',
   'auth/network-request-failed': 'offline',
+  unavailable: 'offline',
   'auth/account-exists-with-different-credential': 'otherProvider',
   'auth/user-mismatch': 'otherUser',
   'auth/requires-recent-login': 'recentLogin',
@@ -48,8 +50,6 @@ const ERROR_KINDS: Record<string, AccountErrorKind> = {
 export function accountErrorKind(err: unknown): AccountErrorKind {
   return (err instanceof FirebaseError && ERROR_KINDS[err.code]) || 'unknown';
 }
-
-const auth = getAuth(initializeApp(firebaseConfig));
 
 // Keeps the `accountProvider` setting in step with every change, also one from another tab.
 onAuthStateChanged(auth, (user) => {
@@ -61,7 +61,7 @@ const authProvider = (id: AccountProviderId) =>
 
 function toAccountUser(user: User): AccountUser {
   const provider = user.providerData[0]?.providerId === 'github.com' ? 'github.com' : 'google.com';
-  return { provider, email: user.email };
+  return { uid: user.uid, provider, email: user.email };
 }
 
 /** Reports who is signed in: once when the stored session is read, then on every change. Returns a function that stops it. */
@@ -82,9 +82,15 @@ export async function signOut(): Promise<void> {
   await firebaseSignOut(auth);
 }
 
-/** Deletes the login at Firebase; local feeds stay. Fails with 'recentLogin' when the sign-in is too old. */
+/**
+ * Deletes the online feed list, then the login; local feeds stay. In this order, because nobody could reach the list
+ * without the login. Fails with 'recentLogin' when the sign-in is too old.
+ */
 export async function deleteAccount(): Promise<void> {
-  if (auth.currentUser) await deleteUser(auth.currentUser);
+  const user = auth.currentUser;
+  if (!user) return;
+  await forgetOnlineList(user.uid);
+  await deleteUser(user);
 }
 
 /** For the 'recentLogin' case: signs in again, then deletes. Call it directly from a click. */

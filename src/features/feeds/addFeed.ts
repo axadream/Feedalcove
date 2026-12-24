@@ -10,7 +10,7 @@ import type { ParsedFeed } from '@/lib/parser/types';
 import { detectLanguage, normalizeLanguageTag, sampleFeedText } from '@/lib/lang/detectLanguage';
 import { hostname, normalizeFeedUrl, withWebScheme } from '@/lib/url';
 import { initialFaviconUrl } from './favicon';
-import { createFolder } from './folders';
+import { createFolder, folderKey } from './folders';
 
 export class AlreadySubscribedError extends Error {
   readonly url: string;
@@ -133,6 +133,24 @@ export async function addManualFeedFromXml(
   return feed;
 }
 
+/** Row for a feed known only by address and title (OPML, online list); its first sync fills in the rest. */
+export function feedRow(url: string, title: string, folderId: string | null, sortOrder: number, now: number): Feed {
+  return {
+    id: crypto.randomUUID(),
+    url,
+    title: title || hostname(url) || url,
+    folderId,
+    sortOrder,
+    isFavorite: 0,
+    manual: 0,
+    errorCount: 0,
+    lastError: null,
+    titleCustomized: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 export interface ImportOptions {
   /** xmlUrl values of the feeds to import. Default: all. */
   selected?: readonly string[];
@@ -159,7 +177,7 @@ export async function importOpml(result: OpmlResult, opts: ImportOptions = {}): 
   const total = wanted.length;
 
   const existingUrls = new Set((await db.feeds.toArray()).map((f) => f.url));
-  const foldersBefore = new Set((await db.folders.toArray()).map((f) => f.name.toLocaleLowerCase()));
+  const foldersBefore = new Set((await db.folders.toArray()).map((f) => folderKey(f.name)));
 
   const folderIdByName = new Map<string, string>();
   const addedIds: string[] = [];
@@ -172,7 +190,7 @@ export async function importOpml(result: OpmlResult, opts: ImportOptions = {}): 
     const cached = folderIdByName.get(name);
     if (cached) return cached;
     const folder = await createFolder(name);
-    const key = folder.name.toLocaleLowerCase();
+    const key = folderKey(folder.name);
     if (!foldersBefore.has(key)) {
       foldersCreated++;
       foldersBefore.add(key);
@@ -204,20 +222,7 @@ export async function importOpml(result: OpmlResult, opts: ImportOptions = {}): 
       const folderId = f.folder ? await ensureFolder(f.folder) : null;
 
       const siteUrl = f.htmlUrl || undefined;
-      const feed: Feed = {
-        id: crypto.randomUUID(),
-        url,
-        title: f.title || hostname(url) || url,
-        folderId,
-        sortOrder: now + addedIds.length,
-        isFavorite: 0,
-        manual: 0,
-        errorCount: 0,
-        lastError: null,
-        titleCustomized: 0,
-        createdAt: now,
-        updatedAt: now,
-      };
+      const feed = feedRow(url, f.title, folderId, now + addedIds.length, now);
       if (siteUrl) feed.siteUrl = siteUrl;
       if (opts.starter) feed.starter = 1;
       const favicon = initialFaviconUrl({ siteUrl, url });

@@ -1,10 +1,11 @@
 import starterOpml from '../../../default-feeds.opml?raw';
 import { db } from '@/db/db';
-import type { Folder } from '@/db/schema';
+import type { Feed, Folder } from '@/db/schema';
 import { parseOpml } from '@/lib/opml/parseOpml';
+import { normalizeFeedUrl } from '@/lib/url';
 import { importOpml } from './addFeed';
 import { deleteFolder } from './folders';
-import { removeFeed, restoreFeed, type RemovedFeed } from './removeFeed';
+import { removeFeed, type RemovedFeeds } from './removeFeed';
 
 /**
  * Give a new install its starter feeds. Dexie's `populate` event fires only when the browser database
@@ -31,21 +32,15 @@ export async function countStarterFeeds(): Promise<number> {
   return starterFeeds().count();
 }
 
-/** Everything needed to undo removeStarterFeeds. */
-export interface RemovedStarterFeeds {
-  feeds: RemovedFeed[];
-  folders: Folder[];
-}
-
 /**
  * Unsubscribe from every starter feed that is left. A folder this empties goes too if it still has the
  * name of a starter folder; a renamed folder, or one that holds another feed, stays.
  */
-export async function removeStarterFeeds(): Promise<RemovedStarterFeeds> {
+export async function removeStarterFeeds(): Promise<RemovedFeeds> {
   const starterFolders = new Set(parseOpml(starterOpml).folders);
   return db.transaction('rw', [db.feeds, db.folders, db.articles, db.syncLog, db.deletedArticles], async () => {
     const starters = await starterFeeds().toArray();
-    const removed: RemovedStarterFeeds = { feeds: [], folders: [] };
+    const removed: RemovedFeeds = { feeds: [], folders: [] };
     for (const { id } of starters) {
       const snapshot = await removeFeed(id);
       if (snapshot) removed.feeds.push(snapshot);
@@ -61,10 +56,27 @@ export async function removeStarterFeeds(): Promise<RemovedStarterFeeds> {
   });
 }
 
-/** Undo removeStarterFeeds, all or nothing. Throws AlreadySubscribedError like restoreFeed. */
-export async function restoreStarterFeeds(removed: RemovedStarterFeeds): Promise<void> {
-  await db.transaction('rw', [db.feeds, db.folders, db.articles, db.deletedArticles], async () => {
-    await db.folders.bulkPut(removed.folders);
-    for (const snapshot of removed.feeds) await restoreFeed(snapshot);
-  });
+export async function hasSavedArticles(feedId: string): Promise<boolean> {
+  const saved = db.articles.where('feedId').equals(feedId).filter((a) => a.isReadLater === 1 || a.isFavorite === 1);
+  return (await saved.count()) > 0;
+}
+
+/**
+ * Starter feeds the user has done nothing with: not renamed, moved or marked, and without saved articles.
+ * Also the folders that hold nothing else.
+ */
+export async function untouchedStarters(): Promise<{ feeds: Feed[]; folders: Folder[] }> {
+  const homes = new Map(parseOpml(starterOpml).feeds.map((f) => [normalizeFeedUrl(f.xmlUrl), f.folder]));
+  const [all, folders] = await Promise.all([db.feeds.toArray(), db.folders.toArray()]);
+  const names = new Map(folders.map((f) => [f.id, f.name]));
+  const feeds: Feed[] = [];
+  for (const feed of all) {
+    const inPlace = feed.folderId !== null && names.get(feed.folderId) === homes.get(feed.url);
+    if (feed.starter !== 1 || !inPlace || feed.titleCustomized === 1 || feed.isFavorite === 1) continue;
+    if (!(await hasSavedArticles(feed.id))) feeds.push(feed);
+  }
+  const untouched = new Set(feeds);
+  const used = new Set(feeds.map((f) => f.folderId));
+  const shared = new Set(all.filter((f) => !untouched.has(f)).map((f) => f.folderId));
+  return { feeds, folders: folders.filter((f) => used.has(f.id) && !shared.has(f.id)) };
 }
