@@ -86,7 +86,10 @@ precacheAndRoute(self.__WB_MANIFEST);
 // (youtube-nocookie.com) and any other third-party frame must never be answered from the app shell.
 registerRoute(
   ({ request, url }) =>
-    request.mode === 'navigate' && url.origin === self.location.origin && !url.pathname.startsWith('/api/'),
+    request.mode === 'navigate' &&
+    url.origin === self.location.origin &&
+    !url.pathname.startsWith('/api/') &&
+    !url.pathname.endsWith('/feed.xml'),
   createHandlerBoundToURL('index.html'),
 );
 

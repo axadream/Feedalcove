@@ -26,6 +26,8 @@ export interface Feed {
    * YouTube watch lists. Unindexed, so no Dexie version bump is needed.
    */
   listKind?: ListKind;
+  /** 1 = came with the app on first install (starterFeeds.ts), not chosen by the user. Unindexed. */
+  starter?: Flag;
   /**
    * BCP 47 language of the feed: declared by the feed (channel language / xml:lang), otherwise
    * detected from article text at sync time (lib/lang/detectLanguage). Undefined when unknown.

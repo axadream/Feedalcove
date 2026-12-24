@@ -558,6 +558,12 @@ Format (exactly):
 ```
 Escape `&<>"'` in attributes (`lib/text.escapeXml`). Folders sorted by `sortOrder`, feeds by `[folderId+sortOrder]`. Manual feeds (`manual=1`) are skipped (no URL) — the dialog mentions "{n} manual feeds were not exported".
 
+### 7.3 Starter feeds — `features/feeds/starterFeeds.ts`
+
+- `main.tsx` calls `addStarterFeedsOnFirstInstall()` before the first render. It adds the feeds of `default-feeds.opml` only when Dexie's `populate` event fired, that is when the browser database was just created. An existing database, even with no feeds, is never changed, and "Delete all data" (which empties the tables but keeps the database) does not bring them back. If the database itself is deleted, by the browser or by the reset on the error screen (`app/ErrorBoundary.tsx`), the next start counts as a new install.
+- The feeds carry `starter: 1` (unindexed, no version bump), so `removeStarterFeeds()` never touches a feed the user added, even at the same address.
+- One of them is the app's own `feed.xml`: `lib/changelogFeed.ts` builds it from the released versions in `CHANGELOG.md`, and a plugin in `vite.config.ts` writes it at build time and serves it in dev. The service worker lets visits to `feed.xml` through instead of answering with `index.html`.
+
 ---
 
 ## 8. Sync — `src/features/sync/`

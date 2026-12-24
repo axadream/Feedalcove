@@ -38,6 +38,8 @@ Feedalcove was called OpenHorizon until version 0.4.0.
 - **Dark metallic grey aesthetic**: a `#0F1115` base with brushed-steel gradients, glass highlights and subtle micro-animations. Motion is reduced automatically when your system asks for it.
 - **Responsive layout**: a three-pane view on desktop, a navigation rail on tablet, and a single-pane view with a bottom navigation bar on mobile.
 - **Multiple feed formats**: RSS 2.0, Atom, RSS 1.0 and JSON Feed. Add a feed by direct URL, by pasting its XML, or by website auto-discovery.
+- **Starter feeds**: a new install opens with 23 feeds in five folders, listed in [`default-feeds.opml`](default-feeds.opml). Remove them all at once in Settings, Data. The Anthropic feed is community-made ([Olshansk/rss-feeds](https://github.com/Olshansk/rss-feeds), MIT).
+- **Release notes as a feed**: follow new versions at `https://alepax.com/Feedalcove/feed.xml`.
 - **Organisation**: OPML import and export, folders, favorites, an unread filter and Read Later.
 - **Offline first**: articles are stored locally in IndexedDB (through Dexie), so you can read offline after your first visit.
 - **Background sync**: refresh every 15 minutes, 30 minutes or 1 hour, or sync manually. Periodic Background Sync is used where the browser supports it. Favorite feeds can send system notifications.

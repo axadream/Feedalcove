@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- New installs start with 23 feeds in five folders: Feedalcove, News, Tech and science, Christian and AI. Settings, Data, "Remove starter feeds" removes the ones that are left, and can be undone. If you already use Feedalcove, your feeds do not change.
+- Feedalcove has its own feed with the changes in each version: `https://alepax.com/Feedalcove/feed.xml`.
 - "Check for updates" in Settings, next to the version. It says whether a new version is ready, you are up to date, or the check could not be made.
 
 ### Changed
