@@ -2,6 +2,7 @@ import Dexie from 'dexie';
 import { db } from '@/db/db';
 import type { Article, Feed, SyncLogEntry } from '@/db/schema';
 import { dedupeWithinFetch } from '@/features/articles/dedup';
+import { fitsRetention, withDates } from '@/features/articles/itemDates';
 import { pruneFeed } from '@/features/articles/retention';
 import { toArticle } from '@/features/articles/toArticle';
 import { initialFaviconUrl } from '@/features/feeds/favicon';
@@ -71,10 +72,17 @@ async function writeLog(entry: SyncLogEntry): Promise<void> {
   }
 }
 
+/** True only when the browser is sure there is no connection. */
+export function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
 async function recordFailure(feed: Feed, ctx: SyncFeedContext, startedAt: number, err: unknown): Promise<SyncFeedResult> {
   const message = describeError(err);
   const via = lastAttemptVia(err);
   const finishedAt = Date.now();
+  // Losing the connection is not the feed's fault: it must not add up to a backoff.
+  if (isOffline()) return { feedId: feed.id, status: 'error', newArticles: [], insertedCount: 0, error: message, via };
   try {
     await db.transaction('rw', db.feeds, async () => {
       const current = await db.feeds.get(feed.id);
@@ -130,6 +138,9 @@ export async function syncFeed(feed: Feed, ctx: SyncFeedContext): Promise<SyncFe
     const parsed: ParsedFeed = parseFeed(res.text, res.finalUrl || feed.url);
     const items = dedupeWithinFetch(parsed.items);
     const now = Date.now();
+    // Undated items count as brand new, so only the first ones of the feed (its newest) may be stored:
+    // the rest would otherwise be pruned and come back as "new" on every sync.
+    const candidates = withDates(items, now).filter((c, i) => c.item.publishedAt !== null || i < ctx.retention);
 
     // Written inside the transaction callback; an object keeps TypeScript from narrowing the flags.
     const state: { inserted: Article[]; feedGone: boolean; initialImport: boolean } = {
@@ -146,16 +157,25 @@ export async function syncFeed(feed: Feed, ctx: SyncFeedContext): Promise<SyncFe
       }
       state.initialImport = current.lastSuccessAt === undefined;
 
-      const keys: [string, string][] = items.map((i) => [feed.id, i.guid]);
+      const keys: [string, string][] = candidates.map((c) => [feed.id, c.item.guid]);
       const existing = new Set(
         (await db.articles.where('[feedId+guid]').anyOf(keys).keys()).map((k) => (k as unknown as [string, string])[1]),
       );
       // Articles the user deleted stay deleted: their tombstones are skipped (ARCHITECTURE §2.5).
       const tombstones = await db.deletedArticles.bulkGet(keys);
       const deleted = new Set(keys.filter((_, i) => tombstones[i] !== undefined).map((k) => k[1]));
-      state.inserted = items
-        .filter((i) => !existing.has(i.guid) && !deleted.has(i.guid))
-        .map((i) => toArticle(feed.id, i, now));
+      const fresh = candidates.filter((c) => !existing.has(c.item.guid) && !deleted.has(c.item.guid));
+      // Deleted articles keep their place, so deleting some does not pull in older ones as new.
+      const deletedDates = candidates.filter((c) => deleted.has(c.item.guid)).map((c) => c.publishedAt);
+      const storedDates = (
+        await db.articles
+          .where('[feedId+publishedAt]')
+          .between([feed.id, Dexie.minKey], [feed.id, Dexie.maxKey])
+          .keys()
+      ).map((k) => (k as unknown as [string, number])[1]);
+      state.inserted = fitsRetention(fresh, [...storedDates, ...deletedDates], ctx.retention).map((c) =>
+        toArticle(feed.id, c.item, c.publishedAt, now),
+      );
       if (state.inserted.length > 0) await db.articles.bulkAdd(state.inserted);
 
       const patch: Partial<Feed> = {

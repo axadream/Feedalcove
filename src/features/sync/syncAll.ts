@@ -4,7 +4,7 @@ import { getSetting, setSetting } from '@/features/settings/settings';
 import { ensureXmlEnv } from '@/lib/xml/dom';
 import { createLimiter } from './limit';
 import { showNewArticleNotifications } from './notifications';
-import { syncFeed, type SyncFeedResult } from './syncFeed';
+import { isOffline, syncFeed, type SyncFeedResult } from './syncFeed';
 
 export const SYNC_CONCURRENCY = 4;
 const HOUR_MS = 3_600_000;
@@ -29,6 +29,8 @@ export interface SyncAllResult {
   errorCount: number;
   /** Feeds not fetched because they are under backoff. */
   skipped: number;
+  /** True when nothing was fetched because the device has no connection. */
+  offline: boolean;
 }
 
 /**
@@ -45,10 +47,16 @@ let running: Promise<SyncAllResult> | null = null;
 
 /**
  * Sync feeds with at most SYNC_CONCURRENCY parallel fetches. A call made while a sync is
- * already running in this context returns the running promise instead of starting another.
+ * already running in this context returns the running promise instead of starting another, except
+ * when it names its feeds (one just added, for example): the running sync may not include them, so
+ * the call waits and then syncs them.
  */
 export function syncAll(opts: SyncAllOptions = {}): Promise<SyncAllResult> {
-  if (running) return running;
+  if (running) {
+    if (!opts.feedIds) return running;
+    const next = (): Promise<SyncAllResult> => syncAll(opts);
+    return running.then(next, next);
+  }
   const current = runSyncAll(opts);
   running = current;
   const clear = (): void => {
@@ -67,6 +75,9 @@ async function loadFeeds(feedIds?: string[]): Promise<Feed[]> {
 async function runSyncAll(opts: SyncAllOptions): Promise<SyncAllResult> {
   const origin = opts.origin ?? 'page';
   const startedAt = Date.now();
+  if (isOffline()) {
+    return { startedAt, finishedAt: startedAt, results: [], newArticles: [], errorCount: 0, skipped: 0, offline: true };
+  }
   await ensureXmlEnv();
 
   const retention = await getSetting('retentionPerFeed');
@@ -94,7 +105,9 @@ async function runSyncAll(opts: SyncAllOptions): Promise<SyncAllResult> {
   );
 
   const finishedAt = Date.now();
-  await setSetting('lastSyncAt', finishedAt);
+  // Syncing one feed must not postpone the next automatic sync of the others.
+  const syncable = opts.feedIds ? await db.feeds.filter((f) => f.manual === 0).count() : eligible.length;
+  if (eligible.length === syncable) await setSetting('lastSyncAt', finishedAt);
 
   const newArticles = results.flatMap((r) => r.newArticles);
   try {
@@ -110,5 +123,6 @@ async function runSyncAll(opts: SyncAllOptions): Promise<SyncAllResult> {
     newArticles,
     errorCount: results.filter((r) => r.status === 'error').length,
     skipped,
+    offline: false,
   };
 }

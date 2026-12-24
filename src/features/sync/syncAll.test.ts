@@ -170,6 +170,38 @@ describe('syncAll', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('syncs named feeds after a running sync instead of skipping them', async () => {
+    await db.feeds.add(feedRow({ id: 'a', url: 'https://a.test/feed' }));
+    handler = () => new Response(rss('A', [{ guid: 'x' }]));
+    const first = syncAll();
+    await db.feeds.add(feedRow({ id: 'added', url: 'https://added.test/feed' }));
+    const second = await syncAll({ feedIds: ['added'] });
+    await first;
+    expect(second.results.map((r) => r.feedId)).toEqual(['added']);
+    expect(await db.articles.where('feedId').equals('added').count()).toBe(1);
+  });
+
+  it('stamps lastSyncAt only when every feed was included', async () => {
+    await db.feeds.bulkAdd([
+      feedRow({ id: 'a', url: 'https://a.test/feed' }),
+      feedRow({ id: 'b', url: 'https://b.test/feed' }),
+    ]);
+    handler = () => new Response(rss('A', [{ guid: 'x' }]));
+    await syncAll({ feedIds: ['a'] });
+    expect(await db.settings.get('lastSyncAt')).toBeUndefined();
+    await syncAll({ feedIds: ['a', 'b'] });
+    expect(await db.settings.get('lastSyncAt')).toBeDefined();
+  });
+
+  it('fetches nothing and leaves the feeds alone while offline', async () => {
+    await db.feeds.add(feedRow({ id: 'a', url: 'https://a.test/feed' }));
+    vi.stubGlobal('navigator', { onLine: false });
+    const result = await syncAll();
+    expect(result.offline).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await db.settings.get('lastSyncAt')).toBeUndefined();
+  });
+
   it('calls onProgress once per finished feed, and never when there is nothing to sync', async () => {
     handler = () => new Response(rss('T', [{ guid: 'g1' }]));
     await db.feeds.bulkAdd([

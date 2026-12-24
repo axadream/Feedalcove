@@ -59,12 +59,29 @@ export interface RunFromPageOptions {
   manual?: boolean;
 }
 
+/** Resolves when no sync started by runSyncFromPage is running in this page. */
+function whenIdle(): Promise<void> {
+  return new Promise((resolve) => {
+    const check = (): void => {
+      if (status.running) return;
+      listeners.delete(check);
+      resolve();
+    };
+    listeners.add(check);
+    check();
+  });
+}
+
 /**
  * Run a sync from the page. Only one tab syncs at a time (navigator.locks, ifAvailable),
  * and only one run per page. Resolves null when skipped because another run holds the lock.
+ * Newly added feeds (feedIds without `manual`) are never skipped: they wait for their turn,
+ * and for the connection when the device is offline.
  */
 export async function runSyncFromPage(opts: RunFromPageOptions = {}): Promise<SyncAllResult | null> {
-  if (status.running) return null;
+  const mustRun = opts.feedIds !== undefined && !opts.manual;
+  if (status.running && !mustRun) return null;
+  while (status.running) await whenIdle();
 
   const execute = async (): Promise<SyncAllResult | null> => {
     setStatus({ running: true, progress: { done: 0, total: 0 }, lastError: null });
@@ -83,6 +100,11 @@ export async function runSyncFromPage(opts: RunFromPageOptions = {}): Promise<Sy
           progressActivity.handle.update(done, total, t('activity.syncingFeed', { done, total, percent: pct }));
         },
       });
+      if (result.offline) {
+        if (opts.manual || mustRun) toast.info(t('diag.offlineTitle'));
+        if (mustRun) window.addEventListener('online', () => void runSyncFromPage(opts), { once: true });
+        return result;
+      }
       const failed = result.errorCount;
       const synced = result.results.length;
       progressActivity.handle?.complete(t('plural.synced', { count: synced }));
@@ -114,7 +136,7 @@ export async function runSyncFromPage(opts: RunFromPageOptions = {}): Promise<Sy
   if (typeof navigator === 'undefined' || !navigator.locks) return execute();
 
   let outcome: SyncAllResult | null = null;
-  await navigator.locks.request('oh-sync', { ifAvailable: true }, async (lock) => {
+  await navigator.locks.request('oh-sync', { ifAvailable: !mustRun }, async (lock) => {
     if (!lock) {
       if (opts.manual) toast.info(t('timeline.otherTab'));
       return;

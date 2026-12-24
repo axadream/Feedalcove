@@ -36,6 +36,10 @@ export async function refreshAll(): Promise<void> {
     const result = await syncAll({
       onProgress: (done, total) => useUiStore.getState().setSyncing(true, { done, total }),
     });
+    if (result.offline) {
+      toast.info(t('diag.offlineTitle'));
+      return;
+    }
     useUiStore.getState().setRecentlyFetchedCutoff(result.startedAt);
     if (result.errorCount > 0) {
       toast.error(t('plural.syncFailed', { count: result.errorCount }));
