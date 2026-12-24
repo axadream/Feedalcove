@@ -375,8 +375,8 @@ export async function fetchWithProxy(url: string, opts: FetchOptions = {}): Prom
 Algorithm:
 1. Build attempt list: `['direct', ...getProxies()]` minus skipped (§5.2).
 2. For each attempt: `const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 15000); if (opts.signal) opts.signal.addEventListener('abort', () => ctrl.abort(), { once: true });`
-3. Headers: `Accept: application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml, text/xml, text/html;q=0.8, */*;q=0.5`. Add `If-None-Match`/`If-Modified-Since` **only** when `passesHeaders` (direct/env) and values exist. Do **not** add custom `X-*` headers (they force a CORS preflight that many feed servers fail).
-4. `fetch(target, { method: 'GET', headers, signal: ctrl.signal, mode: 'cors', credentials: 'omit', redirect: 'follow', cache: 'no-store' })`. (`cache: 'no-store'` keeps the browser HTTP cache out; our SW `NetworkFirst` runtime cache handles offline fallback — see §8.4.)
+3. Headers: `Accept: application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml, text/xml, text/html;q=0.8, */*;q=0.5`. Add `If-None-Match`/`If-Modified-Since` **only** when `passesHeaders`, the hop is not direct (so env/local) and values exist: on a direct cross-origin request they force a CORS preflight that many feed servers reject. Do **not** add custom `X-*` headers (they force a CORS preflight that many feed servers fail).
+4. `fetch(target, { method: 'GET', headers, signal: ctrl.signal, mode: 'cors', credentials: 'omit', redirect: 'follow', cache })`. (`cache` is `'no-cache'` on direct, so the browser revalidates its own copy without a preflight, and `'no-store'` on proxies; our SW `NetworkFirst` runtime cache handles offline fallback — see §8.4.)
 5. On `304` → return `{ status: 304, text: '', via, finalUrl: url }`. On `!response.ok` → record failure, continue. On ok: `text = await response.text()`. **Sanity check**: if `text.length === 0`, or (via proxy and text looks like the proxy's own HTML error page: `/^\s*<!doctype html/i.test(text) && !/<(rss|feed|rdf:RDF)\b/i.test(text)` **and** the caller expects a feed) → treat as failure. (Discovery passes `accept: 'text/html,…'` and `expectHtml: true` to bypass this check.)
 6. Record success; return. On exception (`AbortError`, `TypeError` network/CORS): record failure, push to `attempts`, continue. After the loop throw `FetchAllFailedError` with the attempts list (surfaces in the AddFeedDialog error and in `syncLog.error`).
 7. `finally { clearTimeout(t) }`.
@@ -665,7 +665,7 @@ registerRoute(
 );
 ```
 Notes for the coder:
-- `fetchWithProxy` uses `cache: 'no-store'` which bypasses the HTTP cache but **not** the SW; the SW's NetworkFirst gives offline fallback (stale feed text → `parseFeed` → dedup makes re-insert idempotent). `via` is still accurate because the SW returns the cached response for the same proxy URL. 304s are not cached (statuses `[200]`).
+- `fetchWithProxy` uses `cache: 'no-cache'` (direct) or `'no-store'` (proxies), which never serve an unchecked cached copy but do **not** bypass the SW; the SW's NetworkFirst gives offline fallback (stale feed text → `parseFeed` → dedup makes re-insert idempotent). `via` is still accurate because the SW returns the cached response for the same proxy URL. 304s are not cached (statuses `[200]`).
 - `CacheFirst` is only used implicitly by precaching. Do not add runtime caching for article `<img>` beyond the SWR above (quota).
 - `registerType: 'prompt'` in the Vite PWA config; `UpdatePrompt.tsx` uses `useRegisterSW({ onRegisteredSW(url, reg) { /* start hourly reg.update() */ setInterval(() => reg?.update(), 60 * 60 * 1000) } })` and shows a sticky toast "Update available" with action "Reload" → `updateServiceWorker(true)`; `offlineReady` → toast "Ready to work offline".
 - `self.skipWaiting()` on `message {type:'SKIP_WAITING'}` is provided by vite-plugin-pwa's generated glue only in generateSW mode; in injectManifest add it manually: `self.addEventListener('message', e => { if (e.data?.type === 'SKIP_WAITING') self.skipWaiting(); })`. `clientsClaim()` from `workbox-core` after activation.
@@ -751,7 +751,7 @@ AC: `parseFeed` returns the exact normalized shapes for all fixtures (content pr
 
 **Batch 3 — Fetching, discovery, OPML**
 Files: `src/lib/proxy/{proxies,failureMemory,fetchWithProxy}.ts`, `src/lib/discovery/discoverFeeds.ts`, `src/lib/opml/{parseOpml,exportOpml}.ts`, `src/features/feeds/{favicon,addFeed,removeFeed,folders}.ts`, tests with mocked `fetch`.
-AC: `fetchWithProxy` tries direct → env → local → allorigins → corsproxy → codetabs → rss2json in order (mock asserts call order and URL templates exactly as §5.1); aborts after 15 s; honors failure cooldown; sends `If-None-Match` only on direct/env; `discoverFeeds` finds link-tag feeds, resolves relative hrefs, falls back to well-known paths, validates and dedups; `parseOpml` flattens nested folders with ` / `; `exportOpml` output round-trips through `parseOpml`; `addFeedFromUrl` rejects duplicates with `AlreadySubscribedError`.
+AC: `fetchWithProxy` tries direct → env → local → allorigins → corsproxy → codetabs → rss2json in order (mock asserts call order and URL templates exactly as §5.1); aborts after 15 s; honors failure cooldown; sends `If-None-Match` only on env/local; `discoverFeeds` finds link-tag feeds, resolves relative hrefs, falls back to well-known paths, validates and dedups; `parseOpml` flattens nested folders with ` / `; `exportOpml` output round-trips through `parseOpml`; `addFeedFromUrl` rejects duplicates with `AlreadySubscribedError`.
 
 **Batch 4 — Store, live queries, actions**
 Files: `src/store/{uiStore,selectors,types}.ts`, `src/hooks/useLive.ts`, `src/features/articles/{articleQueries,articleActions}.ts`, `src/features/feeds/feedQueries.ts`.
@@ -796,7 +796,7 @@ AC: axe DevTools shows zero serious/critical issues on all three panes and every
 | Sanitize at render, store raw | Sanitize at ingest | SW has no DOM for DOMPurify; sanitizer upgrades apply to old content; render-time cost is negligible for one article. |
 | `@xmldom/xmldom` in the SW, native DOMParser in page | `fast-xml-parser` (different API → two parsers), regex parsing, SW delegating to page only | One parser code path; xmldom is DOM-compatible for the subset we use; only loaded in the SW bundle. Fallback A documented if the dependency is refused. |
 | Native `<dialog>` for modals | headless UI libs | Zero deps, built-in focus trap/Esc/top-layer; styled fully with tokens. |
-| Direct fetch before proxies | Proxy-first | Preserves `ETag` conditional requests and avoids third-party rate limits for CORS-enabled feeds. |
+| Direct fetch before proxies | Proxy-first | The browser revalidates its cached copy, no third party sees the feed address, and it avoids third-party rate limits for CORS-enabled feeds. |
 | `list` of buttons + `aria-current` for the timeline | `role="listbox"` | Touch screen readers cannot move through `aria-activedescendant`, and an option cannot hold the action buttons. Roving tabindex keeps one Tab stop. |
 | Per-feed unique guid | Global unique guid | Same URL in two feeds must be two independent articles. |
 | No virtualization in v1 | react-window | 100-item pages + `content-visibility: auto` are enough; virtualization complicates list semantics and keyboard focus. Revisit if lists exceed ~1k. |

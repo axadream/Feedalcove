@@ -107,17 +107,16 @@ describe('fetchWithProxy order and headers', () => {
     expect(fetchMock.mock.calls[1]?.[0]).toBe(`https://my-proxy.example.com/raw?u=${encodeURIComponent(FEED)}`);
   });
 
-  it('sends conditional headers on direct and local but never on the public proxies', async () => {
+  it('sends conditional headers to our own proxy only, never on direct or the public proxies', async () => {
     const failing = new Set([FEED, LOCAL, JINA, ALLORIGINS_GET]);
     stubFetch((url) => (failing.has(url) ? new Response('x', { status: 500 }) : new Response(RSS)));
     const res = await fetchWithProxy(FEED, { etag: '"abc"', lastModified: 'Mon, 01 Jan 2026 00:00:00 GMT' });
     expect(res.via).toBe('allorigins');
-    for (const url of [FEED, LOCAL]) {
-      const init = callsTo(url)[0]?.[1];
-      expect(init?.headers['If-None-Match']).toBe('"abc"');
-      expect(init?.headers['If-Modified-Since']).toBe('Mon, 01 Jan 2026 00:00:00 GMT');
-    }
-    for (const url of [JINA, ALLORIGINS_GET, ALLORIGINS]) {
+    const local = callsTo(LOCAL)[0]?.[1];
+    expect(local?.headers['If-None-Match']).toBe('"abc"');
+    expect(local?.headers['If-Modified-Since']).toBe('Mon, 01 Jan 2026 00:00:00 GMT');
+    // Direct: any extra header would trigger a CORS preflight that most feed servers reject.
+    for (const url of [FEED, JINA, ALLORIGINS_GET, ALLORIGINS]) {
       const init = callsTo(url)[0]?.[1];
       expect(init?.headers['If-None-Match']).toBeUndefined();
       expect(init?.headers['If-Modified-Since']).toBeUndefined();

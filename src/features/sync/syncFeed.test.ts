@@ -137,7 +137,9 @@ describe('syncFeed', () => {
     const feed = await seedFeed({ etag: '"v1"', lastSuccessAt: 1, errorCount: 2 });
     await db.articles.add(article({ feedId: 'f1', guid: 'g1' }));
     let sentIfNoneMatch: string | undefined;
-    handler = (_url, init) => {
+    // Only our own proxy gets the stored etag; the direct attempt fails here, as it does without CORS.
+    handler = (url, init) => {
+      if (url === URL_FEED) return new Response('x', { status: 500 });
       const headers = init?.headers as Record<string, string> | undefined;
       sentIfNoneMatch = headers?.['If-None-Match'];
       return new Response(null, { status: 304 });
