@@ -273,7 +273,7 @@ export const ArticleRow = memo(function ArticleRow({
             'transition-opacity duration-[var(--duration-instant)] ease-standard',
             'group-hover:opacity-100 group-focus-within:opacity-100',
             'pointer-coarse:static pointer-coarse:flex pointer-coarse:justify-end pointer-coarse:bg-transparent',
-            'pointer-coarse:p-0 pointer-coarse:px-3 pointer-coarse:pb-2 pointer-coarse:opacity-100 pointer-coarse:shadow-none',
+            'pointer-coarse:p-0 pointer-coarse:px-1.5 pointer-coarse:pb-0 pointer-coarse:opacity-100 pointer-coarse:shadow-none',
           )}
         >
           <IconButton
@@ -283,7 +283,7 @@ export const ArticleRow = memo(function ArticleRow({
             icon={Star}
             active={favorite}
             pressed={favorite}
-            className={cn(favorite && '[&>svg]:fill-current')}
+            className={cn('pointer-coarse:h-11 pointer-coarse:w-11', favorite && '[&>svg]:fill-current')}
             onClick={() => onToggleFavorite(id)}
           />
           <IconButton
@@ -293,7 +293,7 @@ export const ArticleRow = memo(function ArticleRow({
             icon={Bookmark}
             active={readLater}
             pressed={readLater}
-            className={cn(readLater && '[&>svg]:fill-current')}
+            className={cn('pointer-coarse:h-11 pointer-coarse:w-11', readLater && '[&>svg]:fill-current')}
             onClick={() => onToggleReadLater(id)}
           />
           <IconButton

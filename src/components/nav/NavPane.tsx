@@ -378,8 +378,8 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
                         onRenameCancel={() => setRenamingFolderId(null)}
                       />
                       {expanded && kids.length > 0 ? (
-                        <li role="none">
-                          <ul id={childrenId} role="group" aria-label={t('nav.folderFeeds', { name: folder.name })} className="flex flex-col gap-0.5">
+                        <li>
+                          <ul id={childrenId} role="list" aria-label={t('nav.folderFeeds', { name: folder.name })} className="flex flex-col gap-0.5">
                             {kids.map((feed) => renderFeed(feed, 1, folder.id))}
                           </ul>
                         </li>

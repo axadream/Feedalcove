@@ -34,7 +34,7 @@ export interface ReaderToolbarProps {
 }
 
 const LINK_CLASS =
-  'focus-ring inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-text-muted transition-[background-color,color] duration-[var(--duration-instant)] ease-standard hover:bg-card hover:text-text';
+  'focus-ring inline-flex h-8 w-8 pointer-coarse:h-11 shrink-0 items-center justify-center rounded-sm text-text-muted transition-[background-color,color] duration-[var(--duration-instant)] ease-standard hover:bg-card hover:text-text';
 
 /** Arrow keys move between toolbar controls (WAI-ARIA toolbar pattern). Inverted in RTL. */
 function onToolbarKey(e: KeyboardEvent<HTMLDivElement>): void {
@@ -94,6 +94,8 @@ export function ReaderToolbar({
       aria-label={t('reader.toolbar')}
       onKeyDown={onToolbarKey}
       className={cn(
+        // Touch: 44 px tall and still 32 px wide, so ten buttons fit a 360 px phone.
+        '[&_button]:pointer-coarse:h-11 [&_button]:pointer-coarse:w-8',
         'flex h-[var(--toolbar-h)] shrink-0 items-center gap-1 border-b border-border px-2',
         'transition-[background-color,box-shadow] duration-[var(--duration-base)] ease-standard',
         scrolled ? 'glass' : 'steel',

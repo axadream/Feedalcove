@@ -40,7 +40,7 @@ Required palette (given): `#0F1115` bg, `#1A1D24` panel, `#2A2E39` card, `#C0C7D
   --color-silver:        #C0C7D0;   /* default body text */
   --color-text:          #E6EAF0;   /* headings, article titles, high-emphasis */
   --color-text-muted:    #949CA8;   /* secondary: feed names, timestamps, snippets (>= 4.5:1 on card) */
-  --color-text-faint:    #6B7380;   /* tertiary/decorative only (placeholders, disabled); not for essential info */
+  --color-text-faint:    #838B98;   /* tertiary: section labels, hints, placeholders; at least 4.5:1 on bg, panel and panel-raised */
   --color-text-inverse:  #0F1115;   /* text on accent-filled surfaces */
 
   /* ---- Borders ---- */
