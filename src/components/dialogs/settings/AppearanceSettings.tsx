@@ -145,7 +145,7 @@ function TranslationTools({ pack, onPackChange }: { pack: CustomLocalePack | nul
     const url = URL.createObjectURL(new Blob([buildExportFile()], { type: 'application/json;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'openhorizon-en.json';
+    a.download = 'feedalcove-en.json';
     document.body.append(a);
     a.click();
     a.remove();

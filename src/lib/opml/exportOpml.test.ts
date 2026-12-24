@@ -33,7 +33,7 @@ describe('exportOpml', () => {
 
     const xml = await exportOpml();
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<opml version="2.0">')).toBe(true);
-    expect(xml).toContain('<title>OpenHorizon subscriptions</title>');
+    expect(xml).toContain('<title>Feedalcove subscriptions</title>');
     expect(xml).toContain('<outline text="News &amp; &quot;Tech&quot;" title="News &amp; &quot;Tech&quot;">');
     expect(xml).toContain('text="A &lt;one&gt;"');
     expect(xml.indexOf('xmlUrl="https://b.test/rss"')).toBeGreaterThan(xml.indexOf('</outline>'));

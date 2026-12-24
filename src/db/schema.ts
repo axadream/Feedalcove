@@ -187,7 +187,7 @@ export interface SyncLogEntry {
   origin: 'page' | 'sw';
 }
 
-export class OpenHorizonDB extends Dexie {
+export class FeedalcoveDB extends Dexie {
   feeds!: Table<Feed, string>;
   folders!: Table<Folder, string>;
   articles!: Table<Article, string>;

@@ -1,10 +1,18 @@
 # Changelog
 
-All notable changes to OpenHorizon are documented in this file.
+All notable changes to Feedalcove (called OpenHorizon before 0.4.0) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-12-24
+
+### Changed
+
+- OpenHorizon is now called **Feedalcove**. Only the name and the web address change. Your feeds, articles and settings stay in your browser.
+- The app moves to `/Feedalcove/`. The old address sends you to the new one. If you installed the app, you can install it again from the new address. On iPhone and iPad each icon keeps its own data, and an OPML export moves only your feeds and folders. Keep the old icon until you no longer need its saved articles.
+- Exported files are now named `feedalcove.opml` and `feedalcove-en.json`. Files you exported before still import.
 
 ## [0.3.1] - 2026-12-03
 
@@ -99,7 +107,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Folders, OPML import and export, offline reading and notifications.
 - Metallic dark interface.
 
-[Unreleased]: https://github.com/axadream/OpenHorizon/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/axadream/Feedalcove/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/axadream/Feedalcove/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/axadream/OpenHorizon/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/axadream/OpenHorizon/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/axadream/OpenHorizon/compare/v0.1.1...v0.2.0

@@ -30,7 +30,7 @@ describe('parseMarkdownLite blocks', () => {
   });
 
   it('drops link reference definitions', () => {
-    const blocks = parseMarkdownLite('Body.\n\n[Unreleased]: https://github.com/axadream/OpenHorizon/compare/v0.1.1...HEAD');
+    const blocks = parseMarkdownLite('Body.\n\n[Unreleased]: https://github.com/axadream/Feedalcove/compare/v0.1.1...HEAD');
     expect(blocks).toHaveLength(1);
     expect(blocks[0]?.type).toBe('paragraph');
   });
@@ -68,7 +68,7 @@ describe('parseInline', () => {
 
 describe('isSafeHref', () => {
   it('allows only absolute http and https URLs', () => {
-    expect(isSafeHref('https://github.com/axadream/OpenHorizon')).toBe(true);
+    expect(isSafeHref('https://github.com/axadream/Feedalcove')).toBe(true);
     expect(isSafeHref('http://example.com')).toBe(true);
     expect(isSafeHref('/relative')).toBe(false);
     expect(isSafeHref('javascript:alert(1)')).toBe(false);

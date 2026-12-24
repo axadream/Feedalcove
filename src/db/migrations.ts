@@ -2,6 +2,7 @@
  * Dexie version chain (ARCHITECTURE §2.1). Each version keeps its own string map; a version
  * block is never edited once shipped. Version 2 adds the `deletedArticles` tombstone table.
  */
+// Keeps the app's first name (OpenHorizon): renaming it would hide every user's saved feeds and articles.
 export const DB_NAME = 'openhorizon';
 
 export const STORES_V1: Record<string, string> = {

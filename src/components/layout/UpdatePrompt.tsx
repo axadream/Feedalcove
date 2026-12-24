@@ -25,7 +25,7 @@ export function UpdatePrompt() {
     if (!needRefresh || shownRef.current) return;
     shownRef.current = true;
     toast.info('Update available', {
-      description: 'A new version of OpenHorizon is ready.',
+      description: 'A new version of Feedalcove is ready.',
       duration: 0,
       action: {
         label: 'Reload',

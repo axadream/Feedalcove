@@ -5,7 +5,7 @@
 
 const TIMEOUT_MS = 15_000;
 const MAX_BYTES = 10 * 1024 * 1024;
-const USER_AGENT = 'OpenHorizon/1.0 (+https://github.com/openhorizon)';
+const USER_AGENT = 'Feedalcove/1.0 (+https://github.com/axadream/Feedalcove)';
 const PRIVATE_IPV4 = [
   /^127\./,
   /^10\./,

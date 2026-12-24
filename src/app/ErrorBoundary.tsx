@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { DB_NAME } from '@/db/migrations';
 
 interface ErrorBoundaryProps {
   children?: ReactNode;
@@ -23,7 +24,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('OpenHorizon render error', error, info.componentStack);
+    console.error('Feedalcove render error', error, info.componentStack);
   }
 
   private reset = () => {
@@ -32,7 +33,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       window.setTimeout(() => this.setState({ confirmReset: false }), 5000);
       return;
     }
-    const req = indexedDB.deleteDatabase('openhorizon');
+    const req = indexedDB.deleteDatabase(DB_NAME);
     const done = () => window.location.reload();
     req.onsuccess = done;
     req.onerror = done;

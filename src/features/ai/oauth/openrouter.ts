@@ -14,7 +14,7 @@ export const OPENROUTER_EXCHANGE_URL = 'https://openrouter.ai/api/v1/auth/keys';
 
 const CODE_MAX_AGE_MS = 10 * 60_000;
 
-/** The app's start URL inside its scope (works for '/' locally and '/OpenHorizon/' on GitHub Pages). */
+/** The app's start URL inside its scope (works for '/' locally and '/Feedalcove/' on GitHub Pages). */
 export function callbackUrl(): string {
   return new URL(import.meta.env.BASE_URL, location.origin).href;
 }

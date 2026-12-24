@@ -1,4 +1,4 @@
-# OpenHorizon — Design System & Component Specification
+# Feedalcove — Design System & Component Specification
 
 Status: v1.0 (authoritative). Read together with `docs/ARCHITECTURE.md`.
 Stack assumptions: Vite + React 18 + TypeScript, Tailwind v4 (`@tailwindcss/vite`), `lucide-react`, `clsx` + `tailwind-merge` (exposed as `cn()` in `src/lib/cn.ts`).
@@ -541,7 +541,7 @@ Props: `className?`, `data-state?`, `inert?` (passed through).
 
 Layout (260px): 
 ```
-header (52px, .steel, hairline-b):  [Rss icon 20px accent] "OpenHorizon" text-lg font-semibold text-text   [IconButton Search (/ shortcut)]
+header (52px, .steel, hairline-b):  [Rss icon 20px accent] "Feedalcove" text-lg font-semibold text-text   [IconButton Search (/ shortcut)]
 body (scroll, p-2):
   <section aria-labelledby="nav-smart">  label "SMART VIEWS"
     NavRow  Inbox      "All"          badge(total unread)
@@ -738,7 +738,7 @@ Header "Settings". Body = vertical sections separated by `hairline-b pb-5 mb-5`,
 2. **Notifications** — `Switch` "Notify about new articles in favorite feeds". When turning on and `Notification.permission === 'default'` → request permission; `'denied'` → switch disabled + helper text "Notifications are blocked in your browser settings". Helper: "Mark a feed as favorite from its menu to get notified." Test button `Button ghost sm Bell "Send test notification"`.
 3. **Appearance** — "Density" Chips: `Comfortable` / `Compact` (icons `Rows3` / `Rows4`). "Reading preferences" → `Button ghost sm Type "Open reading preferences"` (opens popover anchored to it). (Theme is dark-only by design; no light theme toggle in v1.)
 4. **Data** — `Button steel Download "Export OPML"`; `Button steel Upload "Import OPML"` (opens AddFeedDialog on OPML tab); `Button ghost CheckCheck "Mark everything as read"`; `Button danger Trash2 "Delete all data"` (two-step confirm inline: button becomes "Confirm delete" for 5s).
-5. **App** — Install row: if `canInstall` → `Button primary Download "Install OpenHorizon"`; if installed → "Installed" with `Check`. Version `text-xs text-text-faint` (`__APP_VERSION__` define). "Keyboard shortcuts" → expands a `<dl>` two-column table of the map in §8.4 (icon `Keyboard`). Links: "Source / About".
+5. **App** — Install row: if `canInstall` → `Button primary Download "Install Feedalcove"`; if installed → "Installed" with `Check`. Version `text-xs text-text-faint` (`__APP_VERSION__` define). "Keyboard shortcuts" → expands a `<dl>` two-column table of the map in §8.4 (icon `Keyboard`). Links: "Source / About".
 
 ARIA: each control labelled; Switch state announced; Chip groups `role="radiogroup" aria-label`.
 
@@ -777,7 +777,7 @@ Store slice: `toasts: Toast[]` where `Toast = { id: string; tone: 'info'|'succes
 
 Toast: `.glass pointer-events-auto rounded-lg p-3 pl-3 flex gap-3 items-start animate-pop-in border-l-2` with left border color by tone (`border-l-accent` info, `border-l-success`, `border-l-danger`, `border-l-warning`); icon 18px by tone: `Info`, `CircleCheck`, `CircleX`, `AlertTriangle`; title `text-base text-text font-medium`; description `text-sm text-text-muted`; action `Button ghost sm` right; close `IconButton X size sm` (always present). Pauses auto-dismiss on hover/focus. Hitting `Esc` while a toast is focused dismisses it.
 
-Standard toasts used by the app: "Subscribed to {feed}", "Unsubscribed from {feed}" (action Undo, 8s), "Marked {n} as read" (Undo), "Link copied", "Sync failed for {n} feeds" (action "Details" → opens Settings Sync section with syncLog), "Update available" (action "Reload", sticky), "You're offline" (info), "OpenHorizon is ready to work offline".
+Standard toasts used by the app: "Subscribed to {feed}", "Unsubscribed from {feed}" (action Undo, 8s), "Marked {n} as read" (Undo), "Link copied", "Sync failed for {n} feeds" (action "Details" → opens Settings Sync section with syncLog), "Update available" (action "Reload", sticky), "You're offline" (info), "Feedalcove is ready to work offline".
 
 ### 6.13 `EmptyState` — `src/components/ui/EmptyState.tsx`
 
@@ -861,7 +861,7 @@ Brand share icons (X, WhatsApp, Telegram, Reddit, LinkedIn, Facebook) are **not*
 | Pane | Element | Label |
 |---|---|---|
 | Skip link | `<a href="#main">` first in DOM | "Skip to articles" |
-| NavPane | `<nav aria-label="Feeds">` | `h1` "OpenHorizon" (visually the logo text); `h2`s for "Smart views", "Folders" |
+| NavPane | `<nav aria-label="Feeds">` | `h1` "Feedalcove" (visually the logo text); `h2`s for "Smart views", "Folders" |
 | TimelinePane + ReaderPane | one `<main id="main" className="contents">` | — |
 | TimelinePane | `<section aria-labelledby="timeline-title">` with `h2#timeline-title` = view name | |
 | ReaderPane | `<section aria-label="Reader">` → `<article aria-labelledby="reader-title">` with `h1#reader-title`? — Use `h2` for the article title to keep one `h1` per page? Decision: article title is `<h1>`; the logo is `<p>` with `aria-label`. Exactly one `h1` (the current article; when no article, none). | |

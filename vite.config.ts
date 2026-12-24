@@ -47,7 +47,7 @@ function ohProxyPlugin(): Plugin {
   }
 }
 
-/** Public base path: '/' locally, '/OpenHorizon/' for the GitHub Pages build (VITE_BASE). */
+/** Public base path: '/' locally, '/Feedalcove/' for the GitHub Pages build (VITE_BASE). */
 const base = process.env.VITE_BASE ?? '/'
 
 /**
@@ -102,7 +102,7 @@ const installIntegration = {
     {
       name: 'Share app',
       short_name: 'Share',
-      description: 'Share OpenHorizon with someone',
+      description: 'Share Feedalcove with someone',
       url: `${base}?action=share`,
       icons: shortcutIcons,
     },
@@ -153,8 +153,8 @@ export default defineConfig({
         type: 'module',
       },
       manifest: {
-        name: 'OpenHorizon',
-        short_name: 'OpenHorizon',
+        name: 'Feedalcove',
+        short_name: 'Feedalcove',
         description: 'A modern metallic RSS reader',
         theme_color: '#0F1115',
         background_color: '#0F1115',

@@ -51,7 +51,7 @@ export const zhCN: Messages<typeof en> = {
   'pull.release': '松开即可刷新',
   'pull.pull': '下拉刷新',
   'pull.refreshingFeeds': '正在刷新订阅源',
-  'nav.title': 'OpenHorizon',
+  'nav.title': 'Feedalcove',
   'nav.searchFeeds': '搜索订阅源',
   'nav.smartViews': '智能视图',
   'nav.folders': '文件夹',
@@ -414,14 +414,14 @@ export const zhCN: Messages<typeof en> = {
   'settings.app': '应用',
   'settings.install': '安装',
   'settings.installed': '已安装',
-  'settings.installNow': '安装 OpenHorizon',
+  'settings.installNow': '安装 Feedalcove',
   'settings.installIos': '点击“分享”，然后选择“添加到主屏幕”。',
   'settings.installNotOffered': '浏览器尚未提供安装选项。',
-  'settings.installing': '正在安装 OpenHorizon',
+  'settings.installing': '正在安装 Feedalcove',
   'settings.shortcutsShow': '键盘快捷键',
   'settings.shortcutsHide': '隐藏键盘快捷键',
   'settings.whatsNew': '新功能',
-  'settings.githubLabel': 'OpenHorizon 的 GitHub 页面，版本 {version}，将在新标签页中打开',
+  'settings.githubLabel': 'Feedalcove 的 GitHub 页面，版本 {version}，将在新标签页中打开',
   'settings.version': '版本 {version}',
 
   // ---- layout / view names ----
@@ -660,9 +660,9 @@ export const zhCN: Messages<typeof en> = {
 
   // ---- sharing ----
   'share.title': '分享',
-  'share.branded': '通过 OpenHorizon 应用分享 | {title}',
-  'share.appName': 'OpenHorizon',
-  'share.appText': 'OpenHorizon：一款免费、注重隐私且支持离线使用的 RSS 阅读器。',
+  'share.branded': '通过 Feedalcove 应用分享 | {title}',
+  'share.appName': 'Feedalcove',
+  'share.appText': 'Feedalcove：一款免费、注重隐私且支持离线使用的 RSS 阅读器。',
   'share.copyLink': '复制链接',
   'share.copy': '复制',
   'share.copied': '已复制',
@@ -681,7 +681,7 @@ export const zhCN: Messages<typeof en> = {
   'settings.removeTranslation': '移除自定义翻译',
   'settings.translationImported': '已导入翻译“{name}”',
   'settings.translationRemoved': '已移除自定义翻译',
-  'settings.translationInvalid': '此文件不是 OpenHorizon 翻译文件。它需要包含 "meta" 对象和 "messages" 对象。',
+  'settings.translationInvalid': '此文件不是 Feedalcove 翻译文件。它需要包含 "meta" 对象和 "messages" 对象。',
   'settings.translationFailed': '无法导入翻译',
   'plural.missingKeys.other': '缺少 {count} 个键，这些键将使用英文。',
 
