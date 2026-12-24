@@ -77,4 +77,16 @@ describe('sanitizeHtml', () => {
     expect(out).not.toMatch(/<form|<input/i);
     expect(out).toContain('styled');
   });
+
+  it('resolves srcset addresses that contain commas', () => {
+    const cdn = 'https://cdn.example.com/w_424,c_limit,f_auto/photo.jpg';
+    const html = sanitizeHtml(`<img src="/p.jpg" srcset="${cdn} 424w, /big.jpg 848w, /plain.jpg">`, 'https://example.com/post');
+    expect(html).toContain(`srcset="${cdn} 424w, https://example.com/big.jpg 848w, https://example.com/plain.jpg"`);
+  });
+
+  it('handles a hostile srcset quickly', () => {
+    const started = performance.now();
+    sanitizeHtml(`<img src="/p.jpg" srcset="${','.repeat(50_000)}">`, 'https://example.com/post');
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });

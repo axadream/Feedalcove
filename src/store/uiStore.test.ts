@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_READER_PREFS } from '@/features/reader/readerPrefs';
 import { PAGE_SIZE, UI_PERSIST_KEYS, UI_STORAGE_KEY, sanitizeReaderPrefs, useUiStore } from './uiStore';
-import { getTimelineIds, setTimelineIds } from './selectors';
+import { getTimelineIds, neighbourArticleId, setTimelineIds } from './selectors';
 
 const INITIAL = useUiStore.getState();
 
@@ -172,5 +172,42 @@ describe('timeline ids handoff', () => {
     setTimelineIds(['a', 'b']);
     expect(getTimelineIds()).toEqual(['a', 'b']);
     setTimelineIds([]);
+  });
+});
+
+describe('neighbourArticleId', () => {
+  it('moves through the list and stops at both ends', () => {
+    setTimelineIds(['a', 'b', 'c']);
+    expect(neighbourArticleId(null, 1)).toBe('a');
+    expect(neighbourArticleId(null, -1)).toBe('c');
+    expect(neighbourArticleId('b', 1)).toBe('c');
+    expect(neighbourArticleId('c', 1)).toBeNull();
+    expect(neighbourArticleId('a', -1)).toBeNull();
+  });
+
+  it('continues from the old place when the open article left the list', () => {
+    setTimelineIds(['a', 'b', 'c', 'd']);
+    useUiStore.getState().selectArticle('c');
+    setTimelineIds(['a', 'b', 'd']); // c was read in the Unread view
+    expect(neighbourArticleId('c', 1)).toBe('d');
+    expect(neighbourArticleId('c', -1)).toBe('b');
+  });
+
+  it('still finds the neighbour after new articles arrive, and starts over in another list', () => {
+    setTimelineIds(['a', 'b', 'c', 'd']);
+    useUiStore.getState().selectArticle('c');
+    setTimelineIds(['a', 'b', 'd']);
+    setTimelineIds(['new1', 'new2', 'a', 'b', 'd']);
+    expect(neighbourArticleId('c', 1)).toBe('d');
+    setTimelineIds(['x', 'y', 'z']);
+    expect(neighbourArticleId('c', 1)).toBe('x');
+  });
+
+  it('has nowhere to go after the last article left the list', () => {
+    setTimelineIds(['a', 'b']);
+    useUiStore.getState().selectArticle('b');
+    setTimelineIds(['a']);
+    expect(neighbourArticleId('b', 1)).toBeNull();
+    expect(neighbourArticleId('b', -1)).toBe('a');
   });
 });
