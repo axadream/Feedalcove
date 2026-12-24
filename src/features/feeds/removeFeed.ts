@@ -1,5 +1,5 @@
 import { db } from '@/db/db';
-import type { Article, DeletedArticle, Feed } from '@/db/schema';
+import type { Article, DeletedArticle, Feed, Folder } from '@/db/schema';
 import { AlreadySubscribedError } from './addFeed';
 
 /** Everything needed to undo an unsubscribe (Undo toast). */
@@ -8,6 +8,12 @@ export interface RemovedFeed {
   articles: Article[];
   /** Tombstones of deleted articles belonging to the feed (ARCHITECTURE §2.5). */
   tombstones: DeletedArticle[];
+}
+
+/** Everything needed to undo the removal of several feeds and their folders. */
+export interface RemovedFeeds {
+  feeds: RemovedFeed[];
+  folders: Folder[];
 }
 
 /**
@@ -36,5 +42,13 @@ export async function restoreFeed(snapshot: RemovedFeed): Promise<void> {
     await db.feeds.put(snapshot.feed);
     await db.articles.bulkPut(snapshot.articles);
     await db.deletedArticles.bulkPut(snapshot.tombstones);
+  });
+}
+
+/** Undo the removal of several feeds, all or nothing. Throws AlreadySubscribedError like restoreFeed. */
+export async function restoreFeeds(removed: RemovedFeeds): Promise<void> {
+  await db.transaction('rw', [db.feeds, db.folders, db.articles, db.deletedArticles], async () => {
+    await db.folders.bulkPut(removed.folders);
+    for (const snapshot of removed.feeds) await restoreFeed(snapshot);
   });
 }

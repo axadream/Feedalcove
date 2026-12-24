@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { LogIn, LogOut, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import type { AccountProviderId } from '@/db/schema';
+import { Switch } from '@/components/ui/Switch';
+import type { AccountProviderId, FeedSyncState } from '@/db/schema';
 import type { AccountErrorKind, AccountUser } from '@/features/account/account';
 import { isLoginPreview, PROVIDER_NAME } from '@/features/account/accountSession';
+import { turnSyncOff, turnSyncOn } from '@/features/cloudSync/cloudSync';
 import { useSetting } from '@/features/settings/settings';
 import { t, useT } from '@/i18n/i18n';
+import { formatFull } from '@/lib/time';
 import { toast } from '@/lib/toast';
 import { PrivacyLink, SignInDialog } from './SignInDialog';
 import { Row, Section } from './SettingsParts';
+import { SyncConsentDialog } from './SyncConsentDialog';
 
 type AccountModule = typeof import('@/features/account/account');
 
@@ -48,6 +52,65 @@ function errorMessage(kind: AccountErrorKind, tried: string): string {
   return t(`account.error.${kind}`);
 }
 
+function syncText(sync: FeedSyncState | null): string {
+  if (sync?.problem) return t(`cloud.problem.${sync.problem}`);
+  if (!sync?.on) return t('cloud.off');
+  return sync.lastSyncAt ? t('cloud.lastSynced', { time: formatFull(sync.lastSyncAt) }) : t('cloud.first');
+}
+
+/** The switch for syncing the feed list. Turning it on asks for consent first, also right after signing in. */
+function FeedSyncRow({ uid, askNow, onAsked }: { uid: string; askNow: boolean; onAsked(): void }) {
+  useT();
+  const stored = useSetting('feedSync');
+  // Another account's sync says nothing about this one.
+  const sync = stored?.uid === uid ? stored : null;
+  const [asking, setAsking] = useState(false);
+  const labelId = useId();
+  const hintId = useId();
+
+  function close(): void {
+    setAsking(false);
+    onAsked();
+  }
+
+  function change(task: Promise<void>): void {
+    task.catch(() => toast.error(t('settings.saveFailed')));
+  }
+
+  return (
+    <>
+      <Row
+        label={<span id={labelId}>{t('cloud.title')}</span>}
+        hint={
+          <span id={hintId} role="status">
+            {syncText(sync)}
+          </span>
+        }
+      >
+        <label className="inline-flex min-h-11 min-w-11 items-center justify-center">
+          <Switch
+            checked={sync?.on === true}
+            onCheckedChange={(on) => {
+              if (on) setAsking(true);
+              else change(turnSyncOff());
+            }}
+            aria-labelledby={labelId}
+            aria-describedby={hintId}
+          />
+        </label>
+      </Row>
+      <SyncConsentDialog
+        open={asking || (askNow && !sync?.on)}
+        onAccept={() => {
+          change(turnSyncOn(uid));
+          close();
+        }}
+        onDecline={close}
+      />
+    </>
+  );
+}
+
 /** Sign in, sign out, delete the account. Hidden until sync is ready, unless somebody is signed in. */
 export function AccountSettings() {
   useT();
@@ -58,6 +121,7 @@ export function AccountSettings() {
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [signInAgain, setSignInAgain] = useState(false);
+  const [askSync, setAskSync] = useState(false);
   const statusRef = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
 
@@ -139,6 +203,8 @@ export function AccountSettings() {
         </Row>
       </div>
 
+      {user ? <FeedSyncRow uid={user.uid} askNow={askSync && !dialogOpen} onAsked={() => setAskSync(false)} /> : null}
+
       {provider === '' ? null : (
         <Row label={t('account.delete')} hint={t('account.deleteHint')}>
           <Button
@@ -175,10 +241,12 @@ export function AccountSettings() {
         ready={ready}
         busy={busy}
         error={message}
-        onSignIn={(id) =>
-          void run(id, (account) => account.signIn(id), t('account.signedIn', { provider: PROVIDER_NAME[id] }))
-        }
+        onSignIn={(id) => {
+          setAskSync(true);
+          void run(id, (account) => account.signIn(id), t('account.signedIn', { provider: PROVIDER_NAME[id] }));
+        }}
         onClose={() => {
+          setAskSync(false);
           setDialogOpen(false);
           setError(null);
         }}

@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/Button';
 import { db } from '@/db/db';
 import { clearAccountSession } from '@/features/account/accountSession';
 import { markAllRead, undoMarkAllRead } from '@/features/articles/articleActions';
-import { countStarterFeeds, removeStarterFeeds, restoreStarterFeeds } from '@/features/feeds/starterFeeds';
+import { countStarterFeeds, removeStarterFeeds } from '@/features/feeds/starterFeeds';
+import { restoreFeeds } from '@/features/feeds/removeFeed';
 import { requestStoragePersistence, useStorageStatus } from '@/features/system/storage';
 import { t, useT } from '@/i18n/i18n';
 import { formatBytes } from '@/lib/bytes';
@@ -78,7 +79,7 @@ function StarterFeedsRow() {
       toast.undo(t('plural.starterRemoved', { count: removed.feeds.length }), {
         label: t('common.undo'),
         onUndo: () => {
-          restoreStarterFeeds(removed).then(
+          restoreFeeds(removed).then(
             () => toast.success(t('settings.starterRestored')),
             (err: unknown) => toast.error(t('settings.starterRestoreFailed'), { description: errorText(err) }),
           );
@@ -168,7 +169,8 @@ export function DataSettings() {
     if (timer.current !== null) window.clearTimeout(timer.current);
     setDeleting(true);
     clearAccountSession()
-      .then(() => Promise.all(db.tables.map((table) => table.clear())))
+      // All at once: a running feed list sync must never see "no feeds" while it still counts as on.
+      .then(() => db.transaction('rw', db.tables, () => Promise.all(db.tables.map((table) => table.clear()))))
       .then(() => window.location.reload())
       .catch((err: unknown) => {
         setDeleting(false);

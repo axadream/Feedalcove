@@ -32,10 +32,13 @@ vi.mock('firebase/auth', () => ({
   deleteUser: fb.deleteUser,
 }));
 
+const forgetOnlineList = vi.hoisted(() => vi.fn<(uid: string) => Promise<void>>());
+vi.mock('@/features/cloudSync/cloudSync', () => ({ forgetOnlineList }));
+
 const account = await import('./account');
 
-const githubUser = { email: null, providerData: [{ providerId: 'github.com' }] } as unknown as User;
-const googleUser = { email: 'a@example.com', providerData: [{ providerId: 'google.com' }] } as unknown as User;
+const githubUser = { uid: 'u2', email: null, providerData: [{ providerId: 'github.com' }] } as unknown as User;
+const googleUser = { uid: 'u1', email: 'a@example.com', providerData: [{ providerId: 'google.com' }] } as unknown as User;
 const fail = (code: string) => new FirebaseError(code, code);
 
 beforeEach(async () => {
@@ -49,12 +52,12 @@ describe('watchAccount', () => {
     const seen = vi.fn();
     account.watchAccount(seen);
     fb.onChange(googleUser);
-    expect(seen).toHaveBeenLastCalledWith({ provider: 'google.com', email: 'a@example.com' });
+    expect(seen).toHaveBeenLastCalledWith({ uid: 'u1', provider: 'google.com', email: 'a@example.com' });
     await vi.waitFor(async () => expect(await getSetting('accountProvider')).toBe('google.com'));
     expect(JSON.stringify(await db.settings.toArray())).not.toContain('example.com');
 
     fb.onChange(githubUser);
-    expect(seen).toHaveBeenLastCalledWith({ provider: 'github.com', email: null });
+    expect(seen).toHaveBeenLastCalledWith({ uid: 'u2', provider: 'github.com', email: null });
   });
 
   it('forgets the provider when signed out', async () => {
@@ -86,6 +89,22 @@ describe('deleting the account', () => {
     expect(fb.deleteUser).toHaveBeenCalledWith(googleUser);
     expect(await db.folders.count()).toBe(1);
     await db.folders.clear();
+  });
+
+  it('deletes the online feed list before the login', async () => {
+    fb.auth.currentUser = googleUser;
+    const order: string[] = [];
+    forgetOnlineList.mockImplementation(async (uid) => void order.push(`list ${uid}`));
+    fb.deleteUser.mockImplementation(async () => void order.push('login'));
+    await account.deleteAccount();
+    expect(order).toEqual(['list u1', 'login']);
+  });
+
+  it('keeps the login when the online list could not be deleted', async () => {
+    fb.auth.currentUser = googleUser;
+    forgetOnlineList.mockRejectedValue(fail('unavailable'));
+    await expect(account.deleteAccount()).rejects.toThrow('unavailable');
+    expect(fb.deleteUser).not.toHaveBeenCalled();
   });
 
   it('does nothing when nobody is signed in', async () => {

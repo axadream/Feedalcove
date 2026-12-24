@@ -133,6 +133,24 @@ export async function addManualFeedFromXml(
   return feed;
 }
 
+/** Row for a feed known only by address and title (OPML, online list); its first sync fills in the rest. */
+export function feedRow(url: string, title: string, folderId: string | null, sortOrder: number, now: number): Feed {
+  return {
+    id: crypto.randomUUID(),
+    url,
+    title: title || hostname(url) || url,
+    folderId,
+    sortOrder,
+    isFavorite: 0,
+    manual: 0,
+    errorCount: 0,
+    lastError: null,
+    titleCustomized: 0,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
 export interface ImportOptions {
   /** xmlUrl values of the feeds to import. Default: all. */
   selected?: readonly string[];
@@ -204,20 +222,7 @@ export async function importOpml(result: OpmlResult, opts: ImportOptions = {}): 
       const folderId = f.folder ? await ensureFolder(f.folder) : null;
 
       const siteUrl = f.htmlUrl || undefined;
-      const feed: Feed = {
-        id: crypto.randomUUID(),
-        url,
-        title: f.title || hostname(url) || url,
-        folderId,
-        sortOrder: now + addedIds.length,
-        isFavorite: 0,
-        manual: 0,
-        errorCount: 0,
-        lastError: null,
-        titleCustomized: 0,
-        createdAt: now,
-        updatedAt: now,
-      };
+      const feed = feedRow(url, f.title, folderId, now + addedIds.length, now);
       if (siteUrl) feed.siteUrl = siteUrl;
       if (opts.starter) feed.starter = 1;
       const favicon = initialFaviconUrl({ siteUrl, url });

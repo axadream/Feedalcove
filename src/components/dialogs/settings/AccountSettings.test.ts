@@ -9,6 +9,8 @@ import { AccountSettings } from './AccountSettings';
 
 const fake = vi.hoisted(() => ({
   loaded: 0,
+  /** Reports a user to the mounted settings, as Firebase does after signing in. */
+  report: (_user: unknown): void => undefined,
   signIn: vi.fn<(provider: string) => Promise<void>>(),
   signOut: vi.fn<() => Promise<void>>(),
   deleteAccount: vi.fn<() => Promise<void>>(),
@@ -22,8 +24,9 @@ vi.mock('@/features/account/account', () => {
   fake.loaded += 1;
   return {
     watchAccount: (onChange: (user: AccountUser | null) => void) => {
+      fake.report = onChange as typeof fake.report;
       void getSetting('accountProvider').then((provider) =>
-        onChange(provider === '' ? null : { provider, email: 'a@example.com' }),
+        onChange(provider === '' ? null : { uid: 'u1', provider, email: 'a@example.com' }),
       );
       return () => undefined;
     },
@@ -67,7 +70,10 @@ beforeEach(async () => {
     this.open = false;
   };
   for (const fn of [fake.signIn, fake.signOut, fake.deleteAccount, fake.signInAgainAndDelete]) fn.mockReset();
-  fake.signIn.mockImplementation((provider) => setSetting('accountProvider', provider as AccountProviderId));
+  fake.signIn.mockImplementation(async (provider) => {
+    await setSetting('accountProvider', provider as AccountProviderId);
+    fake.report({ uid: 'u1', provider, email: 'a@example.com' });
+  });
   for (const fn of [fake.signOut, fake.deleteAccount, fake.signInAgainAndDelete]) {
     fn.mockImplementation(() => setSetting('accountProvider', ''));
   }
@@ -103,8 +109,37 @@ describe('AccountSettings', () => {
     await press('Continue with GitHub');
     expect(fake.signIn).toHaveBeenCalledWith('github.com');
     await waitFor(() => expect(host.textContent).toContain('Signed in with GitHub'));
-    expect(host.querySelector('dialog')?.open).toBe(false);
+    expect(button('Continue with GitHub').closest('dialog')?.open).toBe(false);
     expect(document.activeElement?.textContent).toContain('Signed in with GitHub');
+  });
+
+  it('asks for consent right after signing in, and syncs only after a yes', async () => {
+    const consent = () => [...host.querySelectorAll('dialog')].find((d) => d.open)?.textContent ?? '';
+    const toggle = () => host.querySelector<HTMLButtonElement>('[role=switch]')!;
+    await render('?account=test');
+    await press('Sign in');
+    await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
+    await press('Continue with Google');
+    await waitFor(() => expect(consent()).toContain('Sync your feeds?'));
+    await press('Not now');
+    expect(consent()).toBe('');
+    expect(await getSetting('feedSync')).toBeNull();
+
+    await act(async () => toggle().click());
+    expect(consent()).toContain('Sync your feeds?');
+    await press('Turn on sync');
+    await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('true'));
+    expect(consent()).toBe('');
+    expect(await getSetting('feedSync')).toMatchObject({ uid: 'u1', on: true, base: null });
+
+    await act(async () => toggle().click());
+    await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('false'));
+  });
+
+  it("does not show another account's sync as this one's", async () => {
+    await setSetting('feedSync', { uid: 'u9', on: true, consentAt: 1, base: null, lastSyncAt: 1, problem: null });
+    await render('', 'google.com');
+    await waitFor(() => expect(host.querySelector('[role=switch]')?.getAttribute('aria-checked')).toBe('false'));
   });
 
   it('says which provider to use when the address already has an account', async () => {

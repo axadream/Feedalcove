@@ -6,7 +6,8 @@ import type { Article, Feed } from '@/db/schema';
 import { setSetting } from '@/features/settings/settings';
 import { AlreadySubscribedError } from './addFeed';
 import { createFolder, moveFeedToFolder, renameFolder } from './folders';
-import { addStarterFeedsOnFirstInstall, countStarterFeeds, removeStarterFeeds, restoreStarterFeeds } from './starterFeeds';
+import { addStarterFeedsOnFirstInstall, countStarterFeeds, removeStarterFeeds } from './starterFeeds';
+import { restoreFeeds } from './removeFeed';
 
 const FOLDERS = ['Feedalcove', 'News', 'Tech and science', 'Christian', 'AI'];
 
@@ -115,7 +116,7 @@ describe('removeStarterFeeds', () => {
     expect(await Promise.all([db.feeds.count(), db.folders.count(), db.articles.count()])).toEqual([0, 0, 0]);
     expect(await countStarterFeeds()).toBe(0);
 
-    await restoreStarterFeeds(removed);
+    await restoreFeeds(removed);
     expect({ feeds: byId(await db.feeds.toArray()), folders: byId(await db.folders.toArray()) }).toEqual(before);
     expect(await db.articles.count()).toBe(1);
   });
@@ -134,7 +135,7 @@ describe('removeStarterFeeds', () => {
   it('restores nothing when one of the feeds was added again meanwhile', async () => {
     const removed = await removeStarterFeeds();
     await db.feeds.add({ ...ownFeed('again'), url: removed.feeds[5]!.feed.url });
-    await expect(restoreStarterFeeds(removed)).rejects.toThrow(AlreadySubscribedError);
+    await expect(restoreFeeds(removed)).rejects.toThrow(AlreadySubscribedError);
     expect(await db.feeds.count()).toBe(1);
     expect(await db.folders.count()).toBe(0);
   });
