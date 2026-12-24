@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
@@ -5,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa'
 import type { Plugin } from 'vite'
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { changelogFeed } from './src/lib/changelogFeed.ts'
 
 /**
  * Serves the same-origin feed proxy at /api/proxy in dev and preview, using the
@@ -49,6 +51,30 @@ function ohProxyPlugin(): Plugin {
 
 /** Public base path: '/' locally, '/Feedalcove/' for the GitHub Pages build (VITE_BASE). */
 const base = process.env.VITE_BASE ?? '/'
+
+/** Publishes the release notes as feed.xml next to the app; it is one of the starter feeds. */
+function changelogFeedPlugin(): Plugin {
+  const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8')
+  const build = () => {
+    const { homepage } = JSON.parse(read('./package.json')) as { homepage: string }
+    return changelogFeed(read('./CHANGELOG.md'), {
+      siteUrl: homepage,
+      changelogUrl: 'https://github.com/axadream/Feedalcove/blob/main/CHANGELOG.md',
+    })
+  }
+  return {
+    name: 'oh-changelog-feed',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'feed.xml', source: build() })
+    },
+    configureServer(server) {
+      server.middlewares.use(`${base}feed.xml`, (_req, res) => {
+        res.setHeader('Content-Type', 'application/xml; charset=utf-8')
+        res.end(build())
+      })
+    },
+  }
+}
 
 /**
  * Installed-app integration (Web App Manifest members beyond the plugin's typed subset). Every URL is
@@ -140,6 +166,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     ohProxyPlugin(),
+    changelogFeedPlugin(),
     VitePWA({
       registerType: 'prompt',
       strategies: 'injectManifest',

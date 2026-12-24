@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Starter feeds, added once when Feedalcove is opened for the first time (src/features/feeds/starterFeeds.ts). -->
+<opml version="2.0">
+  <head>
+    <title>Feedalcove starter feeds</title>
+  </head>
+  <body>
+    <outline text="Feedalcove">
+      <outline type="rss" text="Alex Pintea" xmlUrl="https://alepax.com/feed.xml" htmlUrl="https://alepax.com/"/>
+      <outline type="rss" text="Feedalcove" xmlUrl="https://alepax.com/Feedalcove/feed.xml" htmlUrl="https://alepax.com/Feedalcove/"/>
+    </outline>
+    <outline text="News">
+      <outline type="rss" text="BBC World" xmlUrl="https://feeds.bbci.co.uk/news/world/rss.xml" htmlUrl="https://www.bbc.co.uk/news/world"/>
+      <outline type="rss" text="DW" xmlUrl="https://rss.dw.com/rdf/rss-en-all" htmlUrl="https://www.dw.com/en/"/>
+      <outline type="rss" text="NPR" xmlUrl="https://feeds.npr.org/1001/rss.xml" htmlUrl="https://www.npr.org/"/>
+      <outline type="rss" text="France 24" xmlUrl="https://www.france24.com/en/rss" htmlUrl="https://www.france24.com/en/"/>
+    </outline>
+    <outline text="Tech and science">
+      <outline type="rss" text="Ars Technica" xmlUrl="https://feeds.arstechnica.com/arstechnica/index" htmlUrl="https://arstechnica.com/"/>
+      <outline type="rss" text="NASA" xmlUrl="https://www.nasa.gov/feed/" htmlUrl="https://www.nasa.gov/"/>
+      <outline type="rss" text="Quanta" xmlUrl="https://www.quantamagazine.org/feed/" htmlUrl="https://www.quantamagazine.org/"/>
+    </outline>
+    <outline text="Christian">
+      <outline type="rss" text="YouVersion blog" xmlUrl="https://blog.youversion.com/feed/" htmlUrl="https://blog.youversion.com/"/>
+      <outline type="rss" text="Christianity Today" xmlUrl="https://www.christianitytoday.com/feed/" htmlUrl="https://www.christianitytoday.com/"/>
+      <outline type="rss" text="Desiring God" xmlUrl="https://rss.desiringgod.org/" htmlUrl="https://www.desiringgod.org/"/>
+      <outline type="rss" text="The Christian Post" xmlUrl="https://www.christianpost.com/rss" htmlUrl="https://www.christianpost.com/"/>
+      <outline type="rss" text="CBN News" xmlUrl="https://www1.cbn.com/app_feeds/rss/news/rss.php?section=world" htmlUrl="https://cbn.com/news"/>
+      <outline type="rss" text="BibleProject" xmlUrl="https://www.youtube.com/feeds/videos.xml?user=jointhebibleproject" htmlUrl="https://www.youtube.com/user/jointhebibleproject"/>
+    </outline>
+    <outline text="AI">
+      <outline type="rss" text="OpenAI" xmlUrl="https://openai.com/news/rss.xml" htmlUrl="https://openai.com/news/"/>
+      <outline type="rss" text="Google AI" xmlUrl="https://blog.google/innovation-and-ai/technology/ai/rss/" htmlUrl="https://blog.google/innovation-and-ai/technology/ai/"/>
+      <outline type="rss" text="Hugging Face" xmlUrl="https://huggingface.co/blog/feed.xml" htmlUrl="https://huggingface.co/blog"/>
+      <outline type="rss" text="MIT Technology Review" xmlUrl="https://www.technologyreview.com/topic/artificial-intelligence/feed/" htmlUrl="https://www.technologyreview.com/topic/artificial-intelligence/"/>
+      <outline type="rss" text="The Decoder" xmlUrl="https://the-decoder.com/feed/" htmlUrl="https://the-decoder.com/"/>
+      <outline type="rss" text="TechCrunch AI" xmlUrl="https://techcrunch.com/category/artificial-intelligence/feed/" htmlUrl="https://techcrunch.com/category/artificial-intelligence/"/>
+      <outline type="rss" text="Simon Willison" xmlUrl="https://simonwillison.net/atom/everything/" htmlUrl="https://simonwillison.net/"/>
+      <!-- Community-made feed, github.com/Olshansk/rss-feeds (MIT): Anthropic has no feed of its own. -->
+      <outline type="rss" text="Anthropic" xmlUrl="https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml" htmlUrl="https://www.anthropic.com/news"/>
+    </outline>
+  </body>
+</opml>

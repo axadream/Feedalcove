@@ -141,6 +141,8 @@ export interface ImportOptions {
   /** Injected sync entry point (syncAll from features/sync) so this module stays independent of it. */
   syncFeeds?: (feedIds: string[]) => Promise<unknown>;
   onProgress?: (done: number, total: number) => void;
+  /** Mark the added feeds as starter feeds (starterFeeds.ts). */
+  starter?: boolean;
 }
 
 export interface ImportSummary {
@@ -217,6 +219,7 @@ export async function importOpml(result: OpmlResult, opts: ImportOptions = {}): 
         updatedAt: now,
       };
       if (siteUrl) feed.siteUrl = siteUrl;
+      if (opts.starter) feed.starter = 1;
       const favicon = initialFaviconUrl({ siteUrl, url });
       if (favicon) feed.faviconUrl = favicon;
 

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckCheck, Download, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { CheckCheck, Download, ListX, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { db } from '@/db/db';
 import { markAllRead, undoMarkAllRead } from '@/features/articles/articleActions';
+import { countStarterFeeds, removeStarterFeeds, restoreStarterFeeds } from '@/features/feeds/starterFeeds';
 import { requestStoragePersistence, useStorageStatus } from '@/features/system/storage';
 import { t, useT } from '@/i18n/i18n';
 import { formatBytes } from '@/lib/bytes';
@@ -46,6 +48,60 @@ function StorageRow() {
           {t('settings.requestPersistence')}
         </Button>
       )}
+    </Row>
+  );
+}
+
+/** Shown while any of the feeds that came with the app is left. */
+function StarterFeedsRow() {
+  useT();
+  const count = useLiveQuery(countStarterFeeds, [], 0);
+  const [removing, setRemoving] = useState(false);
+  if (count === 0) return null;
+
+  async function remove(button: HTMLElement): Promise<void> {
+    // This row goes away with the feeds: move focus to the first button of the section, which stays.
+    const next = button.closest('section')?.querySelector('button');
+    setRemoving(true);
+    try {
+      const removed = await removeStarterFeeds();
+      next?.focus({ preventScroll: true });
+      const ui = useUiStore.getState();
+      const view = ui.view;
+      if (
+        (view.type === 'feed' && removed.feeds.some((r) => r.feed.id === view.feedId)) ||
+        (view.type === 'folder' && removed.folders.some((f) => f.id === view.folderId))
+      ) {
+        ui.setView({ type: 'all' });
+      }
+      toast.undo(t('plural.starterRemoved', { count: removed.feeds.length }), {
+        label: t('common.undo'),
+        onUndo: () => {
+          restoreStarterFeeds(removed).then(
+            () => toast.success(t('settings.starterRestored')),
+            (err: unknown) => toast.error(t('settings.starterRestoreFailed'), { description: errorText(err) }),
+          );
+        },
+      });
+    } catch (err) {
+      toast.error(t('nav.couldNotUnsubscribe'), { description: errorText(err) });
+    } finally {
+      setRemoving(false);
+    }
+  }
+
+  return (
+    <Row label={t('settings.starterFeeds', { count })} hint={t('settings.starterHint')}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="min-h-11"
+        leadingIcon={ListX}
+        loading={removing}
+        onClick={(e) => void remove(e.currentTarget)}
+      >
+        {t('settings.removeStarter')}
+      </Button>
     </Row>
   );
 }
@@ -132,6 +188,8 @@ export function DataSettings() {
           {t('settings.markEverything')}
         </Button>
       </div>
+
+      <StarterFeedsRow />
 
       <StorageRow />
 
