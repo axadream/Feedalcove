@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, LogIn, LogOut, Trash2 } from 'lucide-react';
+import { LogIn, LogOut, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { AccountProviderId } from '@/db/schema';
 import type { AccountErrorKind, AccountUser } from '@/features/account/account';
-import { isLoginPreview } from '@/features/account/accountSession';
+import { isLoginPreview, PROVIDER_NAME } from '@/features/account/accountSession';
 import { useSetting } from '@/features/settings/settings';
 import { t, useT } from '@/i18n/i18n';
 import { toast } from '@/lib/toast';
-import { SignInDialog } from './SignInDialog';
+import { PrivacyLink, SignInDialog } from './SignInDialog';
 import { Row, Section } from './SettingsParts';
 
 type AccountModule = typeof import('@/features/account/account');
-
-const PROVIDER_NAME: Record<AccountProviderId, string> = { 'google.com': 'Google', 'github.com': 'GitHub' };
 
 type AccountState =
   | { status: 'loading' }
@@ -43,25 +41,11 @@ function useAccount(active: boolean): AccountState {
   return state;
 }
 
-function errorMessage(kind: AccountErrorKind, tried: AccountProviderId): string {
+function errorMessage(kind: AccountErrorKind, tried: string): string {
   if (kind === 'otherProvider') {
     return t('account.error.otherProvider', { provider: PROVIDER_NAME[tried === 'google.com' ? 'github.com' : 'google.com'] });
   }
   return t(`account.error.${kind}`);
-}
-
-function PrivacyLink() {
-  return (
-    <a
-      href={`${import.meta.env.BASE_URL}privacy/index.html`}
-      target="_blank"
-      rel="noopener"
-      className="focus-ring inline-flex min-h-11 items-center gap-1.5 self-start rounded-sm text-sm text-silver underline underline-offset-2 hover:text-text"
-    >
-      {t('account.privacy')}
-      <ExternalLink aria-hidden="true" size={14} strokeWidth={1.75} />
-    </a>
-  );
 }
 
 /** Sign in, sign out, delete the account. Hidden until sync is ready, unless somebody is signed in. */
@@ -95,7 +79,6 @@ export function AccountSettings() {
   /** Runs one action. It starts at once, inside the click: a window opened later would be blocked. */
   async function run(
     name: NonNullable<typeof busy>,
-    tried: AccountProviderId,
     action: (account: AccountModule) => Promise<void>,
     doneText: string,
   ): Promise<void> {
@@ -113,7 +96,7 @@ export function AccountSettings() {
     } catch (err) {
       const kind = account.accountErrorKind(err);
       if (kind === 'recentLogin') setSignInAgain(true);
-      setError(errorMessage(kind, tried));
+      setError(errorMessage(kind, name));
     } finally {
       setBusy(null);
       setConfirming(false);
@@ -127,6 +110,7 @@ export function AccountSettings() {
 
   const user = state.status === 'ready' ? state.user : null;
   const ready = state.status === 'ready';
+  const message = state.status === 'failed' ? t('account.loadFailed') : error;
 
   return (
     <Section id="account" title={t('account.title')}>
@@ -147,7 +131,7 @@ export function AccountSettings() {
               leadingIcon={LogOut}
               loading={busy === 'signOut'}
               disabled={!ready || busy !== null}
-              onClick={() => void run('signOut', provider, (account) => account.signOut(), t('account.signedOutDone'))}
+              onClick={() => void run('signOut', (account) => account.signOut(), t('account.signedOutDone'))}
             >
               {t('account.signOut')}
             </Button>
@@ -165,13 +149,12 @@ export function AccountSettings() {
             loading={busy === 'delete'}
             disabled={!ready || busy !== null}
             onClick={() => {
-              if (signInAgain) {
-                void run('delete', provider, (account) => account.signInAgainAndDelete(), t('account.deleted'));
-              } else if (confirming) {
-                void run('delete', provider, (account) => account.deleteAccount(), t('account.deleted'));
-              } else {
+              if (!signInAgain && !confirming) {
                 setConfirming(true);
+                return;
               }
+              const action = signInAgain ? 'signInAgainAndDelete' : 'deleteAccount';
+              void run('delete', (account) => account[action](), t('account.deleted'));
             }}
           >
             {signInAgain ? t('account.deleteAgain') : confirming ? t('settings.confirmDelete') : t('account.delete')}
@@ -181,7 +164,7 @@ export function AccountSettings() {
 
       {provider !== '' && !dialogOpen ? (
         <p role="alert" className="text-sm text-danger empty:hidden">
-          {state.status === 'failed' ? t('account.loadFailed') : error}
+          {message}
         </p>
       ) : null}
 
@@ -190,12 +173,10 @@ export function AccountSettings() {
       <SignInDialog
         open={dialogOpen}
         ready={ready}
-        busy={busy === 'google.com' || busy === 'github.com' ? busy : null}
-        error={state.status === 'failed' ? t('account.loadFailed') : error}
-        privacyLink={<PrivacyLink />}
-        providerNames={PROVIDER_NAME}
+        busy={busy}
+        error={message}
         onSignIn={(id) =>
-          void run(id, id, (account) => account.signIn(id), t('account.signedIn', { provider: PROVIDER_NAME[id] }))
+          void run(id, (account) => account.signIn(id), t('account.signedIn', { provider: PROVIDER_NAME[id] }))
         }
         onClose={() => {
           setDialogOpen(false);

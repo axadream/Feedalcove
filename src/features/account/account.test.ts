@@ -6,8 +6,9 @@ import { getSetting, setSetting } from '@/features/settings/settings';
 
 const fb = vi.hoisted(() => ({
   auth: { currentUser: null as unknown },
-  onChange: (_user: unknown): void => undefined,
-  signInWithPopup: vi.fn<(auth: unknown, provider: { providerId: string }) => Promise<{ user: unknown }>>(),
+  listeners: [] as ((user: unknown) => void)[],
+  onChange: (user: unknown): void => fb.listeners.forEach((listener) => listener(user)),
+  signInWithPopup: vi.fn<(auth: unknown, provider: { providerId: string }) => Promise<void>>(),
   reauthenticateWithPopup: vi.fn<(user: unknown, provider: { providerId: string }) => Promise<void>>(),
   signOut: vi.fn<() => Promise<void>>(),
   deleteUser: vi.fn<(user: unknown) => Promise<void>>(),
@@ -22,7 +23,7 @@ vi.mock('firebase/auth', () => ({
     providerId = 'github.com';
   },
   onAuthStateChanged: (_auth: unknown, onChange: (user: unknown) => void) => {
-    fb.onChange = onChange;
+    fb.listeners.push(onChange);
     return () => undefined;
   },
   signInWithPopup: fb.signInWithPopup,
@@ -40,7 +41,6 @@ const fail = (code: string) => new FirebaseError(code, code);
 beforeEach(async () => {
   vi.resetAllMocks();
   fb.auth.currentUser = null;
-  fb.signInWithPopup.mockResolvedValue({ user: googleUser });
   await db.settings.clear();
 });
 
@@ -59,10 +59,7 @@ describe('watchAccount', () => {
 
   it('forgets the provider when signed out', async () => {
     await setSetting('accountProvider', 'github.com');
-    const seen = vi.fn();
-    account.watchAccount(seen);
     fb.onChange(null);
-    expect(seen).toHaveBeenLastCalledWith(null);
     await vi.waitFor(async () => expect(await getSetting('accountProvider')).toBe(''));
   });
 });
@@ -73,14 +70,6 @@ describe('signing in and out', () => {
     expect(fb.signInWithPopup.mock.calls[0]?.[1].providerId).toBe('github.com');
     void account.signIn('google.com');
     expect(fb.signInWithPopup.mock.calls[1]?.[1].providerId).toBe('google.com');
-  });
-
-  it('remembers the provider without a watcher, and forgets it on sign-out', async () => {
-    fb.signInWithPopup.mockResolvedValue({ user: githubUser });
-    await account.signIn('github.com');
-    expect(await getSetting('accountProvider')).toBe('github.com');
-    await account.signOut();
-    expect(await getSetting('accountProvider')).toBe('');
   });
 
   it('passes a failure on', async () => {

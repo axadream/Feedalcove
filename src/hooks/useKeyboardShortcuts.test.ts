@@ -35,14 +35,12 @@ function pressEscape(): KeyboardEvent {
 
 const openDialogElement = () => document.body.appendChild(document.createElement('dialog')).setAttribute('open', '');
 
-it('Escape closes a single dialog', () => {
-  openDialogElement();
+it('Escape closes a dialog that is open in the store only', () => {
   expect(pressEscape().defaultPrevented).toBe(true);
   expect(useUiStore.getState().dialogs.settings).toBe(false);
 });
 
-it('Escape leaves stacked dialogs to the browser, which closes only the top one', () => {
-  openDialogElement();
+it('Escape leaves an open dialog to the browser, which closes only the top one', () => {
   openDialogElement();
   expect(pressEscape().defaultPrevented).toBe(false);
   expect(useUiStore.getState().dialogs.settings).not.toBe(false);

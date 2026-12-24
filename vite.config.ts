@@ -198,7 +198,8 @@ export default defineConfig({
       filename: 'sw.ts',
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['login-test/**', 'assets/login-test-*', 'assets/firebase-*'],
+        // The privacy page always comes from the network, so nobody reads an old version.
+        globIgnores: ['privacy/**', 'login-test/**', 'assets/login-test-*', 'assets/firebase-*'],
       },
       devOptions: {
         enabled: true,

@@ -51,6 +51,11 @@ export function accountErrorKind(err: unknown): AccountErrorKind {
 
 const auth = getAuth(initializeApp(firebaseConfig));
 
+// Keeps the `accountProvider` setting in step with every change, also one from another tab.
+onAuthStateChanged(auth, (user) => {
+  rememberProvider(user ? toAccountUser(user).provider : '').catch(() => undefined);
+});
+
 const authProvider = (id: AccountProviderId) =>
   id === 'github.com' ? new GithubAuthProvider() : new GoogleAuthProvider();
 
@@ -59,16 +64,9 @@ function toAccountUser(user: User): AccountUser {
   return { provider, email: user.email };
 }
 
-/**
- * Reports who is signed in: once when the stored session is read, then on every change, also from other
- * tabs. Keeps the `accountProvider` setting in step. Returns a function that stops it.
- */
+/** Reports who is signed in: once when the stored session is read, then on every change. Returns a function that stops it. */
 export function watchAccount(onChange: (user: AccountUser | null) => void): () => void {
-  return onAuthStateChanged(auth, (firebaseUser) => {
-    const user = firebaseUser ? toAccountUser(firebaseUser) : null;
-    onChange(user);
-    void rememberProvider(user?.provider ?? '').catch(() => undefined);
-  });
+  return onAuthStateChanged(auth, (user) => onChange(user ? toAccountUser(user) : null));
 }
 
 async function rememberProvider(provider: AccountProviderId | ''): Promise<void> {
@@ -77,20 +75,16 @@ async function rememberProvider(provider: AccountProviderId | ''): Promise<void>
 
 /** Opens the provider's window. Call it directly from a click, or the browser blocks the window. */
 export async function signIn(provider: AccountProviderId): Promise<void> {
-  const { user } = await signInWithPopup(auth, authProvider(provider));
-  // Saved here too: the dialog, and with it the watcher, may be gone by now.
-  await rememberProvider(toAccountUser(user).provider);
+  await signInWithPopup(auth, authProvider(provider));
 }
 
 export async function signOut(): Promise<void> {
   await firebaseSignOut(auth);
-  await rememberProvider('');
 }
 
 /** Deletes the login at Firebase; local feeds stay. Fails with 'recentLogin' when the sign-in is too old. */
 export async function deleteAccount(): Promise<void> {
   if (auth.currentUser) await deleteUser(auth.currentUser);
-  await rememberProvider('');
 }
 
 /** For the 'recentLogin' case: signs in again, then deletes. Call it directly from a click. */
