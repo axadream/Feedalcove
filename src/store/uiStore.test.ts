@@ -105,6 +105,15 @@ describe('navigation actions', () => {
     s.selectArticle(null, { openOnMobile: true });
     expect(useUiStore.getState().selectedArticleId).toBeNull();
   });
+
+  it('counts every explicit open, the same article included, but not a moved selection', () => {
+    const s = useUiStore.getState();
+    s.selectArticle('art-1', { openOnMobile: true });
+    s.selectArticle('art-1', { openOnMobile: true });
+    s.selectArticle('art-2', { openOnMobile: false });
+    s.selectArticle(null, { openOnMobile: true });
+    expect(useUiStore.getState().readerOpenSeq).toBe(2);
+  });
 });
 
 describe('dialogs', () => {

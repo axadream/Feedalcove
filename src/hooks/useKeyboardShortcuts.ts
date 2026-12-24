@@ -156,7 +156,7 @@ function focusPane(pane: Pane): void {
   const candidates: Record<Pane, string[]> = {
     nav: ['#nav-pane [data-nav-item][tabindex="0"]', '#nav-pane [data-nav-item]'],
     timeline: [ACTIVE_ROW_SELECTOR, '[data-pane="timeline"] button:not([disabled])'],
-    reader: ['#reader-article', '[data-pane="reader"] button:not([disabled])'],
+    reader: ['#reader-title', '[data-pane="reader"] button:not([disabled])'],
   };
   for (const selector of candidates[pane]) {
     const el = document.querySelector<HTMLElement>(selector);

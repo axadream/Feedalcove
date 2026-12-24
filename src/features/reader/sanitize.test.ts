@@ -84,6 +84,28 @@ describe('sanitizeHtml', () => {
     expect(html).toContain(`srcset="${cdn} 424w, https://example.com/big.jpg 848w, https://example.com/plain.jpg"`);
   });
 
+  it('names a link around an undescribed image after its host', () => {
+    const nameOf = (html: string) => toDoc(sanitizeHtml(html, 'https://blog.example.com/a')).querySelector('a')?.getAttribute('aria-label');
+    expect(nameOf('<a href="https://www.photos.example/1"><img src="a.jpg"></a>')).toBe('photos.example');
+    expect(nameOf('<a href="/big.jpg"><img src="a.jpg" alt=""><noscript><img src="a.jpg" alt="A cat"></noscript></a>')).toBe('blog.example.com');
+    expect(nameOf('<a href="/big.jpg"><img src="a.jpg" alt="A cat"></a>')).toBeNull();
+    expect(nameOf('<a href="/big.jpg"><img src="a.jpg"> Read more</a>')).toBeNull();
+    expect(nameOf('<a href="/big.jpg" title="Large"><img src="a.jpg"></a>')).toBeNull();
+  });
+
+  it('gives an untitled YouTube embed a title and keeps an existing one', () => {
+    const titleOf = (attr: string) =>
+      toDoc(sanitizeHtml(`<iframe ${attr} src="https://www.youtube.com/embed/abc123"></iframe>`)).querySelector('iframe')?.title;
+    expect(titleOf('')).toBe('YouTube');
+    expect(titleOf('title="Trailer"')).toBe('Trailer');
+  });
+
+  it('puts body h1 headings below the article title', () => {
+    const doc = toDoc(sanitizeHtml('<h1>Part one</h1><h2>Detail</h2>'));
+    expect(doc.querySelector('h1')?.getAttribute('aria-level')).toBe('2');
+    expect(doc.querySelector('h2')?.hasAttribute('aria-level')).toBe(false);
+  });
+
   it('handles a hostile srcset quickly', () => {
     const started = performance.now();
     sanitizeHtml(`<img src="/p.jpg" srcset="${','.repeat(50_000)}">`, 'https://example.com/post');

@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import { resolveUrl } from '@/lib/url';
+import { hostname, resolveUrl } from '@/lib/url';
 
 /**
  * Render-time sanitizer (ARCHITECTURE §6.4). Page only (needs DOM).
@@ -79,6 +79,20 @@ function resolveSrcset(el: Element, base: string | undefined): void {
   else el.removeAttribute('srcset');
 }
 
+/** A link around images only, none of them described, has no name for a screen reader: use its host. */
+function nameImageLink(link: Element): void {
+  // Only the innermost of nested links: scanning every level would be slow on hostile HTML.
+  if (!link.querySelector('img') || link.querySelector('a[href]')) return;
+  if (link.getAttribute('title')?.trim() || link.textContent?.trim()) return;
+  // A <noscript> copy of a lazy image is removed later, so its alt text does not count.
+  const described = [...link.querySelectorAll('img[alt]')].some(
+    (img) => img.getAttribute('alt')?.trim() && !img.closest('noscript'),
+  );
+  if (described) return;
+  const host = hostname(link.getAttribute('href') ?? '').replace(/^www\./, '');
+  if (host) link.setAttribute('aria-label', host);
+}
+
 export interface SanitizeOptions {
   /** Remove YouTube iframes too (the reader mounts its own privacy-first player instead). */
   dropYouTubeEmbeds?: boolean;
@@ -103,6 +117,7 @@ export function sanitizeHtml(html: string, baseUrl?: string, opts: SanitizeOptio
     el.setAttribute('loading', 'lazy');
     el.setAttribute('referrerpolicy', 'no-referrer');
     el.setAttribute('allow', 'fullscreen; picture-in-picture');
+    if (!el.getAttribute('title')?.trim()) el.setAttribute('title', 'YouTube');
     el.removeAttribute('width');
     el.removeAttribute('height');
   });
@@ -116,6 +131,7 @@ export function sanitizeHtml(html: string, baseUrl?: string, opts: SanitizeOptio
         el.setAttribute('target', '_blank');
         el.setAttribute('rel', 'noopener noreferrer nofollow ugc');
         resolveAttr(el, 'href', baseUrl);
+        nameImageLink(el);
       }
       return;
     }
@@ -133,6 +149,12 @@ export function sanitizeHtml(html: string, baseUrl?: string, opts: SanitizeOptio
       if (src.startsWith('data:') && src.length > MAX_DATA_URI_CHARS) {
         el.remove();
       }
+      return;
+    }
+
+    // The article title is the page's only level 1 heading.
+    if (tag === 'h1') {
+      el.setAttribute('aria-level', '2');
       return;
     }
 

@@ -112,6 +112,8 @@ export interface UIState extends PersistedUiState {
   view: View;
   selectedArticleId: string | null;
   mobilePane: MobilePane;
+  /** Counts explicit opens (not J/K on desktop), so reopening the same article is noticed too. */
+  readerOpenSeq: number;
   readerFullscreen: boolean;
   /** Reading layout only: the timeline is open as a slide-over over the reader (transient). */
   timelineOverlay: boolean;

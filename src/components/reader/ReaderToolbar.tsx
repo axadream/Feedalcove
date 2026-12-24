@@ -150,7 +150,9 @@ export function ReaderToolbar({
             icon={FileText}
             size="sm"
             active={shortText && article.fullContent === undefined}
-            disabled={loadingFull}
+            // Not `disabled`: that would drop focus while the text loads. onLoadFull ignores repeat presses.
+            aria-disabled={loadingFull || undefined}
+            className="aria-disabled:opacity-50"
             onClick={() => void onLoadFull()}
           />
         ) : null}

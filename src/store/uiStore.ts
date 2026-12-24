@@ -70,6 +70,7 @@ export const useUiStore = create<UIState>()(
       view: { type: 'all' },
       selectedArticleId: null,
       mobilePane: 'timeline',
+      readerOpenSeq: 0,
       readerFullscreen: false,
       timelineOverlay: false,
       // persisted
@@ -99,7 +100,7 @@ export const useUiStore = create<UIState>()(
       selectArticle: (id, opts) =>
         set((s) => ({
           selectedArticleId: id,
-          mobilePane: opts?.openOnMobile && id ? 'reader' : s.mobilePane,
+          ...(opts?.openOnMobile && id ? { mobilePane: 'reader', readerOpenSeq: s.readerOpenSeq + 1 } : {}),
         })),
 
       setMobilePane: (p) => set({ mobilePane: p }),

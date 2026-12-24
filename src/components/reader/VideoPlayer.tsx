@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { t, useLocale, useT } from '@/i18n/i18n';
 import { youtubeEmbedUrl, youtubeThumbnailUrl, youtubeWatchUrl } from '@/lib/youtube';
@@ -21,6 +21,13 @@ export function VideoPlayer({ videoId, title, thumbnailUrl, embed }: VideoPlayer
   useT();
   const locale = useLocale();
   const [playing, setPlaying] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  // The button goes away: keep focus on the box around the player. Focus inside the iframe would send
+  // every key to YouTube and the app's shortcuts would stop working.
+  const play = () => {
+    boxRef.current?.focus({ preventScroll: true });
+    setPlaying(true);
+  };
   const thumb = thumbnailUrl || youtubeThumbnailUrl(videoId);
   const watch = youtubeWatchUrl(videoId);
 
@@ -38,7 +45,13 @@ export function VideoPlayer({ videoId, title, thumbnailUrl, embed }: VideoPlayer
 
   return (
     <figure className="mx-auto mb-6 w-full max-w-[var(--reader-measure)]">
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-panel ring-1 ring-border">
+      <div
+        ref={boxRef}
+        role="group"
+        aria-label={t('video.iframeTitle', { title })}
+        tabIndex={-1}
+        className="relative aspect-video w-full overflow-hidden rounded-lg bg-panel ring-1 ring-border outline-none"
+      >
         {!embed ? (
           <a
             href={watch}
@@ -71,7 +84,7 @@ export function VideoPlayer({ videoId, title, thumbnailUrl, embed }: VideoPlayer
           <button
             type="button"
             aria-label={t('video.playTitle', { title })}
-            onClick={() => setPlaying(true)}
+            onClick={play}
             className="focus-ring group absolute inset-0 size-full"
           >
             <img
