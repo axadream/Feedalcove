@@ -4,8 +4,19 @@ import { handleProxy } from '../../../server/proxyHandler.mjs';
 const FEED = 'https://example.com/feed.xml';
 const RSS = '<?xml version="1.0"?><rss version="2.0"><channel><title>T</title></channel></rss>';
 
+const APP = 'https://alepax.com';
+const PROXY = 'https://proxy.example.workers.dev/api/proxy';
+
+const proxyUrl = (target: string) => `${PROXY}?url=${encodeURIComponent(target)}`;
+
+/** A request from the app; pass `headers` to change who is calling. */
 function proxyRequest(target: string, init: RequestInit & { headers?: Record<string, string> } = {}): Request {
-  return new Request(`http://localhost:5173/api/proxy?url=${encodeURIComponent(target)}`, init);
+  return new Request(proxyUrl(target), { ...init, headers: { Origin: APP, ...init.headers } });
+}
+
+/** A request with exactly these headers. */
+function callFrom(headers: Record<string, string>, method = 'GET'): Promise<Response> {
+  return handleProxy(new Request(proxyUrl(FEED), { method, headers }));
 }
 
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -17,6 +28,51 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('handleProxy callers', () => {
+  it.each([
+    APP,
+    'http://localhost:5173',
+    'http://127.0.0.1:4173',
+    'http://[::1]:5173',
+    'https://proxy.example.workers.dev',
+  ])('serves %s and names it in the CORS header', async (origin) => {
+    const res = await callFrom({ Origin: origin });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('access-control-allow-origin')).toBe(origin);
+    expect(res.headers.get('vary')).toBe('Origin');
+  });
+
+  it.each([
+    'https://evil.example',
+    'http://alepax.com',
+    'https://alepax.com.evil.example',
+    'https://notalepax.com',
+    'https://localhost.evil.example',
+    'null',
+    '',
+  ])('refuses the origin "%s" without fetching', async (origin) => {
+    for (const method of ['GET', 'OPTIONS']) {
+      const res = await callFrom({ Origin: origin }, method);
+      expect(res.status).toBe(403);
+      expect(res.headers.get('access-control-allow-origin')).toBeNull();
+      expect(res.headers.get('vary')).toBe('Origin');
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each<[string, Record<string, string>, number]>([
+    ['same-origin fetch', { 'Sec-Fetch-Site': 'same-origin' }, 200],
+    ['same-host Referer', { Referer: 'https://proxy.example.workers.dev/app/' }, 200],
+    ['address bar', { 'Sec-Fetch-Site': 'none' }, 403],
+    ['other site, forged Referer', { 'Sec-Fetch-Site': 'cross-site', Referer: 'https://proxy.example.workers.dev/' }, 403],
+    ['other Referer', { Referer: 'https://evil.example/' }, 403],
+    ['no headers', {}, 403],
+  ])('without an Origin: %s', async (_name, headers, status) => {
+    expect((await callFrom(headers)).status).toBe(status);
+    expect(fetchMock).toHaveBeenCalledTimes(status === 200 ? 1 : 0);
+  });
 });
 
 describe('handleProxy validation', () => {
@@ -52,7 +108,7 @@ describe('handleProxy validation', () => {
   });
 
   it('returns 400 when the url parameter is missing', async () => {
-    const res = await handleProxy(new Request('http://localhost/api/proxy'));
+    const res = await handleProxy(new Request(PROXY, { headers: { Origin: APP } }));
     expect(res.status).toBe(400);
   });
 
@@ -65,7 +121,7 @@ describe('handleProxy validation', () => {
   it('answers OPTIONS preflight with 204 and CORS headers', async () => {
     const res = await handleProxy(proxyRequest(FEED, { method: 'OPTIONS' }));
     expect(res.status).toBe(204);
-    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(res.headers.get('access-control-allow-origin')).toBe(APP);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -106,7 +162,7 @@ describe('handleProxy forwarding', () => {
     const res = await handleProxy(proxyRequest(FEED));
     expect(res.status).toBe(200);
     expect(await res.text()).toBe(RSS);
-    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(res.headers.get('access-control-allow-origin')).toBe(APP);
     expect(res.headers.get('access-control-allow-headers')).toBe('Accept, If-None-Match, If-Modified-Since');
     expect(res.headers.get('access-control-expose-headers')).toBe('ETag, Last-Modified, Content-Type');
     expect(res.headers.get('content-type')).toBe('application/rss+xml');
@@ -126,7 +182,7 @@ describe('handleProxy forwarding', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('network down'));
     const res = await handleProxy(proxyRequest(FEED));
     expect(res.status).toBe(502);
-    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(res.headers.get('access-control-allow-origin')).toBe(APP);
     expect(((await res.json()) as { error: string }).error).toContain('network down');
   });
 

@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - If you dismiss the "Update available" message, it comes back the next time you open the app, until you reload.
 - The update and offline messages are now translated.
 - On desktop, choosing an article moves focus from the list to the article, so the arrow keys scroll it. J and K work as before.
+- The feed proxy in this repository only answers the app: `https://alepax.com`, localhost, or the host that also serves the proxy. If you host the app elsewhere with a separate proxy, change `APP_ORIGINS` in `server/proxyHandler.mjs`.
 
 ### Fixed
 

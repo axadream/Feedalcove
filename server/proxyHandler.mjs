@@ -3,6 +3,10 @@
  * Node (vite dev/preview, server/proxy.mjs), Cloudflare Pages Functions and Vercel Edge.
  */
 
+/** Web addresses of the app that may use a proxy hosted elsewhere. Change this if you host your own copy. */
+const APP_ORIGINS = ['https://alepax.com'];
+const LOCAL_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]'];
+
 const TIMEOUT_MS = 15_000;
 const MAX_BYTES = 10 * 1024 * 1024;
 const USER_AGENT = 'Feedalcove/1.0 (+https://github.com/axadream/Feedalcove)';
@@ -16,7 +20,7 @@ const PRIVATE_IPV4 = [
 ];
 
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
+  Vary: 'Origin',
   'Access-Control-Allow-Headers': 'Accept, If-None-Match, If-Modified-Since',
   'Access-Control-Expose-Headers': 'ETag, Last-Modified, Content-Type',
 };
@@ -34,6 +38,39 @@ export function isPrivateHost(hostname) {
     return h === '::1' || h === '::' || /^f[cd]/.test(h) || /^fe[89ab]/.test(h);
   }
   return PRIVATE_IPV4.some((re) => re.test(h));
+}
+
+/**
+ * @param {string | null} value
+ * @returns {URL | null}
+ */
+function parseUrl(value) {
+  try {
+    return new URL(value ?? '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * True when the app itself is calling: from one of its addresses, from localhost, or from the host that
+ * also serves this proxy. Keeps other websites from using it; a script can still forge these headers.
+ * @param {Request} request
+ * @returns {boolean}
+ */
+function isAllowedCaller(request) {
+  const { host } = new URL(request.url);
+  const origin = request.headers.get('origin');
+  if (origin !== null) {
+    const caller = parseUrl(origin);
+    if (!caller) return false;
+    return APP_ORIGINS.includes(caller.origin) || LOCAL_HOSTNAMES.includes(caller.hostname) || caller.host === host;
+  }
+  // Browsers send no Origin on a same-origin GET. Sec-Fetch-Site is missing in older browsers and on
+  // plain http addresses such as a phone testing the dev server, so the Referer decides there.
+  const site = request.headers.get('sec-fetch-site');
+  if (site !== null) return site === 'same-origin';
+  return parseUrl(request.headers.get('referer'))?.host === host;
 }
 
 /**
@@ -80,11 +117,23 @@ async function readCapped(stream, max) {
 }
 
 /**
- * Handle GET /api/proxy?url=<encoded feed url>.
+ * Handle GET /api/proxy?url=<encoded feed url>. Callers other than the app get 403.
  * @param {Request} request
  * @returns {Promise<Response>}
  */
 export async function handleProxy(request) {
+  if (!isAllowedCaller(request)) return jsonError(403, 'this proxy only serves the Feedalcove app');
+  const response = await forward(request);
+  const origin = request.headers.get('origin');
+  if (origin !== null) response.headers.set('Access-Control-Allow-Origin', origin);
+  return response;
+}
+
+/**
+ * @param {Request} request
+ * @returns {Promise<Response>}
+ */
+async function forward(request) {
   if (request.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -102,13 +151,8 @@ export async function handleProxy(request) {
   const raw = new URL(request.url).searchParams.get('url');
   if (!raw) return jsonError(400, 'missing url parameter');
 
-  /** @type {URL} */
-  let target;
-  try {
-    target = new URL(raw);
-  } catch {
-    return jsonError(400, 'invalid url');
-  }
+  const target = parseUrl(raw);
+  if (!target) return jsonError(400, 'invalid url');
   if (target.protocol !== 'http:' && target.protocol !== 'https:') {
     return jsonError(400, 'only http and https urls are allowed');
   }
