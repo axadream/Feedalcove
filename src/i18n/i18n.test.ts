@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { en } from './en';
 import { translate } from './format';
-import { getLocale, setLocale, t } from './i18n';
+import { getLocale, localeReady, setLocale, t } from './i18n';
 import { directionOf, parseLanguageSetting, resolveLocale } from './locale';
 
 describe('t()', () => {
@@ -92,5 +92,15 @@ describe('locale resolution', () => {
   it('reports the text direction of each locale', () => {
     expect(directionOf('he')).toBe('rtl');
     expect(directionOf('en')).toBe('ltr');
+  });
+});
+
+describe('localeReady', () => {
+  it('waits for a language that is still loading', async () => {
+    await setLocale('en');
+    void setLocale('zh-CN');
+    await localeReady();
+    expect(t('update.available')).toBe('有可用更新');
+    await setLocale('en');
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { offerUpdate, scheduleUpdateChecks } from '@/components/layout/updateChecks';
-import { t } from '@/i18n/i18n';
+import { localeReady, t } from '@/i18n/i18n';
 import { toast } from '@/lib/toast';
 
 /**
@@ -20,13 +20,14 @@ export function UpdatePrompt() {
     },
   });
 
+  // Both can fire at startup, before the dictionary has loaded; a toast keeps the text it was created with.
   useEffect(() => {
-    if (needRefresh) offerUpdate();
+    if (needRefresh) void localeReady().then(offerUpdate);
   }, [needRefresh]);
 
   useEffect(() => {
     if (!offlineReady) return;
-    toast.success(t('update.offlineReady'), { duration: 4000 });
+    void localeReady().then(() => toast.success(t('update.offlineReady'), { duration: 4000 }));
     setOfflineReady(false);
   }, [offlineReady, setOfflineReady]);
 

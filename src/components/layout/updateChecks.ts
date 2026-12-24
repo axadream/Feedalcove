@@ -56,6 +56,9 @@ function installSettled(worker: ServiceWorker): Promise<void> {
   });
 }
 
+/** A first install also passes through `waiting`, but only an update has an active worker beside it. */
+const hasUpdate = (registration: ServiceWorkerRegistration): boolean => Boolean(registration.waiting && registration.active);
+
 const failure = (): UpdateCheckResult => (navigator.onLine ? 'failed' : 'offline');
 
 /** Look for a new build now. `ready` means it is downloaded and waiting for a reload. */
@@ -63,7 +66,7 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
   try {
     const registration = await currentRegistration();
     // A build that is already downloaded can be applied without a connection.
-    if (registration?.waiting) return 'ready';
+    if (registration && hasUpdate(registration)) return 'ready';
     if (!navigator.onLine) return 'offline';
     if (!registration) return 'failed';
 
@@ -74,7 +77,7 @@ export async function checkForUpdate(): Promise<UpdateCheckResult> {
       // The download broke off or the new build is faulty: the old one keeps running.
       if (installing.state === 'redundant') return failure();
     }
-    return registration.waiting ? 'ready' : 'current';
+    return hasUpdate(registration) ? 'ready' : 'current';
   } catch {
     return failure();
   }

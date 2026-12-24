@@ -19,6 +19,7 @@ class FakeWorker extends EventTarget {
 }
 
 interface FakeRegistration {
+  active: FakeWorker | null;
   waiting: FakeWorker | null;
   installing: FakeWorker | null;
   update: ReturnType<typeof vi.fn<() => Promise<void>>>;
@@ -32,7 +33,7 @@ function stubServiceWorker(registration: FakeRegistration | undefined): EventTar
 }
 
 function fakeRegistration(): FakeRegistration {
-  return { waiting: null, installing: null, update: vi.fn<() => Promise<void>>().mockResolvedValue(undefined) };
+  return { active: new FakeWorker(), waiting: null, installing: null, update: vi.fn<() => Promise<void>>().mockResolvedValue(undefined) };
 }
 
 function setOnline(online: boolean) {
@@ -121,6 +122,20 @@ describe('checkForUpdate', () => {
     reg.waiting = worker;
     worker.become('installed');
     expect(await result).toBe('ready');
+  });
+
+  it('does not report the first install as an update', async () => {
+    const reg = fakeRegistration();
+    const worker = new FakeWorker();
+    reg.active = null;
+    reg.installing = worker;
+    stubServiceWorker(reg);
+    const result = checkForUpdate();
+    await new Promise((r) => setTimeout(r, 0));
+    reg.installing = null;
+    reg.waiting = worker;
+    worker.become('installed');
+    expect(await result).toBe('current');
   });
 
   it('fails when the new build is discarded during install', async () => {
