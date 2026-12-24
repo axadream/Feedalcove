@@ -123,6 +123,7 @@ describe('AccountSettings', () => {
     await waitFor(() => expect(consent()).toContain('Sync your feeds?'));
     await press('Not now');
     expect(consent()).toBe('');
+    expect(document.activeElement?.textContent).toContain('Signed in with Google');
     expect(await getSetting('feedSync')).toBeNull();
 
     await act(async () => toggle().click());
@@ -134,6 +135,21 @@ describe('AccountSettings', () => {
 
     await act(async () => toggle().click());
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('false'));
+  });
+
+  it('does not ask again when sync is already on, also not after turning it off', async () => {
+    const consentOpen = () => [...host.querySelectorAll('dialog')].some((d) => d.open);
+    const toggle = () => host.querySelector<HTMLButtonElement>('[role=switch]');
+    await setSetting('feedSync', { uid: 'u1', on: true, consentAt: 1, base: null, lastSyncAt: 1, problem: null });
+    await render('?account=test');
+    await press('Sign in');
+    await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
+    await press('Continue with Google');
+    await waitFor(() => expect(toggle()?.getAttribute('aria-checked')).toBe('true'));
+    expect(consentOpen()).toBe(false);
+    await act(async () => toggle()!.click());
+    await waitFor(() => expect(toggle()?.getAttribute('aria-checked')).toBe('false'));
+    expect(consentOpen()).toBe(false);
   });
 
   it("does not show another account's sync as this one's", async () => {

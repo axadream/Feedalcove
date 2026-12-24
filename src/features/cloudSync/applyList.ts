@@ -6,7 +6,7 @@ import { deleteFolder, folderKey } from '@/features/feeds/folders';
 import { removeFeed, type RemovedFeeds } from '@/features/feeds/removeFeed';
 import { hasSavedArticles } from '@/features/feeds/starterFeeds';
 import { getSetting, setSetting } from '@/features/settings/settings';
-import { feedConverter, feedKey, folderOf, isSyncable, readLocalList } from './feedList';
+import { feedConverter, feedKey, folderOf, isSyncable, localFolderKey, readLocalList } from './feedList';
 import { mergeLists } from './merge';
 
 /** Sync was turned off, or belongs to another account now: write nothing. */
@@ -34,7 +34,7 @@ export async function requireSyncOn(uid: string): Promise<FeedSyncState> {
 /** Folder ids by key, after adding and updating the folders of the list. */
 async function applyFolders(list: FeedList, now: number): Promise<Map<string, string>> {
   const rows = new Map<string, Folder>();
-  for (const row of await db.folders.toArray()) if (!rows.has(folderKey(row.name))) rows.set(folderKey(row.name), row);
+  for (const row of await db.folders.toArray()) if (!rows.has(localFolderKey(row))) rows.set(localFolderKey(row), row);
   const ids = new Map<string, string>();
   for (const { name, order } of list.folders) {
     const row = rows.get(folderKey(name));
@@ -102,7 +102,7 @@ export async function applyList(uid: string, snapshot: FeedList, target: FeedLis
     }
 
     for (const folder of await db.folders.toArray()) {
-      if (folderIds.has(folderKey(folder.name))) continue;
+      if (folderIds.has(localFolderKey(folder))) continue;
       await deleteFolder(folder.id);
       result.removed.folders.push(folder);
     }

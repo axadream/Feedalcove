@@ -25,6 +25,8 @@ export const feedKey = (url: string): string => normalizeFeedUrl(url);
 export const folderOf = (feed: SyncedFeed): string | null => (feed.folder === null ? null : folderKey(feed.folder));
 
 const shorten = (text: string) => text.slice(0, MAX_NAME);
+/** Key of a local folder in the synced list, where long names are shortened. */
+export const localFolderKey = (folder: Folder): string => folderKey(shorten(folder.name));
 
 function isWebAddress(url: string): boolean {
   return url.length <= MAX_URL && /^https?:\/\//i.test(url) && URL.canParse(url);

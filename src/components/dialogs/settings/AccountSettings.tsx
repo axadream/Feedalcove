@@ -6,7 +6,8 @@ import type { AccountProviderId, FeedSyncState } from '@/db/schema';
 import type { AccountErrorKind, AccountUser } from '@/features/account/account';
 import { isLoginPreview, PROVIDER_NAME } from '@/features/account/accountSession';
 import { turnSyncOff, turnSyncOn } from '@/features/cloudSync/cloudSync';
-import { useSetting } from '@/features/settings/settings';
+import { getSetting, useSetting } from '@/features/settings/settings';
+import { useLive } from '@/hooks/useLive';
 import { t, useT } from '@/i18n/i18n';
 import { formatFull } from '@/lib/time';
 import { toast } from '@/lib/toast';
@@ -61,7 +62,8 @@ function syncText(sync: FeedSyncState | null): string {
 /** The switch for syncing the feed list. Turning it on asks for consent first, also right after signing in. */
 function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onAsk(asking: boolean): void }) {
   useT();
-  const stored = useSetting('feedSync');
+  // Undefined while loading: too early to ask.
+  const stored = useLive(() => getSetting('feedSync'));
   // Another account's sync says nothing about this one.
   const sync = stored?.uid === uid ? stored : null;
   const labelId = useId();
@@ -85,8 +87,8 @@ function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onA
           <Switch
             checked={sync?.on === true}
             onCheckedChange={(on) => {
-              if (on) onAsk(true);
-              else change(turnSyncOff());
+              onAsk(on);
+              if (!on) change(turnSyncOff());
             }}
             aria-labelledby={labelId}
             aria-describedby={hintId}
@@ -94,7 +96,7 @@ function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onA
         </label>
       </Row>
       <SyncConsentDialog
-        open={asking && !sync?.on}
+        open={asking && stored !== undefined && !sync?.on}
         onAccept={() => {
           change(turnSyncOn(uid));
           onAsk(false);
@@ -118,12 +120,16 @@ export function AccountSettings() {
   const [askSync, setAskSync] = useState(false);
   const statusRef = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
+  const askAfterSignIn = useRef(false);
 
   // The button that was pressed goes away when the login changes: move focus to the status line, which stays.
   useEffect(() => {
     if (dialogOpen || !moveFocus.current) return;
     moveFocus.current = false;
     statusRef.current?.focus({ preventScroll: true });
+    // Only now, so that the consent question gives focus back to the status line.
+    if (askAfterSignIn.current) setAskSync(true);
+    askAfterSignIn.current = false;
   }, [dialogOpen, busy]);
 
   useEffect(() => {
@@ -197,7 +203,7 @@ export function AccountSettings() {
         </Row>
       </div>
 
-      {user ? <FeedSyncRow uid={user.uid} asking={askSync && !dialogOpen} onAsk={setAskSync} /> : null}
+      {user ? <FeedSyncRow uid={user.uid} asking={askSync} onAsk={setAskSync} /> : null}
 
       {provider === '' ? null : (
         <Row label={t('account.delete')} hint={t('account.deleteHint')}>
@@ -236,11 +242,11 @@ export function AccountSettings() {
         busy={busy}
         error={message}
         onSignIn={(id) => {
-          setAskSync(true);
+          askAfterSignIn.current = true;
           void run(id, (account) => account.signIn(id), t('account.signedIn', { provider: PROVIDER_NAME[id] }));
         }}
         onClose={() => {
-          setAskSync(false);
+          askAfterSignIn.current = false;
           setDialogOpen(false);
           setError(null);
         }}

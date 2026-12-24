@@ -128,6 +128,15 @@ describe('syncFeedList', () => {
     expect(added).toMatchObject({ url: url('b'), isFavorite: 1, folderId: (await db.folders.toArray())[0]!.id });
   });
 
+  it('keeps feeds in a folder whose name is too long to sync in full', async () => {
+    const folder = await createFolder('x'.repeat(350));
+    await addLocal('a', folder.id);
+    await turnSyncOn('ana');
+    await syncFeedList();
+    expect((await db.folders.toArray()).map((f) => f.id)).toEqual([folder.id]);
+    expect((await db.feeds.get('a'))?.folderId).toBe(folder.id);
+  });
+
   it('writes nothing when only a feed refresh changed the feeds', async () => {
     await addLocal('a');
     await turnSyncOn('ana');
