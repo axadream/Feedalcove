@@ -13,7 +13,7 @@ import { share } from '@/features/sharing/share';
 import { runSyncFromPage } from '@/features/sync/scheduler';
 import { t } from '@/i18n/i18n';
 import { toast } from '@/lib/toast';
-import { getTimelineIds, selectIsDialogOpen } from '@/store/selectors';
+import { neighbourArticleId, selectIsDialogOpen } from '@/store/selectors';
 import { useUiStore } from '@/store/uiStore';
 import type { DialogName, MobilePane, View } from '@/store/types';
 
@@ -80,14 +80,9 @@ function reportError(message: string): (err: unknown) => void {
 
 /** Next (+1) or previous (-1) article in the timeline; the first or last one when nothing is selected. */
 function moveSelection(delta: 1 | -1): void {
-  const ids = getTimelineIds();
-  if (ids.length === 0) return;
   const s = useUiStore.getState();
-  const current = s.selectedArticleId ? ids.indexOf(s.selectedArticleId) : -1;
-  const next =
-    current < 0 ? (delta > 0 ? 0 : ids.length - 1) : Math.min(ids.length - 1, Math.max(0, current + delta));
-  const id = ids[next];
-  if (id === s.selectedArticleId) return;
+  const id = neighbourArticleId(s.selectedArticleId, delta);
+  if (id === null) return;
   // Keep the reader open while reading; from the timeline, J/K opens the article on mobile.
   s.selectArticle(id, { openOnMobile: isMobileViewport() && s.mobilePane === 'timeline' });
   document.getElementById(`article-${id}`)?.scrollIntoView({ block: 'nearest' });

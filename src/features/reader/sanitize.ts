@@ -38,17 +38,42 @@ function resolveAttr(el: Element, name: string, base: string | undefined): void 
   else el.removeAttribute(name);
 }
 
+/**
+ * Split a srcset into [url, descriptor] pairs. A URL may contain commas but not end with one, and a
+ * descriptor runs to the next comma. Splitting on every comma would break image CDN addresses such as
+ * ".../w_424,c_limit,f_auto/photo.jpg 424w". A single pass, because the value comes from the feed.
+ */
+function parseSrcset(value: string): [url: string, descriptor: string][] {
+  const out: [string, string][] = [];
+  let i = 0;
+  while (i < value.length) {
+    while (i < value.length && /[\s,]/.test(value[i])) i++;
+    const start = i;
+    while (i < value.length && !/\s/.test(value[i])) i++;
+    let end = i;
+    while (end > start && value[end - 1] === ',') end--;
+    if (end === start) continue;
+    let descriptor = '';
+    if (end === i) {
+      const comma = value.indexOf(',', i);
+      const stop = comma < 0 ? value.length : comma;
+      descriptor = value.slice(i, stop).trim();
+      i = stop;
+    }
+    out.push([value.slice(start, end), descriptor]);
+  }
+  return out;
+}
+
 /** Resolve every candidate URL of a srcset ("url 2x, url2 800w"). */
 function resolveSrcset(el: Element, base: string | undefined): void {
   if (!base) return;
   const value = el.getAttribute('srcset');
   if (value === null) return;
   const parts: string[] = [];
-  for (const candidate of value.split(',')) {
-    const [url, ...descriptor] = candidate.trim().split(/\s+/);
-    if (!url) continue;
+  for (const [url, descriptor] of parseSrcset(value)) {
     const resolved = resolveUrl(url, base);
-    if (resolved) parts.push([resolved, ...descriptor].join(' '));
+    if (resolved) parts.push(descriptor ? `${resolved} ${descriptor}` : resolved);
   }
   if (parts.length) el.setAttribute('srcset', parts.join(', '));
   else el.removeAttribute('srcset');

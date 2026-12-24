@@ -54,10 +54,36 @@ export const selectReaderPrefs = (s: UIState): ReaderPrefs => s.readerPrefs;
  */
 let timelineIds: readonly string[] = [];
 
+/** The neighbours the open article had when it left the list (read in the Unread view, for example). */
+let leftList: { id: string; above: readonly string[]; below: readonly string[] } | null = null;
+
 export function setTimelineIds(ids: readonly string[]): void {
+  const selected = useUiStore.getState().selectedArticleId;
+  const before = selected === null ? -1 : timelineIds.indexOf(selected);
+  if (selected !== null && before >= 0 && !ids.includes(selected)) {
+    leftList = { id: selected, above: timelineIds.slice(0, before).reverse(), below: timelineIds.slice(before + 1) };
+  }
   timelineIds = ids;
 }
 
 export function getTimelineIds(): readonly string[] {
   return timelineIds;
+}
+
+/**
+ * Next (+1) or previous (-1) article after `selectedId`. When that article has left the list, the
+ * neighbours of its old place count. With nothing selected: the first or the last article.
+ * Null when there is nowhere to go.
+ */
+export function neighbourArticleId(selectedId: string | null, delta: 1 | -1): string | null {
+  const current = selectedId === null ? -1 : timelineIds.indexOf(selectedId);
+  if (current >= 0) return timelineIds[current + delta] ?? null;
+  if (selectedId !== null && leftList?.id === selectedId) {
+    const listed = new Set(timelineIds);
+    const above = leftList.above.find((id) => listed.has(id));
+    const below = leftList.below.find((id) => listed.has(id));
+    // Neither side is listed any more: this is another list, so start from its edge.
+    if (above !== undefined || below !== undefined) return (delta > 0 ? below : above) ?? null;
+  }
+  return timelineIds[delta > 0 ? 0 : timelineIds.length - 1] ?? null;
 }
