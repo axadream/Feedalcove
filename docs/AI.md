@@ -101,11 +101,11 @@ Results are cached on the article row as `ai` (no index, no Dexie version change
 
 ## Running Ollama for Feedalcove
 
-Ollama accepts only `localhost` origins by default. When Feedalcove runs on another origin (for example the GitHub Pages site), allow that origin and restart Ollama:
+Ollama accepts only `localhost` origins by default. When Feedalcove runs on another origin (the public site is at `https://alepax.com`), allow that origin and restart Ollama:
 
-- Windows: set the user environment variable `OLLAMA_ORIGINS=https://axadream.github.io`, then quit and restart Ollama.
-- macOS: `launchctl setenv OLLAMA_ORIGINS https://axadream.github.io`, then restart Ollama.
-- Linux (systemd): add `Environment="OLLAMA_ORIGINS=https://axadream.github.io"` to the service and restart it.
+- Windows: set the user environment variable `OLLAMA_ORIGINS=https://alepax.com`, then quit and restart Ollama.
+- macOS: `launchctl setenv OLLAMA_ORIGINS https://alepax.com`, then restart Ollama.
+- Linux (systemd): add `Environment="OLLAMA_ORIGINS=https://alepax.com"` to the service and restart it.
 
 The app shows this hint, with the origin it found, when a CORS block is detected. A page served over https cannot call an `http://` address on your network (the browser blocks mixed content), so use an https address or `localhost`.
 

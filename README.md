@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://axadream.github.io/Feedalcove/"><strong>Open the live demo</strong></a>
+  <a href="https://alepax.com/Feedalcove/"><strong>Open the live demo</strong></a>
 </p>
 
 ---
@@ -31,7 +31,7 @@ Feedalcove was called OpenHorizon until version 0.4.0.
 
 ## Live demo and install
 
-**Try it now at [axadream.github.io/Feedalcove](https://axadream.github.io/Feedalcove/).** Once the page is open, you can install Feedalcove as an app on your phone or computer (see [Install on your phone](#install-on-your-phone)).
+**Try it now at [alepax.com/Feedalcove](https://alepax.com/Feedalcove/).** Once the page is open, you can install Feedalcove as an app on your phone or computer (see [Install on your phone](#install-on-your-phone)).
 
 ## Key features
 
@@ -64,7 +64,7 @@ Feedalcove was called OpenHorizon until version 0.4.0.
 
 Feedalcove runs in any modern browser, and you can add it to your home screen like a native app.
 
-- **iOS (Safari)**: open the [live demo](https://axadream.github.io/Feedalcove/), tap **Share**, choose **Add to Home Screen**, then tap **Add**.
+- **iOS (Safari)**: open the [live demo](https://alepax.com/Feedalcove/), tap **Share**, choose **Add to Home Screen**, then tap **Add**.
 - **Android (Chrome, Edge or Brave)**: tap the install banner when it appears, or open the **⋮** menu and choose **Install app** or **Add to Home screen**.
 - **Desktop (Chrome or Edge)**: click the install icon in the address bar.
 

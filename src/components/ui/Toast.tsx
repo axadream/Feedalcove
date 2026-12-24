@@ -25,6 +25,8 @@ export function Toast({ toast: item }: ToastProps) {
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
+      // Inside a modal dialog the browser would also close the dialog.
+      e.preventDefault();
       dismiss();
     }
   };

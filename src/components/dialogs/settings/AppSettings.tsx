@@ -9,10 +9,12 @@ import {
   Hand,
   Keyboard,
   Pointer,
+  RefreshCw,
   ScrollText,
   Undo2,
   type LucideIcon,
 } from 'lucide-react';
+import { checkForUpdateAndReport } from '@/components/layout/updateChecks';
 import { Button } from '@/components/ui/Button';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { KEYMAP } from '@/hooks/useKeyboardShortcuts';
@@ -42,13 +44,14 @@ function gestureEntries(): GestureEntry[] {
   ];
 }
 
-/** Install, keyboard shortcuts or touch gestures (by device), version and changelog. */
+/** Install, keyboard shortcuts or touch gestures (by device), version, update check and changelog. */
 export function AppSettings() {
   useT();
   const { canInstall, installed, promptInstall } = useInstallPrompt();
   const isTouch = useMediaQuery('(hover: none) and (pointer: coarse)');
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showGestures, setShowGestures] = useState(false);
+  const [checking, setChecking] = useState(false);
   const shortcutsId = useId();
   const gesturesId = useId();
   const isIOS = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -56,6 +59,13 @@ export function AppSettings() {
   async function install(): Promise<void> {
     const outcome = await promptInstall();
     if (outcome === 'accepted') toast.success(t('settings.installing'));
+  }
+
+  async function checkForUpdates(): Promise<void> {
+    if (checking) return;
+    setChecking(true);
+    await checkForUpdateAndReport();
+    setChecking(false);
   }
 
   let installRow: ReactNode;
@@ -163,6 +173,18 @@ export function AppSettings() {
           {t('settings.version', { version: __APP_VERSION__ })}
           <ExternalLink aria-hidden="true" size={12} strokeWidth={1.75} className="rtl:-scale-x-100" />
         </a>
+        {/* aria-disabled, not disabled: a disabled button would drop keyboard focus during the check. */}
+        <Button
+          variant="ghost"
+          size="sm"
+          leadingIcon={RefreshCw}
+          aria-disabled={checking || undefined}
+          aria-busy={checking || undefined}
+          className="min-h-11 aria-disabled:opacity-50"
+          onClick={() => void checkForUpdates()}
+        >
+          {checking ? t('update.checking') : t('update.check')}
+        </Button>
         <Button variant="ghost" size="sm" leadingIcon={ScrollText} onClick={() => useUiStore.getState().openDialog('changelog')}>
           {t('settings.whatsNew')}
         </Button>

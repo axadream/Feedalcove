@@ -37,6 +37,7 @@ const english: Dictionary = en;
 const dictionaries: Partial<Record<Locale, Dictionary>> = { en: english };
 let current: Locale = 'en';
 let requested: Locale = 'en';
+let settled: Promise<void> = Promise.resolve();
 const listeners = new Set<() => void>();
 
 function applyDocumentLocale(locale: Locale): void {
@@ -54,7 +55,17 @@ function notify(): void {
  * Switch the UI language. Resolves once the dictionary is loaded and applied. A later call
  * supersedes an earlier one still loading. A failed load falls back to English.
  */
-export async function setLocale(next: Locale): Promise<void> {
+export function setLocale(next: Locale): Promise<void> {
+  settled = loadLocale(next);
+  return settled;
+}
+
+/** Resolves when the latest `setLocale` has finished. For text that is copied once, such as a toast at startup. */
+export function localeReady(): Promise<void> {
+  return settled;
+}
+
+async function loadLocale(next: Locale): Promise<void> {
   requested = next;
   // The custom pack can change between imports, so it is always re-read.
   if (next === 'custom') delete dictionaries.custom;
