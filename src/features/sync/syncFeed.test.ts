@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db/db';
 import type { Article, Feed } from '@/db/schema';
+import { deleteArticle } from '@/features/articles/articleActions';
 import { resetFailureMemory } from '@/lib/proxy/failureMemory';
 import { syncFeed, type SyncFeedContext } from './syncFeed';
 
@@ -75,7 +76,7 @@ beforeEach(async () => {
   handler = () => new Response('nope', { status: 404 });
   fetchMock = vi.fn((input: string | URL | Request, init?: RequestInit) => handler(String(input), init));
   vi.stubGlobal('fetch', fetchMock);
-  await Promise.all([db.feeds.clear(), db.articles.clear(), db.syncLog.clear(), db.settings.clear()]);
+  await Promise.all([db.feeds.clear(), db.articles.clear(), db.syncLog.clear(), db.settings.clear(), db.deletedArticles.clear()]);
 });
 
 afterEach(() => {
@@ -209,5 +210,65 @@ describe('syncFeed', () => {
 
     const guids = (await db.articles.where('feedId').equals('f1').toArray()).map((a) => a.guid).sort();
     expect(guids).toEqual(['g2', 'g3']);
+  });
+
+  it('does not bring back pruned articles as new when the feed lists more than are kept', async () => {
+    const feed = await seedFeed();
+    const dated = Array.from({ length: 5 }, (_, i) => ({ guid: `g${i}`, day: 10 - i }));
+    handler = () => new Response(rss('Site Feed', dated));
+    expect((await syncFeed(feed, { ...CTX, retention: 3 })).insertedCount).toBe(3);
+
+    const again = await syncFeed(await reloadFeed('f1'), { ...CTX, retention: 3 });
+    expect(again.newArticles).toEqual([]);
+
+    handler = () => new Response(rss('Site Feed', [{ guid: 'fresh', day: 20 }, ...dated]));
+    const third = await syncFeed(await reloadFeed('f1'), { ...CTX, retention: 3 });
+    expect(third.newArticles.map((a) => a.guid)).toEqual(['fresh']);
+  });
+
+  it('does the same for a feed without dates, and keeps the order of the feed', async () => {
+    const feed = await seedFeed();
+    const xml = (guids: string[]) => rss('Site Feed', guids.map((guid) => ({ guid }))).replace(/<pubDate>.*?<\/pubDate>/g, '');
+    handler = () => new Response(xml(['a', 'b', 'c', 'd']));
+    await syncFeed(feed, { ...CTX, retention: 3 });
+    const again = await syncFeed(await reloadFeed('f1'), { ...CTX, retention: 3 });
+
+    expect(again.newArticles).toEqual([]);
+    const rows = await db.articles.orderBy('publishedAt').reverse().toArray();
+    expect(rows.map((a) => a.guid)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('still adds a dated article to a feed that lists many undated ones', async () => {
+    const feed = await seedFeed();
+    const undated = ['a', 'b', 'c'].map((guid) => ({ guid }));
+    const strip = (xml: string) => xml.replace(/<pubDate>.*?<\/pubDate>/g, '');
+    handler = () => new Response(strip(rss('Site Feed', undated)));
+    await syncFeed(feed, { ...CTX, retention: 3 });
+
+    const soon = new Date(Date.now() + 3_600_000).toUTCString();
+    const dated = `<item><title>D</title><guid>dated</guid><pubDate>${soon}</pubDate></item></channel>`;
+    handler = () => new Response(strip(rss('Site Feed', undated)).replace('</channel>', dated));
+    const again = await syncFeed(await reloadFeed('f1'), { ...CTX, retention: 3 });
+    expect(again.newArticles.map((a) => a.guid)).toEqual(['dated']);
+  });
+
+  it('does not refill the list with older articles after some are deleted', async () => {
+    const feed = await seedFeed();
+    handler = () => new Response(rss('Site Feed', Array.from({ length: 5 }, (_, i) => ({ guid: `g${i}`, day: 10 - i }))));
+    await syncFeed(feed, { ...CTX, retention: 3 });
+    const row = await db.articles.where('[feedId+guid]').equals(['f1', 'g0']).first();
+    await deleteArticle(row!.id);
+    expect((await syncFeed(await reloadFeed('f1'), { ...CTX, retention: 3 })).newArticles).toEqual([]);
+  });
+
+  it('does not count a lost connection against the feed', async () => {
+    const feed = await seedFeed({ lastSuccessAt: 1 });
+    vi.stubGlobal('navigator', { onLine: false });
+    handler = () => Promise.reject(new TypeError('Failed to fetch'));
+
+    expect((await syncFeed(feed, CTX)).status).toBe('error');
+    const after = await reloadFeed('f1');
+    expect(after.errorCount).toBe(0);
+    expect(after.lastError ?? null).toBeNull();
   });
 });

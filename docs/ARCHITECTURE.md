@@ -574,6 +574,8 @@ export async function syncFeed(feed: Feed, ctx: { origin: 'page'|'sw'; signal?: 
 ```
 `syncFeed` steps: (1) if `feed.manual` → return `notModified`; (2) `fetchWithProxy(feed.url, { etag, lastModified, signal })`; (3) 304 → update `lastFetchedAt/lastSuccessAt`, `errorCount=0`, log `notModified`; (4) 200 → `parseFeed(text, feed.url)`; (5) dedup/insert (§2.3) in one transaction, then feed update: `title` only if the user hasn't renamed it (track `titleCustomized: Flag` — add to `Feed` interface; default 0), `siteUrl`, `language`, `etag`, `lastModified` (only when `via` passes headers), `lastSuccessAt`, `lastFetchedAt`, `lastError: null`, `errorCount: 0`; `faviconUrl` if missing; (6) `pruneFeed(feed.id, retention)`; (7) write `syncLog`; prune `syncLog` for this feed to 50. Errors: catch everything → update `lastFetchedAt`, `lastError: message`, `errorCount+1`, write log, return `error`. Never throw.
 
+Items that would not fit in the newest `retention` articles are not inserted (`features/articles/itemDates.ts`), so a long feed cannot report old articles as new. Undated items and items sharing a date keep the feed order. While `navigator.onLine` is false nothing is fetched and no failure is counted. `lastSyncAt` is stamped only when the run covered every syncable feed. A `syncAll({ feedIds })` call made during another run waits for it and then runs.
+
 ```ts
 // syncAll.ts
 export interface SyncAllOptions { feedIds?: string[]; origin: 'page'|'sw'; signal?: AbortSignal; onProgress?(done: number, total: number, feedId: string): void; force?: boolean }

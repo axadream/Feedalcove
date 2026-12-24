@@ -1,6 +1,7 @@
 import { db } from '@/db/db';
 import type { Feed } from '@/db/schema';
 import { dedupeWithinFetch } from '@/features/articles/dedup';
+import { withDates } from '@/features/articles/itemDates';
 import { toArticle } from '@/features/articles/toArticle';
 import type { OpmlResult } from '@/lib/opml/parseOpml';
 import { fetchWithProxy } from '@/lib/proxy/fetchWithProxy';
@@ -123,7 +124,7 @@ export async function addManualFeedFromXml(
   feed.lastSuccessAt = now;
   feed.lastFetchedAt = now;
 
-  const articles = dedupeWithinFetch(parsed.items).map((item) => toArticle(id, item, now));
+  const articles = withDates(dedupeWithinFetch(parsed.items), now).map((d) => toArticle(id, d.item, d.publishedAt, now));
   opts.onProgress?.('saving');
   await db.transaction('rw', db.feeds, db.articles, async () => {
     await db.feeds.add(feed);

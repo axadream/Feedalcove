@@ -1,8 +1,11 @@
 import type { Article } from '@/db/schema';
 import type { ParsedItem } from '@/lib/parser/types';
 
-/** Build an Article row from a parsed item. Shared by sync and manual (pasted XML) imports. */
-export function toArticle(feedId: string, item: ParsedItem, fetchedAt: number): Article {
+/**
+ * Build an Article row from a parsed item. Shared by sync and manual (pasted XML) imports.
+ * `publishedAt` is the sort date from withDates().
+ */
+export function toArticle(feedId: string, item: ParsedItem, publishedAt: number, fetchedAt: number): Article {
   const article: Article = {
     id: crypto.randomUUID(),
     feedId,
@@ -11,7 +14,7 @@ export function toArticle(feedId: string, item: ParsedItem, fetchedAt: number): 
     title: item.title,
     summary: item.summary,
     contentRaw: item.contentRaw,
-    publishedAt: item.publishedAt ?? fetchedAt,
+    publishedAt,
     fetchedAt,
     isRead: 0,
     isReadLater: 0,
