@@ -24,4 +24,5 @@ export const DEFAULT_SETTINGS: Settings = {
   aiSignedInProvider: '',
   aiOpenRouterModel: 'google/gemma-4-26b-a4b-it:free',
   feedLanguageFilter: false,
+  accountProvider: '',
 };

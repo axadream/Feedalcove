@@ -14,6 +14,7 @@
         "preview": "vite preview",
         "typecheck": "tsc --noEmit -p tsconfig.app.json",
         "test": "vitest run",
+        "test:rules": "npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-feedalcove \"vitest run --config vitest.rules.config.ts\"",
         "check": "npm run lint && npm run typecheck && npm test",
         "proxy": "node server/proxy.mjs",
         "screenshots": "node scripts/screenshots.mjs",
@@ -35,6 +36,7 @@
         "zustand": "^5.1.0"
     },
     "devDependencies": {
+        "@firebase/rules-unit-testing": "^6.0.0",
         "@tailwindcss/vite": "^4.3.5",
         "@types/node": "^24.19.2",
         "@types/react": "^19.3.0",

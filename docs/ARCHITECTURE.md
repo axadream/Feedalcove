@@ -564,6 +564,17 @@ Escape `&<>"'` in attributes (`lib/text.escapeXml`). Folders sorted by `sortOrde
 - The feeds carry `starter: 1` (unindexed, no version bump), so `removeStarterFeeds()` never touches a feed the user added, even at the same address.
 - One of them is the app's own `feed.xml`: `lib/changelogFeed.ts` builds it from the released versions in `CHANGELOG.md`, and a plugin in `vite.config.ts` writes it at build time and serves it in dev. The service worker lets visits to `feed.xml` through instead of answering with `index.html`.
 
+### 7.4 Account — `features/account/`
+
+Login with Firebase Authentication (Google, GitHub, pop-up window). Optional, and hidden until sync ships: Settings shows the Account section only with `?account=test` or when somebody is signed in.
+
+- `account.ts` is the only app module that imports Firebase. `AccountSettings` loads it with `import()` when the sign-in dialog opens or somebody is signed in; the `firebase-*` chunk is left out of the offline cache.
+- The provider's window must open directly from the click, so the buttons stay disabled until the module has loaded.
+- The setting `accountProvider` remembers that somebody is signed in. Firebase keeps the session in its own database; `clearAccountSession()` empties it for "Delete all data" without loading Firebase.
+- `firestore.rules` allow each user one record at `users/{uid}`. No feed is uploaded yet. CI tests the rules in the emulator (`rules-tests/`).
+- The service worker never caches Firebase's answers.
+- `public/privacy/index.html` must change with every new service, stored field or upload.
+
 ---
 
 ## 8. Sync — `src/features/sync/`

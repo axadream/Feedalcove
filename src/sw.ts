@@ -90,7 +90,7 @@ registerRoute(
     url.origin === self.location.origin &&
     !url.pathname.startsWith('/api/') &&
     !url.pathname.endsWith('/feed.xml') &&
-    !/\/login-test(\/|$)/.test(url.pathname),
+    !/\/(login-test|privacy)(\/|$)/.test(url.pathname),
   createHandlerBoundToURL('index.html'),
 );
 
@@ -117,12 +117,15 @@ registerRoute(
 // those in its own cache, so they must not pass through this route (it would evict the feed cache and
 // store the model twice).
 const MODEL_HOSTS = /(^|\.)(huggingface\.co|hf\.co|jsdelivr\.net)$/;
+// Firebase: login answers are never stored here, and the database keeps long-running requests open.
+const FIREBASE_HOSTS = /^(identitytoolkit|securetoken|firestore)\.googleapis\.com$/;
 registerRoute(
   ({ url, request }) =>
     request.method === 'GET' &&
     request.destination === '' &&
     url.origin !== self.location.origin &&
-    !MODEL_HOSTS.test(url.hostname),
+    !MODEL_HOSTS.test(url.hostname) &&
+    !FIREBASE_HOSTS.test(url.hostname),
   new NetworkFirst({
     cacheName: FEEDS_CACHE,
     networkTimeoutSeconds: 15,

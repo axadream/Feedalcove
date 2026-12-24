@@ -22,3 +22,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+
+  # Access rules of the database, against Google's local emulator. No project or secret is involved.
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: npm ci
+      - run: npm run test:rules

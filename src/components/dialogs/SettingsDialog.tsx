@@ -4,6 +4,7 @@ import { ToastRegion } from '@/components/ui/Toast';
 import { t, useT } from '@/i18n/i18n';
 import { useDialog } from '@/store/selectors';
 import { useUiStore } from '@/store/uiStore';
+import { AccountSettings } from './settings/AccountSettings';
 import { AppSettings } from './settings/AppSettings';
 import { AppearanceSettings } from './settings/AppearanceSettings';
 import { DataSettings } from './settings/DataSettings';
@@ -31,6 +32,7 @@ function SettingsBody({ section }: { section?: string }) {
 
   return (
     <div className="flex flex-col">
+      <AccountSettings />
       <SyncSettings />
       <NotificationSettings />
       <AppearanceSettings />
