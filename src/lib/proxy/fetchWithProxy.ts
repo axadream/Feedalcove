@@ -166,8 +166,10 @@ async function attemptOne(
 
   try {
     const headers: Record<string, string> = { Accept: opts.accept ?? FEED_ACCEPT, ...a.extraHeaders };
-    // Conditional headers only on hops that pass them through (direct/env/local); no custom X-* headers.
-    if (a.passesHeaders) {
+    // Conditional headers go only to our own proxies (env/local). On a direct cross-origin request they
+    // would force a CORS preflight, which most feed servers reject, so every later sync would fail over
+    // to a public proxy.
+    if (a.passesHeaders && a.via !== 'direct') {
       if (opts.etag) headers['If-None-Match'] = opts.etag;
       if (opts.lastModified) headers['If-Modified-Since'] = opts.lastModified;
     }
@@ -179,7 +181,8 @@ async function attemptOne(
       mode: 'cors',
       credentials: 'omit',
       redirect: 'follow',
-      cache: 'no-store',
+      // Direct: the browser revalidates its own cached copy, which needs no preflight.
+      cache: a.via === 'direct' ? 'no-cache' : 'no-store',
     });
 
     const etag = a.passesHeaders ? (response.headers.get('etag') ?? undefined) : undefined;
