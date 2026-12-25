@@ -86,6 +86,22 @@ describe('a saved page from another device', () => {
     await eventually(() => expect(loadButton()?.getAttribute('aria-disabled')).toBeNull());
   });
 
+  it('still shows the player of a saved video page', async () => {
+    await db.articles.put({ ...page, link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
+    render();
+    select(page.id, true);
+    await eventually(() => expect(loadButton()).toBeDefined());
+    expect(host.querySelector('.reader-content')).not.toBeNull();
+  });
+
+  it('keeps the choice of text for an article that only had a summary', async () => {
+    await db.articles.put({ ...first, contentRaw: '', summary: 'Short', fullContent: '<p>Long</p>' });
+    render();
+    select(first.id, true);
+    await eventually(() => expect(text()).toContain('Long'));
+    expect(text()).toContain('Original feed text');
+  });
+
   it('is not said of a page that has its text', async () => {
     await db.articles.put({ ...page, contentRaw: '<p>Own text</p>', fullContent: '<p>Own text</p>' });
     render();

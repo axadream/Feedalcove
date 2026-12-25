@@ -229,14 +229,14 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
             </Suspense>
           ) : null}
 
-          {article.fullContent && article.contentRaw ? (
+          {article.fullContent && (article.contentRaw || article.summary) ? (
             <FullArticleToggle value={textSource} onChange={setTextSource} />
           ) : null}
-          {textMissing ? (
-            <PageTextMissing article={article} headingRef={headingRef} />
-          ) : (
+          {textMissing ? <PageTextMissing article={article} headingRef={headingRef} /> : null}
+          {/* A saved video page still has its player. */}
+          {!textMissing || videoId !== null ? (
             <ReaderContent article={article} prefs={prefs} showImages={showImages} useFull={textSource === 'full'} lang={feed?.language} />
-          )}
+          ) : null}
 
           <footer className="mx-auto mt-10 flex max-w-[var(--reader-measure)] flex-wrap items-center gap-2 border-t border-border pt-6">
             {article.link ? (
