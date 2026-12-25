@@ -1,21 +1,15 @@
 /* Writes a merged list to this device's database. */
 import { db } from '@/db/db';
-import type { Feed, FeedList, FeedSyncState, Folder } from '@/db/schema';
+import type { Feed, FeedList, Folder } from '@/db/schema';
 import { feedRow } from '@/features/feeds/addFeed';
 import { deleteFolder, folderKey } from '@/features/feeds/folders';
 import { removeFeed, type RemovedFeeds } from '@/features/feeds/removeFeed';
 import { hasSavedArticles } from '@/features/feeds/starterFeeds';
-import { getSetting, setSetting } from '@/features/settings/settings';
+import { setSetting } from '@/features/settings/settings';
 import { feedConverter, feedKey, folderOf, isSyncable, localFolderKey, readLocalList } from './feedList';
 import { mergeLists } from './merge';
+import { requireSyncOn } from './syncState';
 
-/** Sync was turned off, or belongs to another account now: write nothing. */
-export class SyncStoppedError extends Error {
-  constructor() {
-    super('Feed sync is off');
-    this.name = 'SyncStoppedError';
-  }
-}
 
 export interface AppliedList {
   addedIds: string[];
@@ -24,12 +18,6 @@ export interface AppliedList {
   kept: Feed[];
 }
 
-/** The sync state, if sync is on for this account. */
-export async function requireSyncOn(uid: string): Promise<FeedSyncState> {
-  const state = await getSetting('feedSync');
-  if (!state?.on || state.uid !== uid) throw new SyncStoppedError();
-  return state;
-}
 
 /** Folder ids by key, after adding and updating the folders of the list. */
 async function applyFolders(list: FeedList, now: number): Promise<Map<string, string>> {
@@ -53,7 +41,7 @@ async function applyFolders(list: FeedList, now: number): Promise<Map<string, st
 export async function applyList(uid: string, snapshot: FeedList, target: FeedList): Promise<AppliedList> {
   const tables = [db.feeds, db.folders, db.articles, db.syncLog, db.deletedArticles, db.settings];
   return db.transaction('rw', tables, async () => {
-    const state = await requireSyncOn(uid);
+    const state = await requireSyncOn('feedSync', uid);
     const merged = mergeLists(snapshot, await readLocalList(), target);
     const now = Date.now();
     const result: AppliedList = { addedIds: [], removed: { feeds: [], folders: [] }, kept: [] };

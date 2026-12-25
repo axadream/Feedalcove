@@ -152,17 +152,18 @@ export interface FeedList {
 /** Why the last sync with the online list did not work. */
 export type FeedSyncProblem = 'offline' | 'missing' | 'damaged' | 'newer' | 'tooLong' | 'limit' | 'refused';
 
-/** Sync of the feed list on this device. It belongs to one account: another one has to be asked again. */
-export interface FeedSyncState {
+/** Sync of one online list on this device. It belongs to one account: another one has to be asked again. */
+export interface SyncState<L> {
   uid: string;
   on: boolean;
   consentAt: number;
   /** The list as it was after the last sync; null before the first one. */
-  base: FeedList | null;
+  base: L | null;
   lastSyncAt: number | null;
   problem: FeedSyncProblem | null;
 }
 
+export type FeedSyncState = SyncState<FeedList>;
 export interface Settings {
   syncFrequency: '15m' | '30m' | '1h' | 'manual';
   notificationsEnabled: boolean;
