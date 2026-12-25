@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- An optional account: sign in with Google or GitHub in Settings, Account, and turn on "Sync feeds" to keep your feeds and folders the same on your devices. Signing in alone uploads no feeds, and everything else works without an account. You can delete the account there at any time. Not tested on iPhone yet.
 - New installs start with 23 feeds in five folders: Feedalcove, News, Tech and science, Christian and AI. Settings, Data, "Remove starter feeds" removes the ones that are left, and can be undone. If you already use Feedalcove, your feeds do not change.
 - Feedalcove has its own feed with the changes in each version: `https://alepax.com/Feedalcove/feed.xml`.
 - A privacy page: https://alepax.com/Feedalcove/privacy/. It says what stays on your device and which services the app contacts.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { clearAccountSession, isLoginPreview, SESSION_DB, SESSION_STORE } from './accountSession';
+import { clearAccountSession, SESSION_DB, SESSION_STORE } from './accountSession';
 
 function openSession(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -34,13 +34,5 @@ describe('clearAccountSession', () => {
   it('leaves no database behind when nobody ever signed in', async () => {
     await clearAccountSession();
     expect((await indexedDB.databases()).map((d) => d.name)).not.toContain(SESSION_DB);
-  });
-});
-
-describe('isLoginPreview', () => {
-  it('is on only with ?account=test', () => {
-    expect(isLoginPreview('?account=test')).toBe(true);
-    expect(isLoginPreview('?account=1')).toBe(false);
-    expect(isLoginPreview('')).toBe(false);
   });
 });

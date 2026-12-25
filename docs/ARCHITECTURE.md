@@ -566,7 +566,7 @@ Escape `&<>"'` in attributes (`lib/text.escapeXml`). Folders sorted by `sortOrde
 
 ### 7.4 Account — `features/account/`
 
-Login with Firebase Authentication (Google, GitHub, pop-up window). Optional, and hidden until sync ships: Settings shows the Account section only with `?account=test` or when somebody is signed in.
+Login with Firebase Authentication (Google, GitHub, pop-up window). Optional: Account is the first section in Settings, and signing in only adds sync of the feed list.
 
 - Only `account.ts`, `firebaseAuth.ts` and `cloudSync/cloudList.ts` import Firebase. `AccountSettings` loads it with `import()` when the sign-in dialog opens or somebody is signed in; the `firebase-*` chunk is left out of the offline cache.
 - The provider's window must open directly from the click, so the buttons stay disabled until the module has loaded.

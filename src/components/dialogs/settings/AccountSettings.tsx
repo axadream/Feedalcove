@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Switch';
 import type { AccountProviderId, FeedSyncState } from '@/db/schema';
 import type { AccountErrorKind, AccountUser } from '@/features/account/account';
-import { isLoginPreview, PROVIDER_NAME } from '@/features/account/accountSession';
+import { PROVIDER_NAME } from '@/features/account/accountSession';
 import { turnSyncOff, turnSyncOn } from '@/features/cloudSync/cloudSync';
-import { getSetting, useSetting } from '@/features/settings/settings';
+import { getSetting } from '@/features/settings/settings';
 import { useLive } from '@/hooks/useLive';
 import { t, useT } from '@/i18n/i18n';
 import { formatFull } from '@/lib/time';
@@ -107,12 +107,13 @@ function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onA
   );
 }
 
-/** Sign in, sign out, delete the account. Hidden until sync is ready, unless somebody is signed in. */
+/** Sign in, sign out, delete the account. */
 export function AccountSettings() {
   useT();
-  const provider = useSetting('accountProvider');
+  // Undefined while loading: too early to say "Not signed in".
+  const provider = useLive(() => getSetting('accountProvider'));
   const [dialogOpen, setDialogOpen] = useState(false);
-  const state = useAccount(dialogOpen || provider !== '');
+  const state = useAccount(dialogOpen || Boolean(provider));
   const [busy, setBusy] = useState<AccountProviderId | 'signOut' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -138,7 +139,7 @@ export function AccountSettings() {
     return () => window.clearTimeout(timer);
   }, [confirming]);
 
-  if (provider === '' && !dialogOpen && !isLoginPreview()) return null;
+  if (provider === undefined) return null;
 
   /** Runs one action. It starts at once, inside the click: a window opened later would be blocked. */
   async function run(
