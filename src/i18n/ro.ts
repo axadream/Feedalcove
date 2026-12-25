@@ -208,7 +208,8 @@ export const ro: Messages<typeof en> = {
 
   // ---- articles ----
   'article.unreadSuffix': ', necitit',
-  'article.actionFor': '{action}: {title}',
+  'article.favoriteSuffix': ', favorit',
+  'article.readLaterSuffix': ', de citit mai târziu',
   'article.rowLabel': '{title}. {feed}, {date}',
   'article.favorite': 'Favorit',
   'article.unfavorite': 'Scoate din favorite',

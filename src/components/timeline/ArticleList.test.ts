@@ -3,6 +3,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Article } from '@/db/schema';
 import { useUiStore } from '@/store/uiStore';
+import { axeProblems } from '@/test/axe';
+import { setUpReactDom } from '@/test/react';
 import { makeArticles, makeFeeds } from '@/test/seed';
 import { ArticleList } from './ArticleList';
 
@@ -13,11 +15,7 @@ const articles: Article[] = makeArticles(3, feeds).map((a, i) => ({ ...a, isRead
 let host: HTMLDivElement;
 let root: Root;
 
-beforeAll(() => {
-  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  window.matchMedia ??= (query: string) =>
-    ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList;
-});
+beforeAll(() => setUpReactDom());
 
 function render(list: Article[] = articles, selectedId: string | null = null): void {
   act(() =>
@@ -50,7 +48,8 @@ afterEach(() => {
 });
 
 const main = () => [...host.querySelectorAll<HTMLButtonElement>('li > div > button[data-row-main]')];
-const names = (li: Element) => [...li.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? '');
+/** What a screen reader meets: the buttons that are not hidden from it. */
+const names = (li: Element) => [...li.querySelectorAll('button:not([aria-hidden])')].map((b) => b.getAttribute('aria-label') ?? '');
 const focus = (el: HTMLElement) => act(() => el.focus());
 
 /** Dispatches a keydown on the focused element; false when a handler cancelled the native behaviour. */
@@ -76,18 +75,28 @@ describe('ArticleList accessibility', () => {
       const name = button.getAttribute('aria-label')!;
       expect(name.startsWith(`${articles[i].title}. ${feedMap.get(articles[i].feedId)!.title}, `)).toBe(true);
       expect(name).toContain('2026');
-      expect(name.endsWith(', unread')).toBe(i !== 1);
+      expect(name.includes(', unread')).toBe(i !== 1);
     });
   });
 
-  it('keeps the actions as siblings, each named with the article title', () => {
+  it('has two stops per article: the article and its actions', () => {
     expect(host.querySelector('button button')).toBeNull();
     host.querySelectorAll('li').forEach((li, i) => {
-      const [, ...actions] = names(li);
-      expect(actions).toHaveLength(4);
-      for (const name of actions) expect(name).toContain(articles[i].title);
-      expect(actions.at(-1)).toBe(`Actions for ${articles[i].title}`);
+      expect(names(li)).toEqual([expect.stringContaining(articles[i].title), `Actions for ${articles[i].title}`]);
     });
+    const hidden = [...host.querySelectorAll<HTMLElement>('button[aria-hidden]')];
+    expect(hidden).toHaveLength(9);
+    expect(hidden.every((b) => b.tabIndex === -1)).toBe(true);
+  });
+
+  it('says favorite and read later in the name, and the snippet as the description', () => {
+    render([{ ...articles[1], isFavorite: 1, isReadLater: 1, summary: 'What it is about' }]);
+    expect(main()[0].getAttribute('aria-label')).toMatch(/, favorite, read later$/);
+    expect(document.getElementById(main()[0].getAttribute('aria-describedby')!)?.textContent).toBe('What it is about');
+  });
+
+  it('has no problem that axe can find', async () => {
+    expect(await axeProblems(host)).toEqual([]);
   });
 
   it('marks the selected article and keeps one row in the Tab order', () => {

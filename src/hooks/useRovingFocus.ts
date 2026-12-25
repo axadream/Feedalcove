@@ -5,6 +5,8 @@ export interface RovingFocusOptions {
   orientation?: 'vertical' | 'horizontal' | 'both';
   /** Wrap from last to first and back. Default true. */
   loop?: boolean;
+  /** Arrows, Home and End also choose the item they reach, as in a radio group. Default false. */
+  select?: boolean;
 }
 
 /**
@@ -50,7 +52,7 @@ export function useRovingFocus(
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      const { orientation = 'vertical', loop = true } = optsRef.current;
+      const { orientation = 'vertical', loop = true, select = false } = optsRef.current;
       const list = items();
       if (!list.length) return;
       const idx = list.indexOf(document.activeElement as HTMLElement);
@@ -76,6 +78,7 @@ export function useRovingFocus(
         el.tabIndex = i === next ? 0 : -1;
       });
       list[next].focus();
+      if (select && next !== idx) list[next].click();
     };
 
     root.addEventListener('focusin', onFocusIn);

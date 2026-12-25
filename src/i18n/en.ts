@@ -195,7 +195,8 @@ export const en = {
 
   // ---- articles ----
   'article.unreadSuffix': ', unread',
-  'article.actionFor': '{action}: {title}',
+  'article.favoriteSuffix': ', favorite',
+  'article.readLaterSuffix': ', read later',
   'article.rowLabel': '{title}. {feed}, {date}',
   'article.favorite': 'Favorite',
   'article.unfavorite': 'Unfavorite',

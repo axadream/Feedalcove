@@ -208,7 +208,8 @@ export const he: Messages<typeof en> = {
 
   // ---- articles ----
   'article.unreadSuffix': ', לא נקרא',
-  'article.actionFor': '{action}: {title}',
+  'article.favoriteSuffix': ', מועדף',
+  'article.readLaterSuffix': ', לקריאה מאוחרת',
   'article.rowLabel': '{title}. {feed}, {date}',
   'article.favorite': 'מועדף',
   'article.unfavorite': 'הסר ממועדפים',
