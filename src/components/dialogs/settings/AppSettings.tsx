@@ -8,12 +8,14 @@ import {
   ExternalLink,
   Hand,
   Keyboard,
+  Lightbulb,
   Pointer,
   RefreshCw,
   ScrollText,
   Undo2,
   type LucideIcon,
 } from 'lucide-react';
+import { restartGuide } from '@/components/guide/useGuide';
 import { checkForUpdateAndReport } from '@/components/layout/updateChecks';
 import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Switch';
@@ -195,6 +197,9 @@ export function AppSettings() {
         </Button>
         <Button variant="ghost" size="sm" leadingIcon={ScrollText} onClick={() => useUiStore.getState().openDialog('changelog')}>
           {t('settings.whatsNew')}
+        </Button>
+        <Button variant="ghost" size="sm" leadingIcon={Lightbulb} className="min-h-11" onClick={restartGuide}>
+          {t('settings.showGuide')}
         </Button>
       </div>
     </Section>

@@ -54,6 +54,7 @@ export function BottomNav() {
             <li key={pane} className="h-full">
               <button
                 type="button"
+                data-guide={pane === 'nav' ? 'feeds-tab' : undefined}
                 aria-current={isActive ? 'page' : undefined}
                 aria-disabled={disabled || undefined}
                 onClick={() => {

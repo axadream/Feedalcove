@@ -30,6 +30,7 @@ src/
     ErrorBoundary.tsx
   components/
     ui/        Button.tsx IconButton.tsx Badge.tsx Chip.tsx Switch.tsx Input.tsx Tabs.tsx Popover.tsx Dialog.tsx Menu.tsx Tooltip.tsx Avatar.tsx VisuallyHidden.tsx Toast.tsx EmptyState.tsx Skeleton.tsx
+    guide/     Guide.tsx (card) useGuide.ts (when, which hint) GuideArt.tsx (pictures)
     layout/    AppShell.tsx BottomNav.tsx UpdatePrompt.tsx SkipLink.tsx
     nav/       NavPane.tsx NavRow.tsx FeedRow.tsx FolderRow.tsx NavSearch.tsx FeedContextMenu.tsx
     timeline/  TimelinePane.tsx TimelineHeader.tsx ArticleRow.tsx ArticleList.tsx
@@ -564,6 +565,12 @@ Escape `&<>"'` in attributes (`lib/text.escapeXml`). Folders sorted by `sortOrde
 - The feeds carry `starter: 1` (unindexed, no version bump), so `removeStarterFeeds()` never touches a feed the user added, even at the same address.
 - "Add starter feeds" (`components/dialogs/addStarters.ts`: Settings, Data, and the empty lists) adds only the addresses that are missing. These feeds also carry `starterRequested: 1`, on this device only, so the first sync does not take them for untouched starters and drop them. Undo removes the added feeds and the folders made for them.
 - One of them is the app's own `feed.xml`: `lib/changelogFeed.ts` builds it from the released versions in `CHANGELOG.md`, and a plugin in `vite.config.ts` writes it at build time and serves it in dev. The service worker lets visits to `feed.xml` through instead of answering with `index.html`.
+
+#### First-run guide — `components/guide/`
+
+- Starts once, a second after there are articles, with the article list in front. `onboardingDone` is set when the first hint appears, so a reload half way does not bring it back. `uiStore.guideStep` holds the hint and is not saved.
+- The login hint is left out when `accountProvider` is set. Nothing here loads Firebase, so the app cannot know when new sign-ups are closed.
+- `lib/placeNear.ts` places the card; `Popover` uses the same code.
 
 ### 7.4 Account — `features/account/`
 

@@ -526,6 +526,7 @@ export const he: Messages<typeof en> = {
   'settings.singleKeys': 'קיצורים במקש יחיד',
   'settings.singleKeysHint': 'אותיות, ספרות וסימנים כמו J, M או /. כדאי לכבות אם משתמשים בקלט קולי. Esc, החצים, Enter ו-Delete ממשיכים לפעול.',
   'settings.whatsNew': 'מה חדש',
+  'settings.showGuide': 'הצג שוב את המדריך',
   'settings.githubLabel': 'Feedalcove ב-GitHub, גרסה {version}, נפתח בכרטיסייה חדשה',
   'settings.version': 'גרסה {version}',
 
@@ -836,6 +837,19 @@ export const he: Messages<typeof en> = {
   'gesture.back': 'חזרה',
   'gesture.backDesc': 'מחוות החזרה של המערכת או כפתור החזרה מעבירים אחורה חלונית אחת',
   'gesture.rtlNote': 'בשפות מימין לשמאל כיווני ההחלקה מתהפכים.',
+
+  // First-run guide
+  'guide.count': '{step} מתוך {total}',
+  'guide.next': 'הבא',
+  'guide.done': 'סיום',
+  'guide.skip': 'דלג',
+  'guide.feedsTitle': 'ההזנות שלך',
+  'guide.feedsText': 'כאן בוחרים הזנה או תיקייה, או מוסיפים הזנות משלך.',
+  'guide.articlesTitle': 'פעולות למאמרים',
+  'guide.articlesTouch': 'החלק מאמר כדי למחוק אותו או להוסיף אותו למועדפים. לחיצה ארוכה עליו, או על הכפתור "...", מציגה את כל הפעולות.',
+  'guide.articlesMouse': 'הצבע על מאמר לפעולות מהירות. לחיצה ימנית מציגה את כל הפעולות.',
+  'guide.accountTitle': 'החשבון שלך',
+  'guide.accountText': 'היכנס כדי שההזנות שלך יהיו בכל המכשירים שלך. לא חובה.',
 
   // ---- launch actions (app shortcuts) ----
   'launch.syncStarted': 'מרענן את כל ההזנות',

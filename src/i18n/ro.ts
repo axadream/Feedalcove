@@ -526,6 +526,7 @@ export const ro: Messages<typeof en> = {
   'settings.singleKeys': 'Scurtături cu o singură tastă',
   'settings.singleKeysHint': 'Litere, cifre și semne precum J, M sau /. Dezactivează-le dacă folosești dictarea. Esc, săgețile, Enter și Delete funcționează în continuare.',
   'settings.whatsNew': 'Ce este nou',
+  'settings.showGuide': 'Arată din nou ghidul',
   'settings.githubLabel': 'Feedalcove pe GitHub, versiunea {version}, se deschide într-un tab nou',
   'settings.version': 'Versiunea {version}',
 
@@ -832,6 +833,19 @@ export const ro: Messages<typeof en> = {
   'gesture.back': 'Înapoi',
   'gesture.backDesc': 'Gestul sau butonul de sistem „înapoi” revine cu un panou',
   'gesture.rtlNote': 'În limbile scrise de la dreapta la stânga, direcțiile glisărilor sunt oglindite.',
+
+  // First-run guide
+  'guide.count': '{step} din {total}',
+  'guide.next': 'Înainte',
+  'guide.done': 'Gata',
+  'guide.skip': 'Omite',
+  'guide.feedsTitle': 'Fluxurile tale',
+  'guide.feedsText': 'Alege aici un flux sau un dosar, sau adaugă propriile fluxuri.',
+  'guide.articlesTitle': 'Acțiuni pentru articole',
+  'guide.articlesTouch': 'Glisează un articol ca să îl ștergi sau să îl faci favorit. Ține apăsat pe el sau apasă butonul „...” pentru toate acțiunile.',
+  'guide.articlesMouse': 'Pune cursorul pe un articol pentru acțiuni rapide. Dă clic dreapta pentru toate acțiunile.',
+  'guide.accountTitle': 'Contul tău',
+  'guide.accountText': 'Autentifică-te ca să ai fluxurile pe toate dispozitivele tale. Opțional.',
 
   // ---- launch actions (app shortcuts) ----
   'launch.syncStarted': 'Se reîmprospătează toate fluxurile',
