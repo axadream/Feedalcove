@@ -200,6 +200,8 @@ export interface Settings {
   aiSignedInProvider: '' | 'openrouter';
   /** Model used by the OpenRouter sign-in provider (auto mode and the openrouter provider). */
   aiOpenRouterModel: string;
+  /** Keyboard shortcuts made of one letter, digit or sign (J, M, /). Off keeps Esc, arrows, Enter and Delete. */
+  singleKeyShortcuts: boolean;
   /** Show only feeds whose language matches the app language in the feed list. Off = show all. */
   feedLanguageFilter: boolean;
   /** Who the user signed in with ('' when signed out). No name or email is kept here (features/account). */

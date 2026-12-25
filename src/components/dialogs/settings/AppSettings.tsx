@@ -16,13 +16,15 @@ import {
 } from 'lucide-react';
 import { checkForUpdateAndReport } from '@/components/layout/updateChecks';
 import { Button } from '@/components/ui/Button';
+import { Switch } from '@/components/ui/Switch';
+import { useSetting } from '@/features/settings/settings';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { KEYMAP } from '@/hooks/useKeyboardShortcuts';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { t, useT } from '@/i18n/i18n';
 import { toast } from '@/lib/toast';
 import { useUiStore } from '@/store/uiStore';
-import { Row, Section } from './SettingsParts';
+import { Row, Section, save } from './SettingsParts';
 
 /** Touch gestures (DESIGN 8.5). Each icon sits before the gesture name; the swipe arrows mirror in RTL. */
 interface GestureEntry {
@@ -54,6 +56,8 @@ export function AppSettings() {
   const [checking, setChecking] = useState(false);
   const shortcutsId = useId();
   const gesturesId = useId();
+  const singleKeysId = useId();
+  const singleKeys = useSetting('singleKeyShortcuts');
   const isIOS = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
 
   async function install(): Promise<void> {
@@ -91,6 +95,10 @@ export function AppSettings() {
   return (
     <Section id="app" title={t('settings.app')}>
       <Row label={t('settings.install')}>{installRow}</Row>
+
+      <Row label={<span id={singleKeysId}>{t('settings.singleKeys')}</span>} hint={t('settings.singleKeysHint')}>
+        <Switch checked={singleKeys} onCheckedChange={(on) => save('singleKeyShortcuts', on)} aria-labelledby={singleKeysId} />
+      </Row>
 
       {isTouch ? (
         <div className="flex flex-col gap-3">

@@ -12,6 +12,7 @@ import { queryUnreadIds } from '@/features/articles/articleQueries';
 import { t, useT } from '@/i18n/i18n';
 import { useRovingFocus } from '@/hooks/useRovingFocus';
 import { useNow } from '@/hooks/useNow';
+import { TIMELINE_TITLE_ID } from './timelineDom';
 import { syncAll } from '@/features/sync/syncAll';
 import { cn } from '@/lib/cn';
 import { toast } from '@/lib/toast';
@@ -162,8 +163,15 @@ export function TimelineHeader({ view, title, unreadCount }: TimelineHeaderProps
     <header className="steel hairline-b relative z-sticky flex h-[var(--toolbar-h)] shrink-0 items-center gap-1.5 px-3">
       <IconButton label={t('timeline.feedsButton')} icon={PanelLeft} className="md:hidden" onClick={showFeeds} />
 
-      <h2 className="min-w-0 truncate text-lg font-semibold tracking-[-0.01em] text-text">{title}</h2>
-      <Badge count={unread} tone="accent" className="shrink-0" />
+      <h2
+        id={TIMELINE_TITLE_ID}
+        tabIndex={-1}
+        className="min-w-0 truncate text-lg font-semibold tracking-[-0.01em] text-text outline-none"
+      >
+        {title}
+        {unread > 0 ? <span className="sr-only">, {t('plural.unread', { count: unread })}</span> : null}
+      </h2>
+      <Badge count={unread} tone="accent" className="shrink-0" aria-hidden="true" />
 
       <div className="ms-auto flex shrink-0 items-center gap-1">
         <div ref={chipsRef} role="radiogroup" aria-label={t('timeline.filter')} className="me-1 flex items-center gap-1">

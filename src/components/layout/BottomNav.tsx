@@ -75,6 +75,7 @@ export function BottomNav() {
                     <Badge
                       count={badge}
                       tone="accent"
+                      aria-hidden="true"
                       className="absolute -top-1.5 -end-3 h-4 min-w-4 px-1 text-[10px] leading-none"
                     />
                   ) : null}

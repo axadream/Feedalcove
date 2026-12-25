@@ -24,3 +24,15 @@ export function focusWhenReady(getTarget: () => HTMLElement | null, options?: Fo
   attempt();
   return () => window.clearTimeout(timer);
 }
+
+/**
+ * For when the element with focus is about to be removed (a rename field, a deleted row): focuses the
+ * target once that has happened. Does nothing when focus is already somewhere else.
+ */
+export function recoverFocus(getTarget: () => HTMLElement | null): void {
+  window.setTimeout(() => {
+    if (document.activeElement === null || document.activeElement === document.body) {
+      focusWhenReady(getTarget, { preventScroll: true });
+    }
+  });
+}

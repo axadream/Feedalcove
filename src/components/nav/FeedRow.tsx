@@ -1,9 +1,10 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { useRef } from 'react';
 import { AlertTriangle, Bookmark, ListVideo, Loader2, MoreHorizontal, Star } from 'lucide-react';
 import { FeedAvatar } from '@/components/ui/Avatar';
 import { IconButton } from '@/components/ui/IconButton';
 import { Tooltip } from '@/components/ui/Tooltip';
 import type { Feed } from '@/db/schema';
+import { useLongPress } from '@/hooks/useLongPress';
 import { t, useT } from '@/i18n/i18n';
 import { cn } from '@/lib/cn';
 import { InlineRename, NavRowBadge, NavRowButton } from '@/components/nav/NavRow';
@@ -19,7 +20,8 @@ export interface FeedRowProps {
   syncing: boolean;
   renaming: boolean;
   onSelect(feedId: string): void;
-  onContextMenu(e: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>, feed: Feed): void;
+  /** Long press, right click, Menu key or the "More" button. The menu opens at the anchor. */
+  onOpenMenu(anchor: HTMLElement, feed: Feed): void;
   onRenameCommit(title: string): void;
   onRenameCancel(): void;
 }
@@ -35,11 +37,13 @@ export function FeedRow({
   syncing,
   renaming,
   onSelect,
-  onContextMenu,
+  onOpenMenu,
   onRenameCommit,
   onRenameCancel,
 }: FeedRowProps) {
   useT();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const press = useLongPress({ onLongPress: () => buttonRef.current && onOpenMenu(buttonRef.current, feed) });
   const hasError = !!feed.lastError;
   const label = t('nav.feedLabel', { title: feed.title, count: unreadCount }) + (hasError ? t('nav.feedError') : '');
 
@@ -69,6 +73,7 @@ export function FeedRow({
 
   const button = (
     <NavRowButton
+      ref={buttonRef}
       data-nav-item
       data-feed-id={feed.id}
       data-parent-folder={parentFolderId ?? ''}
@@ -79,14 +84,11 @@ export function FeedRow({
       title={feed.lastError ?? undefined}
       className={cn(!rail && 'flex-1', !selected && unreadCount === 0 && 'text-text-muted')}
       onClick={() => onSelect(feed.id)}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onContextMenu(e, feed);
-      }}
+      {...press}
       onKeyDown={(e) => {
         if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
           e.preventDefault();
-          onContextMenu(e, feed);
+          onOpenMenu(e.currentTarget, feed);
         }
       }}
     >
@@ -110,7 +112,7 @@ export function FeedRow({
           tabIndex={-1}
           aria-haspopup="menu"
           className="ms-0.5 opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100"
-          onClick={(e) => onContextMenu(e, feed)}
+          onClick={(e) => onOpenMenu(e.currentTarget, feed)}
         />
       )}
     </li>

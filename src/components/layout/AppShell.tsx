@@ -1,12 +1,12 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { ACTIVE_ROW_SELECTOR, openArticleRow } from '@/components/timeline/timelineDom';
+import { ACTIVE_ROW_SELECTOR, openArticleRow, TIMELINE_TITLE_ID } from '@/components/timeline/timelineDom';
 import { ReaderPane } from '@/components/reader/ReaderPane';
 import { TimelinePane } from '@/components/timeline/TimelinePane';
 import { ActivityBar } from '@/components/layout/ActivityBar';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { UpdatePrompt } from '@/components/layout/UpdatePrompt';
-import { NavPane, TABLET_QUERY, useNavRail } from '@/components/nav/NavPane';
+import { currentNavItem, NavPane, TABLET_QUERY, useNavRail } from '@/components/nav/NavPane';
 import { AppDialogs } from '@/components/dialogs/AppDialogs';
 import { ShareSheet } from '@/components/sharing/ShareSheet';
 import { ToastRegion } from '@/components/ui/Toast';
@@ -137,14 +137,20 @@ export function AppShell() {
     return focusWhenReady(() => document.querySelector<HTMLElement>(ACTIVE_ROW_SELECTOR));
   }, [reading, overlayOpen]);
 
-  // Mobile: closing the reader puts focus back on the article that was open.
+  // Mobile: the pane that leaves turns inert and would drop focus, so focus goes along. Closing the reader
+  // returns to the article that was open, choosing a feed to the name of the list, and going back to the
+  // feeds to the one that is showing. The reader focuses its own title.
   const previousPane = useRef(mobilePane);
   useEffect(() => {
     const from = previousPane.current;
     previousPane.current = mobilePane;
-    if (!isMobile || from !== 'reader' || mobilePane !== 'timeline') return;
-    // The list kept its scroll position, and the pane is still sliding in.
-    return focusWhenReady(openArticleRow, { preventScroll: true });
+    if (!isMobile || from === mobilePane || mobilePane === 'reader') return;
+    // Something in the pane asked for focus first (the search field).
+    if (document.activeElement?.closest(`[data-pane="${mobilePane}"]`)) return;
+    const target =
+      mobilePane === 'nav' ? currentNavItem : from === 'reader' ? openArticleRow : () => document.getElementById(TIMELINE_TITLE_ID);
+    // The pane kept its scroll position and is still sliding in.
+    return focusWhenReady(target, { preventScroll: true });
   }, [isMobile, mobilePane]);
 
   const navWidth = fullscreen ? 0 : rail ? 64 : 260;

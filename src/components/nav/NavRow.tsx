@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentPropsWithoutRef, type CSSProperties } from 'react';
+import { useRef, useState, type ComponentProps, type CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Badge } from '@/components/ui/Badge';
@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/Input';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { t, useT } from '@/i18n/i18n';
 
-export interface NavRowButtonProps extends ComponentPropsWithoutRef<'button'> {
+export interface NavRowButtonProps extends ComponentProps<'button'> {
   selected?: boolean;
   /** Icon-only rail mode (64 px). */
   rail?: boolean;

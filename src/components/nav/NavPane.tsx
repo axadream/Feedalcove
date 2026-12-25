@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type KeyboardEvent } from 'react';
 import Dexie from 'dexie';
 import { Bookmark, CircleDot, FolderPlus, Inbox, PanelLeftClose, PanelLeftOpen, Plus, RefreshCw, Rss, Search, Settings, Star, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -20,6 +20,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useRovingFocus } from '@/hooks/useRovingFocus';
 import { t, useIsRtl, useT } from '@/i18n/i18n';
 import { cn } from '@/lib/cn';
+import { recoverFocus } from '@/lib/focus';
 import { toast } from '@/lib/toast';
 import { useNavCollapsed, useSearchQuery, useSyncing, useSyncingFeedIds, useView } from '@/store/selectors';
 import { useUiStore } from '@/store/uiStore';
@@ -43,6 +44,13 @@ export function useNavRail(): boolean {
   const tablet = useMediaQuery(TABLET_QUERY);
   const reading = useAppearanceStore((s) => s.layoutMode === 'reading');
   return !mobile && (collapsed || tablet || reading);
+}
+
+const navItem = (selector: string): HTMLElement | null => document.querySelector<HTMLElement>(`#nav-pane ${selector}`);
+
+/** The row of the view that is showing, or the row in the Tab order when that one is in a closed folder. */
+export function currentNavItem(): HTMLElement | null {
+  return navItem('[data-nav-item][aria-current]') ?? navItem('[data-nav-item][tabindex="0"]') ?? navItem('[data-nav-item]');
 }
 
 type MenuTarget = { kind: 'feed'; feed: Feed } | { kind: 'folder'; folder: Folder };
@@ -129,6 +137,27 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
 
   useRovingFocus(bodyRef, '[data-nav-item]', { orientation: 'vertical', loop: true });
 
+  // The focused row was removed (unsubscribe, delete): focus the row that took its place.
+  const lastItem = useRef<{ el: Element; index: number } | null>(null);
+  const navItems = () => [...(bodyRef.current?.querySelectorAll<HTMLElement>('[data-nav-item]') ?? [])];
+  useEffect(() => {
+    const last = lastItem.current;
+    if (!last || last.el.isConnected) return;
+    lastItem.current = null;
+    recoverFocus(() => {
+      const items = navItems();
+      return items[Math.min(last.index, items.length - 1)] ?? null;
+    });
+  }, [feeds, folders]);
+  // A press outside means the user left the list: nothing to recover.
+  useEffect(() => {
+    const forget = (e: Event) => {
+      if (!(e.target as Element).closest('#nav-pane, [role="menu"]')) lastItem.current = null;
+    };
+    document.addEventListener('pointerdown', forget, true);
+    return () => document.removeEventListener('pointerdown', forget, true);
+  }, []);
+
   const folderIds = useMemo(() => new Set((folders ?? []).map((f) => f.id)), [folders]);
   const grouped = useMemo(() => {
     const byFolder = new Map<string, Feed[]>();
@@ -165,7 +194,24 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
       setSearchOpen(true);
     }
   };
-  const closeSearch = () => toggleSearch();
+  const closeSearch = () => {
+    toggleSearch();
+    recoverFocus(() => navItem('[data-search-toggle]'));
+  };
+
+  // The rename field and the new-folder field disappear with focus in them.
+  const endFeedRename = (feedId: string) => {
+    setRenamingFeedId(null);
+    recoverFocus(() => navItem(`[data-feed-id="${feedId}"]`));
+  };
+  const endFolderRename = (folderId: string) => {
+    setRenamingFolderId(null);
+    recoverFocus(() => navItem(`[data-folder-row="${folderId}"]`));
+  };
+  const endNewFolder = (feedId: string | null) => {
+    setNewFolder(null);
+    recoverFocus(() => (feedId ? navItem(`[data-feed-id="${feedId}"]`) : null) ?? navItem('[data-new-folder]'));
+  };
 
   const refreshAll = () => {
     syncAll().catch((err: unknown) => toast.error(t('nav.syncFailed'), { description: err instanceof Error ? err.message : undefined }));
@@ -213,14 +259,14 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
       syncing={syncingIds.has(feed.id)}
       renaming={renamingFeedId === feed.id}
       onSelect={(feedId) => selectView({ type: 'feed', feedId })}
-      onContextMenu={(e, target) => openMenu(e.currentTarget as HTMLElement, { kind: 'feed', feed: target })}
+      onOpenMenu={(anchor, target) => openMenu(anchor, { kind: 'feed', feed: target })}
       onRenameCommit={(title) => {
-        setRenamingFeedId(null);
+        endFeedRename(feed.id);
         renameFeed(feed.id, title).catch((err: unknown) =>
           toast.error(t('nav.couldNotRename'), { description: err instanceof Error ? err.message : undefined }),
         );
       }}
-      onRenameCancel={() => setRenamingFeedId(null)}
+      onRenameCancel={() => endFeedRename(feed.id)}
     />
   );
 
@@ -229,6 +275,7 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
   return (
     <nav
       id="nav-pane"
+      data-pane="nav"
       aria-label={t('nav.label')}
       className={cn('flex min-h-0 flex-col overflow-hidden border-e border-border bg-panel', className)}
       {...rest}
@@ -254,6 +301,11 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
       <div
         ref={bodyRef}
         onKeyDown={onNavKeyDown}
+        onFocus={(e) => {
+          // The "More" button of a row is not an item itself: it counts as its row.
+          const el = e.target.closest('[data-nav-item]') ?? e.target.closest('li')?.querySelector('[data-nav-item]');
+          lastItem.current = el ? { el, index: navItems().indexOf(el as HTMLElement) } : null;
+        }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
       >
         <section aria-labelledby="nav-smart">
@@ -315,6 +367,7 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
             </h2>
             {rail || matches ? null : (
               <IconButton
+                data-new-folder
                 label={t('nav.newFolder')}
                 icon={FolderPlus}
                 size="sm"
@@ -324,7 +377,7 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
           </div>
 
           {newFolder && !matches && !rail ? (
-            <NewFolderForm feedId={newFolder.feedId} onDone={() => setNewFolder(null)} />
+            <NewFolderForm feedId={newFolder.feedId} onDone={() => endNewFolder(newFolder.feedId)} />
           ) : null}
 
           {feeds === undefined || folders === undefined ? (
@@ -365,17 +418,17 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
                         expanded={expanded}
                         rail={rail}
                         renaming={renamingFolderId === folder.id}
-                        childrenId={childrenId}
+                        childrenId={expanded && kids.length > 0 ? childrenId : undefined}
                         onToggle={() => void setFolderCollapsed(folder.id, expanded)}
                         onSelect={() => selectView({ type: 'folder', folderId: folder.id })}
-                        onContextMenu={(e, target) => openMenu(e.currentTarget as HTMLElement, { kind: 'folder', folder: target })}
+                        onOpenMenu={(anchor, target) => openMenu(anchor, { kind: 'folder', folder: target })}
                         onRenameCommit={(name) => {
-                          setRenamingFolderId(null);
+                          endFolderRename(folder.id);
                           renameFolder(folder.id, name).catch((err: unknown) =>
                             toast.error(t('nav.couldNotRenameFolder'), { description: err instanceof Error ? err.message : undefined }),
                           );
                         }}
-                        onRenameCancel={() => setRenamingFolderId(null)}
+                        onRenameCancel={() => endFolderRename(folder.id)}
                       />
                       {expanded && kids.length > 0 ? (
                         <li>
@@ -461,6 +514,7 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
           anchorRef={anchorRef}
           onClose={closeMenu}
           onRename={() => setRenamingFolderId(menuTarget.folder.id)}
+          onToggle={() => void setFolderCollapsed(menuTarget.folder.id, menuTarget.folder.collapsed !== 1)}
         />
       ) : null}
     </nav>
