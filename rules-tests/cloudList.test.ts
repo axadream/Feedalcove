@@ -5,7 +5,7 @@ import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore/lite';
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
 import type { FeedList } from '@/db/schema';
-import { changeRecord, MAX_LIST_LENGTH } from '@/features/cloudSync/cloudList';
+import { changeRecord, deleteRecords, MAX_LIST_LENGTH, type OnlineListName } from '@/features/cloudSync/cloudList';
 import { parseList, serializeList } from '@/features/cloudSync/feedList';
 import { mergeLists } from '@/features/cloudSync/merge';
 
@@ -53,12 +53,13 @@ const add = (store: Firestore, id: string) =>
     serializeList(mergeLists(EMPTY, list(id), text === null ? EMPTY : parseList(text))),
   );
 
-async function read(store: Firestore): Promise<string | null> {
+async function read(store: Firestore, name: OnlineListName = 'feeds'): Promise<string | null> {
   const seen: (string | null)[] = [];
-  await changeRecord(store, 'ana', async (text) => {
+  const look = async (text: string | null) => {
     seen.push(text);
     return null;
-  });
+  };
+  await changeRecord(store, 'ana', look, name);
   return seen.at(-1) ?? null;
 }
 
@@ -79,4 +80,18 @@ it('stops before the rules do when the list is too long', async () => {
   await expect(write(MAX_LIST_LENGTH + 1)).rejects.toMatchObject({ problem: 'tooLong' });
   await write(MAX_LIST_LENGTH);
   expect((await read(phone))?.length).toBe(MAX_LIST_LENGTH);
+});
+
+it('keeps the feeds and the links apart, and deletes both with the account', async () => {
+  await add(laptop, 'a');
+  await changeRecord(laptop, 'ana', async () => 'links', 'links');
+  // An older app version only knows this record, and replaces it as a whole.
+  await add(phone, 'b');
+  expect(await read(phone, 'links')).toBe('links');
+  expect(parseList((await read(laptop))!).feeds).toHaveLength(2);
+
+  await expect(deleteRecords(stranger, 'ana')).rejects.toMatchObject({ code: 'permission-denied' });
+  await deleteRecords(laptop, 'ana');
+  expect(await read(phone)).toBeNull();
+  expect(await read(phone, 'links')).toBeNull();
 });

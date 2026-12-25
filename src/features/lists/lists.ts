@@ -10,8 +10,8 @@ import { parseYouTubeUrl, youtubeThumbnailUrl, youtubeWatchUrl } from '@/lib/you
 
 /*
  * Local lists: saved pages and YouTube watch lists. A list is a manual feed (`manual:<uuid>`,
- * manual: 1) with a listKind. Sync skips manual feeds and OPML export leaves them out, so lists
- * stay on this device.
+ * manual: 1) with a listKind. Feed refresh skips manual feeds and OPML export leaves them out. Names, titles
+ * and links go to the user's account only when they turn that on (features/cloudSync/linkSync.ts).
  */
 
 /** The video is already in this list. `articleId` is the existing row, `feedId` its list. */
@@ -56,11 +56,12 @@ export function defaultListTitle(kind: ListKind): string {
   return kind === 'saved' ? t('lists.savedTitle') : t('lists.watchTitle');
 }
 
-function buildListFeed(kind: ListKind, title: string, now: number): Feed {
+/** `syncId` is the id of the list on the user's other devices. */
+export function buildListFeed(kind: ListKind, title: string, now: number, syncId?: string): Feed {
   const id = crypto.randomUUID();
   return {
     id,
-    url: `manual:${id}`,
+    url: `manual:${syncId ?? id}`,
     title: title.trim() || defaultListTitle(kind),
     folderId: null,
     sortOrder: now,
@@ -108,6 +109,30 @@ export async function queryWatchLists(): Promise<Feed[]> {
 /** Live list of watch lists for pickers and the sidebar. */
 export function useWatchLists(): Feed[] | undefined {
   return useLive(queryWatchLists, []);
+}
+
+/** A row of a list that has only a title and a link. */
+export function buildListArticle(listId: string, guid: string, link: string, title: string, now: number): Article {
+  return {
+    id: crypto.randomUUID(),
+    feedId: listId,
+    guid,
+    link,
+    title,
+    summary: '',
+    contentRaw: '',
+    publishedAt: now,
+    fetchedAt: now,
+    isRead: 0,
+    isReadLater: 0,
+    isFavorite: 0,
+  };
+}
+
+export function buildVideoArticle(listId: string, videoId: string, title: string, now: number): Article {
+  const link = youtubeWatchUrl(videoId);
+  const guid = computeGuid({ link, title: '', publishedAt: null });
+  return { ...buildListArticle(listId, guid, link, title, now), thumbnailUrl: youtubeThumbnailUrl(videoId) };
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -166,22 +191,8 @@ export async function addVideoToList(listId: string, videoUrl: string, opts: { s
   if (early) throw new DuplicateListItemError(early.id, listId);
 
   const meta = await fetchVideoMeta(ref.videoId, opts.signal);
-  const now = Date.now();
-  const article: Article = {
-    id: crypto.randomUUID(),
-    feedId: listId,
-    guid,
-    link,
-    title: meta.title,
-    summary: '',
-    contentRaw: '',
-    thumbnailUrl: meta.thumbnailUrl,
-    publishedAt: now,
-    fetchedAt: now,
-    isRead: 0,
-    isReadLater: 0,
-    isFavorite: 0,
-  };
+  const article = buildVideoArticle(listId, ref.videoId, meta.title, Date.now());
+  article.thumbnailUrl = meta.thumbnailUrl;
   if (meta.author) article.author = meta.author;
 
   await db.transaction('rw', db.feeds, db.articles, db.deletedArticles, async () => {

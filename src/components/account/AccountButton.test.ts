@@ -75,7 +75,7 @@ it('has its own shape, colour and label in every state, and opens Account when s
 
   // A new try replaces the old problem.
   act(() => useUiStore.getState().setCloudSyncing(true));
-  expect(label()).toBe('Syncing your feeds. Account');
+  expect(label()).toBe('Syncing. Account');
   shapes.push(shape());
   expect(new Set(shapes).size).toBe(4);
 

@@ -2,10 +2,11 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { LogIn, LogOut, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Switch } from '@/components/ui/Switch';
-import type { AccountProviderId, FeedSyncState } from '@/db/schema';
+import type { AccountProviderId, FeedSyncState, LinkSyncState } from '@/db/schema';
 import type { AccountErrorKind, AccountUser } from '@/features/account/account';
 import { PROVIDER_NAME } from '@/features/account/accountSession';
 import { turnSyncOff, turnSyncOn } from '@/features/cloudSync/cloudSync';
+import { turnLinksOff, turnLinksOn } from '@/features/cloudSync/linkSync';
 import { getSetting } from '@/features/settings/settings';
 import { useLive } from '@/hooks/useLive';
 import { t, useT } from '@/i18n/i18n';
@@ -13,7 +14,7 @@ import { formatFull } from '@/lib/time';
 import { toast } from '@/lib/toast';
 import { PrivacyLink, SignInDialog } from './SignInDialog';
 import { Row, Section } from './SettingsParts';
-import { SyncConsentDialog } from './SyncConsentDialog';
+import { SyncConsentDialog, type SyncKind } from './SyncConsentDialog';
 
 type AccountModule = typeof import('@/features/account/account');
 
@@ -53,17 +54,34 @@ function errorMessage(kind: AccountErrorKind, tried: string): string {
   return t(`account.error.${kind}`);
 }
 
-function syncText(sync: FeedSyncState | null): string {
-  if (sync?.problem) return t(`cloud.problem.${sync.problem}`);
-  if (!sync?.on) return t('cloud.off');
+const SYNC = {
+  feeds: { setting: 'feedSync', turnOn: turnSyncOn, turnOff: turnSyncOff },
+  links: { setting: 'linkSync', turnOn: turnLinksOn, turnOff: turnLinksOff },
+} as const;
+
+function syncText(kind: SyncKind, sync: FeedSyncState | LinkSyncState | null): string {
+  const problem = sync?.problem;
+  if (problem) {
+    const own = kind === 'links' && (problem === 'missing' || problem === 'tooLong');
+    return own ? t(`cloud.links.problem.${problem}`) : t(`cloud.problem.${problem}`);
+  }
+  if (!sync?.on) return t(kind === 'links' ? 'cloud.links.off' : 'cloud.off');
   return sync.lastSyncAt ? t('cloud.lastSynced', { time: formatFull(sync.lastSyncAt) }) : t('cloud.first');
 }
 
-/** The switch for syncing the feed list. Turning it on asks for consent first, also right after signing in. */
-function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onAsk(asking: boolean): void }) {
+interface SyncRowProps {
+  kind: SyncKind;
+  uid: string;
+  asking: boolean;
+  onAsk(asking: boolean): void;
+}
+
+/** The switch for syncing one list. Turning it on asks for consent first; for feeds also right after signing in. */
+function SyncRow({ kind, uid, asking, onAsk }: SyncRowProps) {
   useT();
+  const { setting, turnOn, turnOff } = SYNC[kind];
   // Undefined while loading: too early to ask.
-  const stored = useLive(() => getSetting('feedSync'));
+  const stored = useLive<FeedSyncState | LinkSyncState | null>(() => getSetting(setting), [setting]);
   // Another account's sync says nothing about this one.
   const sync = stored?.uid === uid ? stored : null;
   const labelId = useId();
@@ -76,10 +94,10 @@ function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onA
   return (
     <>
       <Row
-        label={<span id={labelId}>{t('cloud.title')}</span>}
+        label={<span id={labelId}>{t(kind === 'links' ? 'cloud.links.title' : 'cloud.title')}</span>}
         hint={
           <span id={hintId} role="status">
-            {syncText(sync)}
+            {syncText(kind, sync)}
           </span>
         }
       >
@@ -88,7 +106,7 @@ function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onA
             checked={sync?.on === true}
             onCheckedChange={(on) => {
               onAsk(on);
-              if (!on) change(turnSyncOff());
+              if (!on) change(turnOff());
             }}
             aria-labelledby={labelId}
             aria-describedby={hintId}
@@ -96,9 +114,10 @@ function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onA
         </label>
       </Row>
       <SyncConsentDialog
+        kind={kind}
         open={asking && stored !== undefined && !sync?.on}
         onAccept={() => {
-          change(turnSyncOn(uid));
+          change(turnOn(uid));
           onAsk(false);
         }}
         onDecline={() => onAsk(false)}
@@ -118,7 +137,7 @@ export function AccountSettings({ signIn = false }: { signIn?: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [signInAgain, setSignInAgain] = useState(false);
-  const [askSync, setAskSync] = useState(false);
+  const [askSync, setAskSync] = useState<SyncKind | null>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
   const askAfterSignIn = useRef(false);
@@ -129,7 +148,7 @@ export function AccountSettings({ signIn = false }: { signIn?: boolean }) {
     moveFocus.current = false;
     statusRef.current?.focus({ preventScroll: true });
     // Only now, so that the consent question gives focus back to the status line.
-    if (askAfterSignIn.current) setAskSync(true);
+    if (askAfterSignIn.current) setAskSync('feeds');
     askAfterSignIn.current = false;
   }, [dialogOpen, busy]);
 
@@ -204,7 +223,17 @@ export function AccountSettings({ signIn = false }: { signIn?: boolean }) {
         </Row>
       </div>
 
-      {user ? <FeedSyncRow uid={user.uid} asking={askSync} onAsk={setAskSync} /> : null}
+      {user
+        ? (['feeds', 'links'] as const).map((kind) => (
+            <SyncRow
+              key={kind}
+              kind={kind}
+              uid={user.uid}
+              asking={askSync === kind}
+              onAsk={(asking) => setAskSync(asking ? kind : null)}
+            />
+          ))
+        : null}
 
       {provider === '' ? null : (
         <Row label={t('account.delete')} hint={t('account.deleteHint')}>

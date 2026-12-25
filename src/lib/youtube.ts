@@ -50,6 +50,8 @@ const SEARCH_MAX_NODES = 200_000;
 const SEARCH_MAX_DEPTH = 64;
 const LOOKUP_MAX_DEPTH = 8;
 
+export const isYouTubeVideoId = (id: string): boolean => VIDEO_ID_RE.test(id);
+
 function toHttpUrl(input: string): URL | null {
   const raw = withWebScheme((input ?? '').trim());
   if (!raw) return null;

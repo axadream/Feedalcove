@@ -574,13 +574,13 @@ Escape `&<>"'` in attributes (`lib/text.escapeXml`). Folders sorted by `sortOrde
 
 ### 7.4 Account — `features/account/`
 
-Login with Firebase Authentication (Google, GitHub, pop-up window). Optional: Account is the first section in Settings, and signing in only adds sync of the feed list.
+Login with Firebase Authentication (Google, GitHub, pop-up window). Optional: Account is the first section in Settings, and signing in only adds sync of the feed list, and of watch lists and saved links.
 
 - Only `account.ts`, `firebaseAuth.ts` and `cloudSync/cloudList.ts` import Firebase. `AccountSettings` loads it with `import()` when the sign-in dialog opens or somebody is signed in; the `firebase-*` chunk is left out of the offline cache.
 - The provider's window must open directly from the click, so the buttons stay disabled until the module has loaded.
-- `components/account/AccountButton.tsx` is the login icon: in the timeline toolbar on phones, else in the sidebar header. It reads `accountProvider`, `feedSync.problem` and `uiStore.cloudSyncing`, never Firebase, and opens Settings at Account; signed out, `signIn` in the payload opens the sign-in dialog too. `useCloudSync` sets `cloudSyncing` only for a sync longer than 400 ms.
+- `components/account/AccountButton.tsx` is the login icon: in the timeline toolbar on phones, else in the sidebar header. It reads `accountProvider`, the `problem` of `feedSync` and `linkSync`, and `uiStore.cloudSyncing`, never Firebase, and opens Settings at Account; signed out, `signIn` in the payload opens the sign-in dialog too. `useCloudSync` sets `cloudSyncing` only for a sync longer than 400 ms.
 - The setting `accountProvider` remembers that somebody is signed in. Firebase keeps the session in its own database; `clearAccountSession()` empties it for "Delete all data" without loading Firebase.
-- `firestore.rules` allow each user one record at `users/{uid}`. CI tests the rules in the emulator (`rules-tests/`).
+- `firestore.rules` allow each user two records: `users/{uid}` (feeds) and `users/{uid}/lists/links`. The first can only be deleted when the second is gone or goes with it, so no app version can delete a login and leave links behind. Publish changed rules in the Firebase console before merging the code that needs them. CI tests the rules in the emulator (`rules-tests/`).
 - New sign-ups are closed in the Firebase console, without a release: Authentication, Settings, User actions, "Enable create (sign-up)". Existing accounts still sign in and sync; new ones get "Registrations are full". Never turn off "Enable delete" there, or nobody can delete their account. Close sign-ups when a day reaches 35,000 reads or 14,000 writes (Firestore, Usage; the free limit is 50,000 and 20,000), or at 40,000 accounts.
 - The service worker never caches Firebase's answers.
 - `public/privacy/index.html` must change with every new service, stored field or upload.
@@ -598,6 +598,19 @@ Keeps feeds and folders the same on a user's devices. Off until the user agrees 
 - Online list missing although there is a base: sync turns itself off and never uploads the list again by itself.
 - Clear the database only with `clearAllData()` (`db/db.ts`): in several steps, sync could read "no feeds" as "all deleted".
 - Runs in the page only (`useCloudSync`), under a Web Lock. Uses Firestore Lite: no live updates, no second offline copy.
+- `syncRecord.ts` holds the steps (account check, transaction, problems) for every online list; `cloudSync.ts` and `linkSync.ts` say what is different.
+
+### 7.6 Links sync — `features/cloudSync/linkSync.ts`
+
+The same for watch lists and saved pages, in a second record with its own consent and setting (`linkSync`). It has its own record because older app versions replace the feed record as a whole.
+
+- Uploaded: names of watch lists, YouTube ids, page addresses, titles and dates. Never page text, authors, or read and favorite marks.
+- A watch list is the same on every device by the id in its `manual:<id>` address, not by its row id. When both sides have a new list with the same name, the local one takes the online id and keeps its rows (`mergeLinks.ts`, `sameNameLists`).
+- Items are added or deleted, never edited. A deleted list comes back if another device put a new video in it.
+- A page from another device has no text. The reader shows "Load page text" (`PageTextMissing`) and fetches only on request.
+- Deleted elsewhere = deleted here, also with text or a favorite mark; the message has Undo.
+- `localLinkFingerprint()` runs after every change, so it reads only the index and never the page texts.
+- Size: about 170 characters for a page and 130 for a video; the limit of 250,000 is about 1,500 pages. Everyone who turns it on costs one more read for each sync.
 
 ---
 

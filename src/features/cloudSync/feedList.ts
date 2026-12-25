@@ -18,17 +18,17 @@ export class FeedSyncError extends Error {
   }
 }
 
-const damaged = (what: string) => new FeedSyncError('damaged', what);
+export const damaged = (what: string) => new FeedSyncError('damaged', what);
 
 export const feedKey = (url: string): string => normalizeFeedUrl(url);
 /** Key of the folder a feed is in; null = unfiled. */
 export const folderOf = (feed: SyncedFeed): string | null => (feed.folder === null ? null : folderKey(feed.folder));
 
-const shorten = (text: string) => text.slice(0, MAX_NAME);
+export const shorten = (text: string) => text.slice(0, MAX_NAME);
 /** Key of a local folder in the synced list, where long names are shortened. */
 export const localFolderKey = (folder: Folder): string => folderKey(shorten(folder.name));
 
-function isWebAddress(url: string): boolean {
+export function isWebAddress(url: string): boolean {
   return url.length <= MAX_URL && /^https?:\/\//i.test(url) && URL.canParse(url);
 }
 
@@ -75,12 +75,12 @@ export function serializeList(list: FeedList): string {
   });
 }
 
-function record(value: unknown, what: string): Record<string, unknown> {
+export function record(value: unknown, what: string): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw damaged(what);
   return value as Record<string, unknown>;
 }
 
-function name(value: unknown, what: string): string {
+export function name(value: unknown, what: string): string {
   if (typeof value !== 'string' || value.length > MAX_NAME) throw damaged(what);
   return value;
 }
@@ -92,20 +92,24 @@ function order(value: unknown): number {
 
 const flag = (value: unknown) => (value === 1 ? 1 : 0);
 
-function rows(value: unknown, what: string): unknown[] {
+export function rows(value: unknown, what: string): unknown[] {
   if (!Array.isArray(value)) throw damaged(what);
   return value;
 }
 
-/** Reads the online text. It comes from the internet: anything unexpected is refused as a whole. */
-export function parseList(text: string): FeedList {
+export function parseRoot(text: string): Record<string, unknown> {
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
     throw damaged('not JSON');
   }
-  const root = record(json, 'list');
+  return record(json, 'list');
+}
+
+/** Reads the online text. It comes from the internet: anything unexpected is refused as a whole. */
+export function parseList(text: string): FeedList {
+  const root = parseRoot(text);
   const feeds = new Map<string, SyncedFeed>();
   for (const row of rows(root.feeds, 'feeds')) {
     const f = record(row, 'feed');

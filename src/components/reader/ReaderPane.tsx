@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PaneStatus } from '@/components/ui/LiveStatus';
 import { ReaderSkeleton } from '@/components/ui/Skeleton';
 import { FullArticleToggle, type ReaderTextSource } from '@/components/reader/FullArticleToggle';
+import { PageTextMissing } from '@/components/reader/PageTextMissing';
 import { ReaderContent } from '@/components/reader/ReaderContent';
 import { ReaderToolbar } from '@/components/reader/ReaderToolbar';
 import { useAiPanelArticleId, useAiPanelStore } from '@/features/ai/aiPanelStore';
@@ -156,6 +157,8 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
   const showHero =
     showImages && !!article.thumbnailUrl && !article.contentRaw.includes(article.thumbnailUrl) && videoId === null;
   const cssVars = readerPrefsToCssVars(prefs) as CSSProperties;
+  // A page saved on another device arrives as a title and a link.
+  const textMissing = feed?.listKind === 'saved' && !article.contentRaw && !article.fullContent;
 
   return (
     <section aria-label={readerLabel} data-pane="reader" data-state={dataState} inert={inert} className={paneClass}>
@@ -226,8 +229,14 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
             </Suspense>
           ) : null}
 
-          {article.fullContent ? <FullArticleToggle value={textSource} onChange={setTextSource} /> : null}
-          <ReaderContent article={article} prefs={prefs} showImages={showImages} useFull={textSource === 'full'} lang={feed?.language} />
+          {article.fullContent && (article.contentRaw || article.summary) ? (
+            <FullArticleToggle value={textSource} onChange={setTextSource} />
+          ) : null}
+          {textMissing ? <PageTextMissing article={article} headingRef={headingRef} /> : null}
+          {/* A saved video page still has its player. */}
+          {!textMissing || videoId !== null ? (
+            <ReaderContent article={article} prefs={prefs} showImages={showImages} useFull={textSource === 'full'} lang={feed?.language} />
+          ) : null}
 
           <footer className="mx-auto mt-10 flex max-w-[var(--reader-measure)] flex-wrap items-center gap-2 border-t border-border pt-6">
             {article.link ? (
