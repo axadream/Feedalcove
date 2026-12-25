@@ -9,6 +9,12 @@ import { FeedSyncError } from './feedList';
 export const LIST_VERSION = 1;
 export const MAX_LIST_LENGTH = 250_000;
 
+/**
+ * Ends a transaction early. Without it, Firestore sends a commit even when nothing changed, which may count as a write,
+ * and writes have the smallest daily limit.
+ */
+const UNCHANGED = new Error('The online list stays as it is');
+
 const record = (store: Firestore, uid: string) => doc(store, 'users', uid);
 
 /**
@@ -25,9 +31,11 @@ export async function changeRecord(
     const data = snapshot.exists() ? snapshot.data() : null;
     if (data && data.version !== LIST_VERSION) throw new FeedSyncError('newer');
     const list = await change(data ? String(data.list) : null);
-    if (list === null) return;
+    if (list === null) throw UNCHANGED;
     if (list.length > MAX_LIST_LENGTH) throw new FeedSyncError('tooLong');
     transaction.set(record(store, uid), { version: LIST_VERSION, updatedAt: serverTimestamp(), list });
+  }).catch((err: unknown) => {
+    if (err !== UNCHANGED) throw err;
   });
 }
 
