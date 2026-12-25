@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { useUiStore } from '@/store/uiStore';
 import { axeProblems } from '@/test/axe';
-import { setUpReactDom } from '@/test/react';
+import { press, setUpReactDom } from '@/test/react';
 import { TimelineHeader } from './TimelineHeader';
 
 const INITIAL = useUiStore.getState();
@@ -23,9 +23,6 @@ afterEach(() => {
   act(() => root.unmount());
   document.body.innerHTML = '';
 });
-
-const press = (key: string) =>
-  act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
 
 describe('TimelineHeader', () => {
   it('chooses the filter with the arrow keys, like any radio group', () => {

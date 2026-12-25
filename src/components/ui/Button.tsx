@@ -43,6 +43,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         'disabled:opacity-50 disabled:pointer-events-none',
         VARIANT[variant],
         SIZE[size],
+        // Very large text on a phone (200 % on 360 px is 11 rem): a long label wraps instead of leaving the screen.
+        'max-[20rem]:h-auto max-[20rem]:whitespace-normal',
         className,
       )}
       {...rest}

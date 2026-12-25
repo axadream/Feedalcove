@@ -5,7 +5,7 @@ import { db } from '@/db/db';
 import { createFolder, moveFeedToFolder } from '@/features/feeds/folders';
 import { useUiStore } from '@/store/uiStore';
 import { axeProblems } from '@/test/axe';
-import { eventually, setUpReactDom } from '@/test/react';
+import { eventually, press, setUpReactDom } from '@/test/react';
 import { makeFeeds } from '@/test/seed';
 import { NavPane } from './NavPane';
 
@@ -36,11 +36,9 @@ afterEach(async () => {
 
 const feedRow = (i: number) => host.querySelector<HTMLElement>(`[data-feed-id="${feeds[i].id}"]`);
 const folderRow = () => host.querySelector<HTMLElement>(`[data-folder-row="${folderId}"]`)!;
-const key = (name: string) =>
-  act(() => void document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })));
 const openMenu = (row: HTMLElement) => {
   act(() => row.focus());
-  key('ContextMenu');
+  press('ContextMenu');
 };
 const choose = (text: string) =>
   act(() => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((el) => el.textContent === text)!.click());
@@ -60,7 +58,7 @@ describe('NavPane accessibility', () => {
     openMenu(feedRow(0)!);
     choose('Rename');
     await eventually(() => expect(document.activeElement?.tagName).toBe('INPUT'));
-    key('Escape');
+    press('Escape');
     await eventually(() => expect(document.activeElement).toBe(feedRow(0)));
   });
 
@@ -68,7 +66,7 @@ describe('NavPane accessibility', () => {
     const button = host.querySelector<HTMLElement>('[data-search-toggle]')!;
     act(() => button.click());
     await eventually(() => expect(document.activeElement?.id).toBe('nav-search'));
-    key('Escape');
+    press('Escape');
     await eventually(() => expect(document.activeElement).toBe(button));
   });
 

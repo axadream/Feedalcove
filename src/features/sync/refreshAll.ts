@@ -2,7 +2,10 @@ import { t } from '@/i18n/i18n';
 import { announce } from '@/lib/announce';
 import { toast } from '@/lib/toast';
 import { useUiStore } from '@/store/uiStore';
-import { syncAll } from './syncAll';
+import { syncAll, type SyncAllResult } from './syncAll';
+
+/** Articles added by a sync. `newArticles` leaves out the first import of a feed: it is for notifications. */
+export const addedCount = (result: SyncAllResult): number => result.results.reduce((sum, r) => sum + r.insertedCount, 0);
 
 /** Says how a refresh ended. Only for one that the user started: a background sync stays silent. */
 export function announceRefresh(newCount: number): void {
@@ -27,7 +30,7 @@ export async function refreshAll(): Promise<void> {
     if (result.errorCount > 0) {
       toast.error(t('plural.syncFailed', { count: result.errorCount }));
     }
-    announceRefresh(result.newArticles.length);
+    announceRefresh(addedCount(result));
   } catch {
     toast.error(t('timeline.syncFailed'));
   } finally {

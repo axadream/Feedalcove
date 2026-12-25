@@ -39,7 +39,8 @@ export function useMobileHistory(): void {
       (s) => s.mobilePane,
       (pane, previous) => {
         if (restoring || goingBack || pane === previous) return;
-        if ((window.history.state as PaneHistoryState | null)?.ohFrom === pane) {
+        // Opening an article is always a step forward, even when the reader was also the pane before this one.
+        if (pane !== 'reader' && (window.history.state as PaneHistoryState | null)?.ohFrom === pane) {
           goingBack = true;
           window.history.back();
         } else push(pane, previous);
