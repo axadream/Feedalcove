@@ -135,7 +135,6 @@ export const ro: Messages<typeof en> = {
   'nav.couldNotDeleteFolder': 'Nu am putut șterge dosarul',
   'nav.couldNotCreateFolder': 'Nu am putut crea dosarul',
   'nav.createdFolder': 'Dosarul {name} a fost creat',
-  'nav.syncFailed': 'Sincronizarea a eșuat',
 
   'feed.favoriteOn': '{title} este acum un flux favorit',
   'feed.favoriteOff': '{title} nu mai este un flux favorit',
@@ -185,6 +184,7 @@ export const ro: Messages<typeof en> = {
   'timeline.couldNotUndo': 'Nu am putut anula',
   'timeline.syncFailed': 'Sincronizarea a eșuat',
   'timeline.noNew': 'Niciun articol nou',
+  'timeline.refreshDone': 'Reîmprospătare terminată: {result}',
   'timeline.otherTab': 'O sincronizare rulează deja într-un alt tab',
   'timeline.statusLine': '{articles} · {unread} · {sync}',
   'timeline.updated': 'actualizat {time}',
@@ -547,6 +547,7 @@ export const ro: Messages<typeof en> = {
   // ---- reader: full article and video ----
   'reader.loadFull': 'Încarcă articolul complet',
   'reader.loadingFull': 'Se încarcă articolul complet…',
+  'reader.loading': 'Se încarcă articolul…',
   'reader.fullLoaded': 'Articolul complet a fost încărcat',
   'reader.fullFailed': 'Nu am putut încărca articolul complet',
   'reader.textSource': 'Textul articolului',

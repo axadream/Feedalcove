@@ -1,11 +1,13 @@
 import { useRef, type ComponentPropsWithoutRef } from 'react';
 import { Bookmark, CheckCheck, Inbox, Plus, RefreshCw, Rss, Star } from 'lucide-react';
 import { EmptyState, type EmptyStateProps } from '@/components/ui/EmptyState';
+import { PaneStatus } from '@/components/ui/LiveStatus';
 import { ArticleRowSkeleton } from '@/components/ui/Skeleton';
 import { queryUnreadIds, useArticles } from '@/features/articles/articleQueries';
 import { useAppearanceStore } from '@/features/appearance/appearanceStore';
 import { useFeedMap, useFeeds, useFolders } from '@/features/feeds/feedQueries';
 import { useSetting } from '@/features/settings/settings';
+import { refreshAll } from '@/features/sync/refreshAll';
 import { runSyncFromPage } from '@/features/sync/scheduler';
 import { t, useT } from '@/i18n/i18n';
 import { useLive } from '@/hooks/useLive';
@@ -21,7 +23,7 @@ import {
 import { useUiStore } from '@/store/uiStore';
 import { ArticleList } from './ArticleList';
 import { PullToRefreshIndicator } from './PullToRefreshIndicator';
-import { refreshAll, TimelineHeader, TimelineStatus } from './TimelineHeader';
+import { TimelineHeader, TimelineStatus } from './TimelineHeader';
 
 export type TimelinePaneProps = ComponentPropsWithoutRef<'section'>;
 
@@ -110,6 +112,7 @@ export function TimelinePane({ className, ...rest }: TimelinePaneProps) {
   );
   const count = articles?.length ?? 0;
   const canLoadMore = count > 0 && count >= limit;
+  const empty = articles && count === 0 ? emptyStateFor(view, filter, feeds === undefined || feeds.length > 0) : null;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -122,21 +125,21 @@ export function TimelinePane({ className, ...rest }: TimelinePaneProps) {
     >
       <TimelineHeader view={view} title={title} unreadCount={unreadCount} />
       <TimelineStatus count={count} unreadCount={unreadCount} />
+      <PaneStatus loading={articles ? undefined : t('timeline.loadingArticles')} text={empty?.title} />
 
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         <PullToRefreshIndicator scrollRef={scrollRef} onRefresh={() => pullRefresh(view)} />
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
           {articles === undefined ? (
             <div aria-busy="true" className="flex flex-col">
-              <span className="sr-only">{t('timeline.loadingArticles')}</span>
               {Array.from({ length: SKELETON_ROWS }, (_, i) => (
                 <div key={i} className="hairline-b">
                   <ArticleRowSkeleton />
                 </div>
               ))}
             </div>
-          ) : count === 0 ? (
-            <EmptyState {...emptyStateFor(view, filter, feeds === undefined || feeds.length > 0)} />
+          ) : empty ? (
+            <EmptyState {...empty} />
           ) : (
             <ArticleList
               articles={articles}

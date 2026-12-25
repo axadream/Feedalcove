@@ -13,7 +13,7 @@ import { t, useT } from '@/i18n/i18n';
 import { useRovingFocus } from '@/hooks/useRovingFocus';
 import { useNow } from '@/hooks/useNow';
 import { TIMELINE_TITLE_ID } from './timelineDom';
-import { syncAll } from '@/features/sync/syncAll';
+import { refreshAll } from '@/features/sync/refreshAll';
 import { cn } from '@/lib/cn';
 import { toast } from '@/lib/toast';
 import { timeAgo } from '@/lib/time';
@@ -27,30 +27,6 @@ const CONFIRM_THRESHOLD = 20;
 const setFilter = (f: TimelineFilter) => useUiStore.getState().setTimelineFilter(f);
 const setSort = (s: TimelineSort) => useUiStore.getState().setTimelineSort(s);
 const showFeeds = () => useUiStore.getState().setMobilePane('nav');
-
-/** Runs a full sync from the header. Progress and the pulse cutoff go into the store. */
-export async function refreshAll(): Promise<void> {
-  const ui = useUiStore.getState();
-  if (ui.syncing) return;
-  ui.setSyncing(true, { done: 0, total: 0 });
-  try {
-    const result = await syncAll({
-      onProgress: (done, total) => useUiStore.getState().setSyncing(true, { done, total }),
-    });
-    if (result.offline) {
-      toast.info(t('diag.offlineTitle'));
-      return;
-    }
-    useUiStore.getState().setRecentlyFetchedCutoff(result.startedAt);
-    if (result.errorCount > 0) {
-      toast.error(t('plural.syncFailed', { count: result.errorCount }));
-    }
-  } catch {
-    toast.error(t('timeline.syncFailed'));
-  } finally {
-    useUiStore.getState().setSyncing(false);
-  }
-}
 
 async function commitMarkAll(view: View): Promise<void> {
   try {
@@ -222,7 +198,7 @@ export function TimelineHeader({ view, title, unreadCount }: TimelineHeaderProps
         <IconButton
           label={t('timeline.refresh')}
           icon={RefreshCw}
-          disabled={syncing}
+          aria-disabled={syncing || undefined}
           aria-busy={syncing || undefined}
           className={cn(syncing && '[&>svg]:animate-spin-slow')}
           onClick={() => void refreshAll()}

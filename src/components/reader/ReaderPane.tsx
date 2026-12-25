@@ -4,6 +4,7 @@ import { TIMELINE_LIST_ID } from '@/components/timeline/timelineDom';
 import { FeedAvatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { PaneStatus } from '@/components/ui/LiveStatus';
 import { ReaderSkeleton } from '@/components/ui/Skeleton';
 import { FullArticleToggle, type ReaderTextSource } from '@/components/reader/FullArticleToggle';
 import { ReaderContent } from '@/components/reader/ReaderContent';
@@ -130,6 +131,7 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
   if (!selectedId) {
     return (
       <section aria-label={readerLabel} data-pane="reader" data-state={dataState} inert={inert} className={paneClass}>
+        <PaneStatus loading={undefined} />
         <EmptyState icon={BookOpen} title={t('empty.selectTitle')} description={t('empty.selectDesc')} />
       </section>
     );
@@ -138,6 +140,7 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
   if (!article) {
     return (
       <section aria-label={readerLabel} data-pane="reader" data-state={dataState} inert={inert} className={paneClass}>
+        <PaneStatus loading={t('reader.loading')} />
         <div className="steel h-[var(--toolbar-h)] shrink-0 border-b border-border" aria-hidden="true" />
         <div className="min-h-0 flex-1 overflow-hidden px-4 py-6 md:px-8 md:py-10">
           <ReaderSkeleton />
@@ -156,6 +159,7 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
 
   return (
     <section aria-label={readerLabel} data-pane="reader" data-state={dataState} inert={inert} className={paneClass}>
+      <PaneStatus loading={undefined} />
       <ReaderToolbar
         article={article}
         feed={feed}

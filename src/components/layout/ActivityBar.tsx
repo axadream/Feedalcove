@@ -34,7 +34,7 @@ function ActivityRow({ activity, reducedMotion }: ActivityRowProps) {
   }
 
   return (
-    <div className="px-0">
+    <div className="px-0" aria-hidden={activity.silent || undefined}>
       <div
         role="progressbar"
         aria-label={text}

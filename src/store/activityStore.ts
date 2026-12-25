@@ -17,6 +17,8 @@ export interface Activity {
   state: ActivityState;
   message?: string;
   startedAt: number;
+  /** Shown, but not announced by screen readers: nobody asked for it, or something else reports the result. */
+  silent: boolean;
 }
 
 export interface ActivityHandle {
@@ -31,6 +33,7 @@ export interface ActivityHandle {
 export interface StartActivityOptions {
   label: string;
   total?: number | null;
+  silent?: boolean;
 }
 
 export const ACTIVITY_DONE_MS = 1200;
@@ -93,6 +96,7 @@ export function startActivity(opts: StartActivityOptions): ActivityHandle {
     total: opts.total ?? null,
     state: 'running',
     startedAt: Date.now(),
+    silent: opts.silent ?? false,
   };
   useActivityStore.setState((s) => ({ activities: [...s.activities, activity] }));
 

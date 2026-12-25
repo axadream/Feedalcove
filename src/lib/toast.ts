@@ -29,7 +29,8 @@ export interface ToastOptions {
 const MAX_VISIBLE = 3;
 const EXIT_MS = 120;
 const DEFAULT_DURATION = 5000;
-const UNDO_DURATION = 8000;
+/** Enough time to hear the message, find the button and press it (WCAG 2.2.1). */
+const UNDO_DURATION = 20_000;
 
 let toasts: ToastData[] = [];
 let seq = 0;
@@ -127,7 +128,7 @@ export const toast = {
   error: (title: string, opts?: ToastOptions) => pushToast('danger', title, opts),
   info: (title: string, opts?: ToastOptions) => pushToast('info', title, opts),
   warning: (title: string, opts?: ToastOptions) => pushToast('warning', title, opts),
-  /** Info toast with an Undo action (default 8 s). */
+  /** Info toast with an Undo action (default 20 s). */
   undo: (
     title: string,
     options: { onUndo(): void; description?: string; label?: string; duration?: number },
