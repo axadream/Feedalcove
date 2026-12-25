@@ -16,10 +16,11 @@ vi.mock('./cloudSync', () => ({
   syncFeedList: () => new Promise<null>((resolve) => sync.ends.push(() => resolve(null))),
 }));
 
-const links = vi.hoisted(() => ({ result: null as RemovedLinks | null }));
+const links = vi.hoisted(() => ({ result: null as RemovedLinks | null, runs: 0 }));
 vi.mock('./linkSync', () => ({
   pendingLinks: async () => '',
   syncLinks: async () => {
+    links.runs += 1;
     const { result } = links;
     links.result = null;
     return result;
@@ -44,6 +45,7 @@ beforeAll(() => setUpReactDom());
 
 beforeEach(async () => {
   sync.ends = [];
+  links.runs = 0;
   await setSetting('accountProvider', 'google.com');
   await setSetting('feedSync', { uid: 'u1', on: true, consentAt: 1, base: null, lastSyncAt: 1, problem: null });
   root = createRoot(document.createElement('div'));
@@ -80,6 +82,12 @@ it('says what a sync of links deleted, leaves it, and puts it back with Undo', a
   await vi.waitFor(async () => expect(await db.articles.count()).toBe(2));
   expect(await db.feeds.count()).toBe(2);
   await Promise.all([db.feeds.clear(), db.articles.clear()]);
+});
+
+it('starts at once when the second list is turned on', async () => {
+  await vi.waitFor(() => expect(links.runs).toBe(1), 3000);
+  await act(() => setSetting('linkSync', { uid: 'u1', on: true, consentAt: 1, base: null, lastSyncAt: null, problem: null }));
+  await vi.waitFor(() => expect(links.runs).toBe(2), 3000);
 });
 
 it('does not show a short sync', async () => {

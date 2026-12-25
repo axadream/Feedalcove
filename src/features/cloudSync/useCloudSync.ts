@@ -64,14 +64,18 @@ function showLinks(removed: RemovedLinks): void {
   });
 }
 
-/** The signed-in account that syncs on this device, else ''. A plain text, so other state changes redraw nothing. */
-async function activeAccount(): Promise<string> {
+/**
+ * Which lists sync on this device, and for which account; '' for none or when signed out. Changes when a switch does,
+ * so a list that was just turned on syncs at once. A plain text, so other state changes redraw nothing.
+ */
+async function activeSyncs(): Promise<string> {
   const [provider, ...states] = await Promise.all([
     getSetting('accountProvider'),
     getSetting('feedSync'),
     getSetting('linkSync'),
   ]);
-  return provider === '' ? '' : (states.find((state) => state?.on)?.uid ?? '');
+  if (provider === '' || !states.some((state) => state?.on)) return '';
+  return states.map((state) => (state?.on ? state.uid : '')).join(' ');
 }
 
 let lastRunAt = 0;
@@ -107,10 +111,10 @@ function runAll(): void {
 }
 
 /** Syncs one list soon after an edit. `pending` is a new text after every edit, so the wait starts again. */
-function useSyncAfterEdit(uid: string, pending: string, sync: () => Promise<void>): void {
+function useSyncAfterEdit(active: string, pending: string, sync: () => Promise<void>): void {
   // A failed try is not repeated here.
   useEffect(() => {
-    if (uid === '' || pending === '') return;
+    if (active === '' || pending === '') return;
     const timer = window.setTimeout(() => run(sync), EDIT_DELAY_MS);
     const onHide = (): void => {
       if (document.visibilityState !== 'hidden') return;
@@ -122,7 +126,7 @@ function useSyncAfterEdit(uid: string, pending: string, sync: () => Promise<void
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', onHide);
     };
-  }, [uid, pending, sync]);
+  }, [active, pending, sync]);
 }
 
 /**
@@ -130,12 +134,12 @@ function useSyncAfterEdit(uid: string, pending: string, sync: () => Promise<void
  * edit, when the connection is back and when the app is shown again. Mount once (AppShell).
  */
 export function useCloudSync(): void {
-  const uid = useLive(activeAccount, [], '');
-  useSyncAfterEdit(uid, useLive(pendingChanges, [], ''), feeds);
-  useSyncAfterEdit(uid, useLive(pendingLinks, [], ''), links);
+  const active = useLive(activeSyncs, [], '');
+  useSyncAfterEdit(active, useLive(pendingChanges, [], ''), feeds);
+  useSyncAfterEdit(active, useLive(pendingLinks, [], ''), links);
 
   useEffect(() => {
-    if (uid === '') return;
+    if (active === '') return;
     const onVisible = (): void => {
       if (document.visibilityState === 'visible' && Date.now() - lastRunAt >= VISIBLE_INTERVAL_MS) runAll();
     };
@@ -147,5 +151,5 @@ export function useCloudSync(): void {
       window.removeEventListener('online', runAll);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [uid]);
+  }, [active]);
 }

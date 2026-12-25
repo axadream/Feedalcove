@@ -87,7 +87,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
     >
       <div className={cn('flex max-h-[calc(100dvh_-_32px)] flex-col max-md:max-h-[92dvh]', bottom && 'max-h-[92dvh]')}>
         {bottom ? <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border-strong" /> : null}
-        <header className="steel hairline-b flex h-13 shrink-0 items-center justify-between gap-3 px-5">
+        <header className="steel hairline-b flex min-h-13 shrink-0 items-center justify-between gap-3 px-5 py-2">
           <h2 id={titleId} className="text-lg font-semibold tracking-[-0.01em] text-text">
             {title}
           </h2>
@@ -99,7 +99,7 @@ export const Dialog = forwardRef<HTMLDialogElement, DialogProps>(function Dialog
           </p>
         ) : null}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
-        {footer ? <footer className="hairline-t flex shrink-0 justify-end gap-2 p-4">{footer}</footer> : null}
+        {footer ? <footer className="hairline-t flex shrink-0 flex-wrap justify-end gap-2 p-4">{footer}</footer> : null}
       </div>
     </dialog>
   );

@@ -169,7 +169,7 @@ describe('AccountSettings', () => {
 
     await act(async () => toggles()[1]!.click());
     expect(open()).toHaveLength(1);
-    expect(open()[0]).toContain('Sync watch lists and saved links?');
+    expect(open()[0]).toContain('Sync your links?');
     expect(open()[0]).toContain('the text of saved pages');
     expect(await axeProblems(host)).toEqual([]);
     await press('Not now');

@@ -396,7 +396,7 @@ export const en = {
   'cloud.problem.refused': 'Sync was refused. Sign out, then sign in again.',
   'cloud.links.title': 'Sync watch lists and saved links',
   'cloud.links.off': 'Off. They are only on this device.',
-  'cloud.links.consentTitle': 'Sync watch lists and saved links?',
+  'cloud.links.consentTitle': 'Sync your links?',
   'cloud.links.consentIntro': 'Your watch lists and saved pages will be the same on every device where you sign in and turn this on.',
   'cloud.links.consentWhat': 'Uploaded: the names of your watch lists, and the title, link and date of each video and saved page. What is on this device is added to your account.',
   'cloud.links.consentNever': 'Never uploaded: the text of saved pages, what you read or marked, and AI keys. Other devices load the text of a page only when you ask for it.',

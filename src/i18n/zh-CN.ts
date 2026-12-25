@@ -379,7 +379,7 @@ export const zhCN: Messages<typeof en> = {
   'cloud.problem.refused': '同步被拒绝。请退出登录后重新登录。',
   'cloud.links.title': '同步观看列表和已保存的链接',
   'cloud.links.off': '已关闭。它们仅保存在此设备上。',
-  'cloud.links.consentTitle': '要同步观看列表和已保存的链接吗？',
+  'cloud.links.consentTitle': '要同步你的链接吗？',
   'cloud.links.consentIntro': '在每台登录并开启此功能的设备上，你的观看列表和已保存网页都会保持一致。',
   'cloud.links.consentWhat': '会上传：观看列表的名称，以及每个视频和已保存网页的标题、链接和日期。此设备上的内容会添加到你的账户。',
   'cloud.links.consentNever': '绝不上传：已保存网页的正文、阅读和标记记录以及 AI 密钥。其他设备只有在你要求时才会加载网页正文。',

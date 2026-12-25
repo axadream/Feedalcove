@@ -43,13 +43,13 @@ export async function applyLinks(uid: string, snapshot: LinkList, target: LinkLi
     const removed: RemovedLinks = { lists: [], articles: [] };
 
     // A list that takes an online id keeps its row, so nothing in it is lost.
+    const current = await readLocalLinks();
+    const joined = sameNameLists(base, current, target);
     const before = await localLists();
-    for (const [from, to] of sameNameLists(base, await readLocalLinks(), target)) {
-      await db.feeds.update(before.watch.get(from)!.id, { url: listUrl(to) });
-    }
+    for (const [from, to] of joined) await db.feeds.update(before.watch.get(from)!.id, { url: listUrl(to) });
+    const local = renameIds(current, joined);
 
     const seen = renameIds(snapshot, sameNameLists(base, snapshot, target));
-    const local = await readLocalLinks();
     const merged = mergeLinks(seen, local, target);
     const { watch, saved } = await localLists();
 

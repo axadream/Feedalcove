@@ -411,7 +411,7 @@ export const ro: Messages<typeof en> = {
   'cloud.problem.refused': 'Sincronizarea a fost refuzată. Deconectează-te, apoi autentifică-te din nou.',
   'cloud.links.title': 'Sincronizează listele de vizionare și linkurile salvate',
   'cloud.links.off': 'Oprit. Sunt doar pe acest dispozitiv.',
-  'cloud.links.consentTitle': 'Sincronizezi listele de vizionare și linkurile salvate?',
+  'cloud.links.consentTitle': 'Sincronizezi linkurile?',
   'cloud.links.consentIntro': 'Listele de vizionare și paginile salvate vor fi aceleași pe fiecare dispozitiv pe care te autentifici și activezi această opțiune.',
   'cloud.links.consentWhat': 'Se încarcă: numele listelor de vizionare și titlul, linkul și data fiecărui videoclip și ale fiecărei pagini salvate. Ce este pe acest dispozitiv se adaugă în contul tău.',
   'cloud.links.consentNever': 'Nu se încarcă niciodată: textul paginilor salvate, ce ai citit sau marcat și cheile AI. Celelalte dispozitive încarcă textul unei pagini doar când ceri tu.',
