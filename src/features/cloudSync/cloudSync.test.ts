@@ -4,7 +4,7 @@ import type { Article, FeedList, SyncedFeed } from '@/db/schema';
 import { feedRow } from '@/features/feeds/addFeed';
 import { createFolder, moveFeedToFolder } from '@/features/feeds/folders';
 import { removeFeed, restoreFeeds } from '@/features/feeds/removeFeed';
-import { addStarterFeedsOnFirstInstall } from '@/features/feeds/starterFeeds';
+import { addMissingStarters, addStarterFeedsOnFirstInstall } from '@/features/feeds/starterFeeds';
 import { getSetting, setSetting } from '@/features/settings/settings';
 import { forgetOnlineList, forgetProblemOfOthers, pendingChanges, syncFeedList, turnSyncOff, turnSyncOn } from './cloudSync';
 import { FeedSyncError, parseList, serializeList } from './feedList';
@@ -241,6 +241,33 @@ describe('syncFeedList', () => {
 
     await restoreFeeds(result!.removed);
     expect(await db.feeds.count()).toBe(25);
+  });
+
+  it('sends starter feeds added on request to the other device', async () => {
+    await addLocal('own');
+    await turnSyncOn('ana');
+    await syncFeedList();
+    await addMissingStarters();
+    expect(await pendingChanges()).not.toBe('');
+    await syncFeedList();
+    expect(parseList(online.text!).feeds).toHaveLength(24);
+
+    // The other device, with the same account.
+    await db.delete();
+    await db.open();
+    await turnSyncOn('ana');
+    await syncFeedList();
+    expect(await db.feeds.count()).toBe(24);
+    expect(await db.feeds.filter((f) => f.starter === 1).count()).toBe(23);
+  });
+
+  it('keeps starter feeds added on request when sync is turned on later', async () => {
+    online.text = serializeList({ feeds: [synced('b')], folders: [] });
+    await addMissingStarters();
+    await turnSyncOn('ana');
+    const result = await syncFeedList();
+    expect(result!.removed.feeds).toHaveLength(0);
+    expect(parseList(online.text!).feeds).toHaveLength(24);
   });
 
   it('uploads the starter feeds of the first device', async () => {

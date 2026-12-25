@@ -6,8 +6,14 @@ import type { Article, Feed } from '@/db/schema';
 import { setSetting } from '@/features/settings/settings';
 import { AlreadySubscribedError } from './addFeed';
 import { createFolder, moveFeedToFolder, renameFolder } from './folders';
-import { addStarterFeedsOnFirstInstall, countStarterFeeds, removeStarterFeeds } from './starterFeeds';
-import { restoreFeeds } from './removeFeed';
+import {
+  addMissingStarters,
+  addStarterFeedsOnFirstInstall,
+  countStarterFeeds,
+  removeAddedStarters,
+  removeStarterFeeds,
+} from './starterFeeds';
+import { removeFeed, restoreFeeds } from './removeFeed';
 
 const FOLDERS = ['Feedalcove', 'News', 'Tech and science', 'Christian', 'AI'];
 
@@ -101,6 +107,62 @@ describe('addStarterFeedsOnFirstInstall', () => {
   });
 });
 
+describe('addMissingStarters', () => {
+  const state = async () => ({ feeds: byId(await db.feeds.toArray()), folders: byId(await db.folders.toArray()) });
+
+  it('fills an empty list, and undo empties it again', async () => {
+    await db.open();
+    const added = await addMissingStarters();
+    expect(await countStarterFeeds()).toEqual({ present: 23, missing: 0 });
+    expect(await folderNames()).toEqual(FOLDERS);
+    await db.articles.add(article('a', added.feedIds[0]!));
+
+    const removed = await removeAddedStarters(added);
+    expect(removed.feeds).toHaveLength(23);
+    expect(await Promise.all([db.feeds.count(), db.folders.count(), db.articles.count()])).toEqual([0, 0, 0]);
+  });
+
+  it('adds only the missing ones, also next to a feed the user added, and undo restores the earlier state', async () => {
+    await addStarterFeedsOnFirstInstall();
+    const [own, gone, ...rest] = await db.feeds.toArray();
+    await removeFeed(own!.id);
+    await db.feeds.add({ ...ownFeed('mine'), url: own!.url });
+    await removeFeed(gone!.id);
+    for (const feed of rest.filter((f) => f.folderId === rest.at(-1)!.folderId)) await removeFeed(feed.id);
+    await db.folders.delete(rest.at(-1)!.folderId!);
+    const before = await state();
+    const { missing } = await countStarterFeeds();
+    expect(missing).toBe(23 - before.feeds.length);
+
+    const added = await addMissingStarters();
+    expect(added.feedIds).toHaveLength(missing);
+    const urls = (await db.feeds.toArray()).map((f) => f.url);
+    expect(urls).toHaveLength(23);
+    expect(new Set(urls).size).toBe(23);
+    expect(await folderNames()).toHaveLength(5);
+
+    await removeAddedStarters(added);
+    expect(await state()).toEqual(before);
+  });
+
+  it('adds nothing the second time, also when pressed twice at once', async () => {
+    await db.open();
+    const both = await Promise.all([addMissingStarters(), addMissingStarters()]);
+    expect(both.map((a) => a.feedIds.length)).toEqual([23, 0]);
+    expect(await addMissingStarters()).toEqual({ feedIds: [], folderIds: [] });
+    expect(await db.feeds.count()).toBe(23);
+  });
+
+  it('keeps a new folder on undo when it holds another feed by now', async () => {
+    await db.open();
+    const added = await addMissingStarters();
+    await db.feeds.add(ownFeed('mine', await folderId('News')));
+    await removeAddedStarters(added);
+    expect((await db.feeds.toArray()).map((f) => f.id)).toEqual(['mine']);
+    expect(await folderNames()).toEqual(['News']);
+  });
+});
+
 describe('removeStarterFeeds', () => {
   beforeEach(async () => {
     await addStarterFeedsOnFirstInstall();
@@ -114,7 +176,7 @@ describe('removeStarterFeeds', () => {
     const removed = await removeStarterFeeds();
     expect(removed.feeds).toHaveLength(23);
     expect(await Promise.all([db.feeds.count(), db.folders.count(), db.articles.count()])).toEqual([0, 0, 0]);
-    expect(await countStarterFeeds()).toBe(0);
+    expect(await countStarterFeeds()).toEqual({ present: 0, missing: 23 });
 
     await restoreFeeds(removed);
     expect({ feeds: byId(await db.feeds.toArray()), folders: byId(await db.folders.toArray()) }).toEqual(before);

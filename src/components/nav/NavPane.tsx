@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type KeyboardEvent } from 'react';
 import Dexie from 'dexie';
-import { Bookmark, CircleDot, FolderPlus, Inbox, PanelLeftClose, PanelLeftOpen, Plus, RefreshCw, Rss, Search, Settings, Star, WifiOff } from 'lucide-react';
+import { Bookmark, CircleDot, FolderPlus, Inbox, ListPlus, PanelLeftClose, PanelLeftOpen, Plus, RefreshCw, Rss, Search, Settings, Star, WifiOff } from 'lucide-react';
 import { AccountButton } from '@/components/account/AccountButton';
+import { addStartersFromEmptyList } from '@/components/dialogs/addStarters';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
@@ -395,6 +396,11 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
 
           {feeds !== undefined && folders !== undefined && feeds.length === 0 && folders.length === 0 ? (
             <p className={cn('px-2 py-2 text-sm text-text-muted', rail && 'sr-only')}>{t('nav.noFeeds')}</p>
+          ) : null}
+          {feeds?.length === 0 && hiddenCount === 0 && !matches && !rail ? (
+            <Button variant="ghost" size="sm" className="min-h-11" leadingIcon={ListPlus} onClick={addStartersFromEmptyList}>
+              {t('settings.addStarter')}
+            </Button>
           ) : null}
 
           {matches ? (

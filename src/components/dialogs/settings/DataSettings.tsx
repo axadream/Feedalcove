@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CheckCheck, Download, ListX, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { CheckCheck, Download, ListPlus, ListX, ShieldCheck, Trash2, Upload } from 'lucide-react';
+import { addStarters } from '@/components/dialogs/addStarters';
 import { Button } from '@/components/ui/Button';
 import { clearAllData } from '@/db/db';
 import { clearAccountSession } from '@/features/account/accountSession';
@@ -55,16 +56,26 @@ function StorageRow() {
   );
 }
 
-/** Shown while any of the feeds that came with the app is left. */
+/** Removes the starter feeds that are left, or adds the missing ones. */
 function StarterFeedsRow() {
   useT();
-  const count = useLiveQuery(countStarterFeeds, [], 0);
+  const count = useLiveQuery(countStarterFeeds, []);
+  const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState(false);
-  if (count === 0) return null;
+  if (!count) return null;
+
+  // The pressed button goes away: focus moves to the first button of the section, which stays.
+  const nextFocus = (button: HTMLElement) => button.closest('section')?.querySelector('button');
+
+  async function add(button: HTMLElement): Promise<void> {
+    nextFocus(button)?.focus({ preventScroll: true });
+    setAdding(true);
+    await addStarters();
+    setAdding(false);
+  }
 
   async function remove(button: HTMLElement): Promise<void> {
-    // This row goes away with the feeds: move focus to the first button of the section, which stays.
-    const next = button.closest('section')?.querySelector('button');
+    const next = nextFocus(button);
     setRemoving(true);
     try {
       const removed = await removeStarterFeeds();
@@ -87,17 +98,34 @@ function StarterFeedsRow() {
   }
 
   return (
-    <Row label={t('settings.starterFeeds', { count })} hint={t('settings.starterHint')}>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="min-h-11"
-        leadingIcon={ListX}
-        loading={removing}
-        onClick={(e) => void remove(e.currentTarget)}
-      >
-        {t('settings.removeStarter')}
-      </Button>
+    <Row
+      label={t('settings.starterFeeds', { count: count.present })}
+      hint={count.present > 0 ? t('settings.starterHint') : t('settings.starterAddHint')}
+    >
+      {count.missing > 0 ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="min-h-11"
+          leadingIcon={ListPlus}
+          loading={adding}
+          onClick={(e) => void add(e.currentTarget)}
+        >
+          {t('settings.addStarter')}
+        </Button>
+      ) : null}
+      {count.present > 0 ? (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="min-h-11"
+          leadingIcon={ListX}
+          loading={removing}
+          onClick={(e) => void remove(e.currentTarget)}
+        >
+          {t('settings.removeStarter')}
+        </Button>
+      ) : null}
     </Row>
   );
 }
