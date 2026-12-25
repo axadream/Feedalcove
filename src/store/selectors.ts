@@ -34,6 +34,7 @@ export const useShareTarget = (): SharePayload | null => useUiStore((s) => s.dia
 export const useSyncing = (): boolean => useUiStore((s) => s.syncing);
 export const useSyncProgress = (): SyncProgress | null => useUiStore((s) => s.syncProgress);
 export const useSyncingFeedIds = (): Set<string> => useUiStore((s) => s.syncingFeedIds);
+export const useCloudSyncing = (): boolean => useUiStore((s) => s.cloudSyncing);
 export const useDbEpoch = (): number => useUiStore((s) => s.dbEpoch);
 export const useRecentlyFetchedCutoff = (): number => useUiStore((s) => s.recentlyFetchedCutoff);
 

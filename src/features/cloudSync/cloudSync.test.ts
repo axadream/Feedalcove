@@ -6,7 +6,7 @@ import { createFolder, moveFeedToFolder } from '@/features/feeds/folders';
 import { removeFeed, restoreFeeds } from '@/features/feeds/removeFeed';
 import { addStarterFeedsOnFirstInstall } from '@/features/feeds/starterFeeds';
 import { getSetting, setSetting } from '@/features/settings/settings';
-import { forgetOnlineList, pendingChanges, syncFeedList, turnSyncOff, turnSyncOn } from './cloudSync';
+import { forgetOnlineList, forgetProblemOfOthers, pendingChanges, syncFeedList, turnSyncOff, turnSyncOn } from './cloudSync';
 import { FeedSyncError, parseList, serializeList } from './feedList';
 
 const online = vi.hoisted(() => ({
@@ -101,6 +101,27 @@ describe('syncFeedList', () => {
     expect(await syncFeedList()).toBeNull();
     expect(await pendingChanges()).toBe('');
     expect(online).toMatchObject({ loaded: 0, text: null });
+  });
+
+  it('remembers that nobody is signed in when the session has ended, and only then', async () => {
+    await setSetting('accountProvider', 'google.com');
+    await turnSyncOn('ana');
+    online.uid = 'dan';
+    expect(await syncFeedList()).toBeNull();
+    expect(await getSetting('accountProvider')).toBe('google.com');
+    online.uid = null;
+    expect(await syncFeedList()).toBeNull();
+    expect(await getSetting('accountProvider')).toBe('');
+    expect(await getSetting('feedSync')).toMatchObject({ uid: 'ana', on: true });
+    expect(online.text).toBeNull();
+  });
+
+  it('forgets the problem of another account, also with sync off, but not its own', async () => {
+    await setSetting('feedSync', { uid: 'ana', on: false, consentAt: 1, base: null, lastSyncAt: 1, problem: 'missing' });
+    await forgetProblemOfOthers('ana');
+    expect(await getSetting('feedSync')).toMatchObject({ problem: 'missing' });
+    await forgetProblemOfOthers('dan');
+    expect(await getSetting('feedSync')).toMatchObject({ uid: 'ana', on: false, problem: null });
   });
 
   it('uploads the list first, without pasted feeds and local lists', async () => {

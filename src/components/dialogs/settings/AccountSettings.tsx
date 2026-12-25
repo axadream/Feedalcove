@@ -107,12 +107,12 @@ function FeedSyncRow({ uid, asking, onAsk }: { uid: string; asking: boolean; onA
   );
 }
 
-/** Sign in, sign out, delete the account. */
-export function AccountSettings() {
+/** Sign in, sign out, delete the account. `signIn` opens the sign-in dialog at once. */
+export function AccountSettings({ signIn = false }: { signIn?: boolean }) {
   useT();
   // Undefined while loading: too early to say "Not signed in".
   const provider = useLive(() => getSetting('accountProvider'));
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(signIn);
   const state = useAccount(dialogOpen || Boolean(provider));
   const [busy, setBusy] = useState<AccountProviderId | 'signOut' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);

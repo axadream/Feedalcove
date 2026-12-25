@@ -87,6 +87,7 @@ export const useUiStore = create<UIState>()(
       syncing: false,
       syncProgress: null,
       syncingFeedIds: new Set<string>(),
+      cloudSyncing: false,
       dbEpoch: 0,
       recentlyFetchedCutoff: 0,
 
@@ -133,6 +134,7 @@ export const useUiStore = create<UIState>()(
           else next.delete(feedId);
           return { syncingFeedIds: next };
         }),
+      setCloudSyncing: (on) => set({ cloudSyncing: on }),
       bumpDbEpoch: () => set((s) => ({ dbEpoch: s.dbEpoch + 1 })),
       setRecentlyFetchedCutoff: (ts) => set({ recentlyFetchedCutoff: ts }),
     })),

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - An optional account: sign in with Google or GitHub in Settings, Account, and turn on "Sync feeds" to keep your feeds and folders the same on your devices. Signing in alone uploads no feeds, and everything else works without an account. You can delete the account there at any time. Not tested on iPhone yet.
+- An icon shows whether you are signed in: a red person with a cross when you are not, a green one with a check mark when you are. It also shows when your feeds are syncing and when sync has a problem. It opens the sign-in, or your account. On a phone it is at the top of the article list, on wider screens at the top of the sidebar.
 - New installs start with 23 feeds in five folders: Feedalcove, News, Tech and science, Christian and AI. Settings, Data, "Remove starter feeds" removes the ones that are left, and can be undone. If you already use Feedalcove, your feeds do not change.
 - Feedalcove has its own feed with the changes in each version: `https://alepax.com/Feedalcove/feed.xml`.
 - A privacy page: https://alepax.com/Feedalcove/privacy/. It says what stays on your device and which services the app contacts.
@@ -17,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- On a phone, "Refresh" is now in the "..." menu above the article list. Pulling the list down refreshes too, as before.
 - With a screen reader, an article in the list is now two stops instead of five: the article and its "Actions" button, which opens a sheet with every action. The article also says when it is a favorite or saved for later. On touch screens the "Actions" button is always visible.
 - The arrow keys choose the All / Unread filter directly, and the sort menu marks the current order with a check mark.
 - The dot of a new article pulses for 5 seconds instead of 10 minutes.

@@ -30,6 +30,8 @@ export interface AddFeedDialogPayload {
 
 export interface SettingsDialogPayload {
   section?: string;
+  /** Opens the sign-in dialog too. */
+  signIn?: boolean;
 }
 
 export interface SharePayload {
@@ -126,6 +128,8 @@ export interface UIState extends PersistedUiState {
   syncing: boolean;
   syncProgress: SyncProgress | null;
   syncingFeedIds: Set<string>;
+  /** The feed list is syncing with the account (features/cloudSync), not the articles. */
+  cloudSyncing: boolean;
   /** Bumped when a sync finished elsewhere (SW); included in every live query's deps. */
   dbEpoch: number;
   /** Articles fetched after this timestamp get the "recently fetched" pulse. */
@@ -150,6 +154,7 @@ export interface UIState extends PersistedUiState {
   closeAllDialogs(): void;
   setSyncing(on: boolean, progress?: SyncProgress): void;
   markFeedSyncing(feedId: string, on: boolean): void;
+  setCloudSyncing(on: boolean): void;
   bumpDbEpoch(): void;
   setRecentlyFetchedCutoff(ts: number): void;
 }

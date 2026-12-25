@@ -100,6 +100,12 @@ describe('AccountSettings', () => {
     expect(fake.loaded).toBe(1);
   });
 
+  it('opens the sign-in at once when asked to', async () => {
+    act(() => root.render(createElement(AccountSettings, { signIn: true })));
+    await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
+    expect(host.querySelector('dialog')?.open).toBe(true);
+  });
+
   it('signs in, closes the dialog and moves focus to the status', async () => {
     await render();
     await press('Sign in');

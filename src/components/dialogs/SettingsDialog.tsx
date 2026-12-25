@@ -3,6 +3,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { ToastRegion } from '@/components/ui/Toast';
 import { t, useT } from '@/i18n/i18n';
 import { useDialog } from '@/store/selectors';
+import type { SettingsDialogPayload } from '@/store/types';
 import { useUiStore } from '@/store/uiStore';
 import { AccountSettings } from './settings/AccountSettings';
 import { AppSettings } from './settings/AppSettings';
@@ -15,7 +16,7 @@ import { SyncSettings } from './settings/SyncSettings';
 /* AI settings pull in the AI modules, so they load only when the dialog opens (page code, never sw.ts). */
 const AiSettings = lazy(() => import('./settings/AiSettings').then((m) => ({ default: m.AiSettings })));
 
-function SettingsBody({ section }: { section?: string }) {
+function SettingsBody({ section, signIn }: SettingsDialogPayload) {
   useEffect(() => {
     if (!section) return;
     // The AI section is lazy-loaded, so retry briefly until its element exists.
@@ -32,7 +33,7 @@ function SettingsBody({ section }: { section?: string }) {
 
   return (
     <div className="flex flex-col">
-      <AccountSettings />
+      <AccountSettings signIn={signIn} />
       <SyncSettings />
       <NotificationSettings />
       <AppearanceSettings />
@@ -62,7 +63,7 @@ export function SettingsDialog() {
     >
       {payload === false ? null : (
         <>
-          <SettingsBody section={payload.section} />
+          <SettingsBody {...payload} />
           {/* The modal makes the app's toast region inert. At the top, clear of the update button. */}
           <ToastRegion className="top-16 bottom-auto md:bottom-auto" />
         </>

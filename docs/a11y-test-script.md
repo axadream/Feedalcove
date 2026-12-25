@@ -46,7 +46,8 @@ About ten minutes. You need an Android phone with TalkBack or an iPhone with Voi
 | --- | --- |
 | Double tap "Feeds" at the bottom | The list that is showing now, for example "All", with its unread count |
 | Double tap a feed | The name of that feed and its unread count |
-| Double tap "Refresh" | After some seconds, "Refresh finished" and how many articles are new |
+| Double tap "More timeline actions" at the top, then "Refresh" | After some seconds, "Refresh finished" and how many articles are new |
+| Swipe to the last button at the top of the list | "Not signed in. Sign in", or "Signed in with" and the service, then "Account" |
 
 ## 5. Large text (screen reader off)
 
