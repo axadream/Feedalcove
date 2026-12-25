@@ -5,7 +5,7 @@ import { t } from '@/i18n/i18n';
 import { toast } from '@/lib/toast';
 import { activityPercent, startActivity, type ActivityHandle } from '@/store/activityStore';
 import { FEED_SYNC_ONCE_TAG, FEED_SYNC_TAG, intervalFor, type SyncFrequency } from './protocol';
-import { announceRefresh } from './refreshAll';
+import { addedCount, announceRefresh } from './refreshAll';
 import { syncAll, type SyncAllResult } from './syncAll';
 
 const TICK_MS = 60_000;
@@ -119,8 +119,8 @@ export async function runSyncFromPage(opts: RunFromPageOptions = {}): Promise<Sy
       else void playChime('done');
       if (opts.manual) {
         if (failed > 0) toast.error(t('plural.syncFailed', { count: failed }));
-        else if (result.newArticles.length === 0) toast.info(t('timeline.noNew'));
-        else announceRefresh(result.newArticles.length);
+        else if (addedCount(result) === 0) toast.info(t('timeline.noNew'));
+        else announceRefresh(addedCount(result));
       }
       return result;
     } catch (err) {

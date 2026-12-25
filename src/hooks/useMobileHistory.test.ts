@@ -52,6 +52,16 @@ it("does not reopen the article after the app's own Back", async () => {
   expect(window.history.state).toEqual({ ohPane: 'timeline' });
 });
 
+it('returns to the list after an article opened from it, also when the reader came before the list', async () => {
+  go('nav');
+  go('reader'); // the Reader tab
+  go('timeline');
+  go('reader'); // an article from the list
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await systemBack();
+  expect(pane()).toBe('timeline');
+});
+
 it('keeps up when the user moves on before the browser is done going back', async () => {
   go('reader');
   const done = popped();

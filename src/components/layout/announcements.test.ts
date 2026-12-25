@@ -33,14 +33,14 @@ const said = () =>
     })
     .join('');
 
-const syncFinds = (count: number) =>
+const syncFinds = (count: number, firstImport = false) =>
   vi.mocked(syncAll).mockImplementation(async (opts?: SyncAllOptions) => {
     opts?.onProgress?.(1, 2, '');
     const result: SyncAllResult = {
       startedAt: 1,
       finishedAt: 2,
-      results: [],
-      newArticles: articles.slice(0, count),
+      results: [{ feedId: feeds[0].id, status: 'ok', newArticles: [], insertedCount: count }],
+      newArticles: firstImport ? [] : articles.slice(0, count),
       errorCount: 0,
       skipped: 0,
       offline: false,
@@ -74,6 +74,16 @@ describe('announcements', () => {
     syncFinds(2);
     await act(() => refreshAll());
     expect(said()).toBe('Refresh finished: 2 new articles');
+  });
+
+  it('counts the articles of a feed that is loaded for the first time', async () => {
+    syncFinds(2, true);
+    await act(() => refreshAll());
+    expect(said()).toBe('Refresh finished: 2 new articles');
+    act(() => announce(''));
+    await act(() => runSyncFromPage({ manual: true }));
+    expect(said()).toContain('Refresh finished: 2 new articles');
+    expect(said()).not.toContain('No new articles');
   });
 
   it('says nothing about a sync in the background, but still shows it', async () => {
