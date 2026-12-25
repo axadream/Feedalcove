@@ -541,7 +541,7 @@ Props: `className?`, `data-state?`, `inert?` (passed through).
 
 Layout (260px): 
 ```
-header (52px, .steel, hairline-b):  [Rss icon 20px accent] "Feedalcove" text-lg font-semibold text-text   [IconButton Search (/ shortcut)]
+header (52px, .steel, hairline-b):  [Rss icon 20px accent] "Feedalcove" text-lg font-semibold text-text   [IconButton Search (/ shortcut)] [AccountButton, not on phones]
 body (scroll, p-2):
   <section aria-labelledby="nav-smart">  label "SMART VIEWS"
     NavRow  Inbox      "All"          badge(total unread)
@@ -555,7 +555,7 @@ body (scroll, p-2):
 footer (56px, .steel, hairline-t, px-2, flex justify-between):
     [IconButton Settings "Settings"]  [Button primary sm leadingIcon=Plus "Add feed"]  [IconButton PanelLeftClose "Collapse sidebar" lg:only]
 ```
-Collapsed rail (64px): header shows only Rss icon; smart views show icons only with `Tooltip`; folders collapse into a single `Folder` icon that opens a `Popover` listing the folder tree; footer stacks `Settings`, `Plus` (icon only), `PanelLeftOpen` vertically (footer becomes 3×44px). Unread badge in rail becomes a 6px accent dot at the icon's top-right.
+Collapsed rail (64px): header shows only `AccountButton` (no room for the logo); smart views show icons only with `Tooltip`; folders collapse into a single `Folder` icon that opens a `Popover` listing the folder tree; footer stacks `Settings`, `Plus` (icon only), `PanelLeftOpen` vertically (footer becomes 3×44px). Unread badge in rail becomes a 6px accent dot at the icon's top-right.
 
 NavRow recipe (`src/components/nav/NavRow.tsx`): `flex items-center gap-2 h-9 px-2 rounded-md text-sm text-silver hover:bg-card hover:text-text focus-ring cursor-pointer select-none`; icon 18px `text-text-muted`; selected: `bg-accent-soft text-text [&>svg]:text-accent` with a 2px left bar `before:absolute before:left-0 before:top-2 before:bottom-2 before:w-0.5 before:rounded-full before:bg-accent`. Badge right-aligned `ml-auto`, hidden when 0.
 
@@ -591,7 +591,8 @@ ml-auto:
   <div role="radiogroup" aria-label="Filter"> Chip "All" | Chip "Unread" </div>      // timelineFilter
   IconButton ArrowUpDown "Sort"  -> Menu: Newest first (default) / Oldest first  (aria-haspopup="menu")
   IconButton CheckCheck  "Mark all as read" -> confirm Menu inline ("Mark N articles read?" [Confirm]) when N > 20
-  IconButton RefreshCw   "Refresh" (animate-spin-slow while syncing; disabled while syncing; aria-busy)
+  IconButton RefreshCw   "Refresh" (animate-spin-slow while syncing; disabled while syncing; aria-busy). On phones: first item of the "More timeline actions" menu
+  AccountButton          phones only, in the place of Refresh (components/account/AccountButton.tsx)
 ```
 On < 1024px widths the header overflows: filter chips remain, sort+mark-all move into a `MoreHorizontal` menu (`xl:` shows everything inline; `md`–`lg` collapse sort+mark-all; mobile collapses sort+mark-all).
 
@@ -812,6 +813,7 @@ Default icon size 18px (`size={18}`), `strokeWidth={1.75}`; bottom nav 22px; emp
 | Timeline tab | `Newspaper` |
 | Reader tab / reader empty state | `BookOpen` |
 | Refresh / sync | `RefreshCw` (spinning while syncing) |
+| Login: signed out / signed in / syncing / sync problem / not read yet | `UserRoundX` danger / `UserRoundCheck` success / `Loader2` success / `TriangleAlert` warning / `UserRound` muted |
 | Mark all read | `CheckCheck` |
 | Mark as read / mark as unread | `CircleCheck` / `Circle` |
 | Sort | `ArrowUpDown` |

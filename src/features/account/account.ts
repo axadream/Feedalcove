@@ -14,7 +14,7 @@ import {
   type User,
 } from 'firebase/auth';
 import type { AccountProviderId } from '@/db/schema';
-import { forgetOnlineList } from '@/features/cloudSync/cloudSync';
+import { forgetOnlineList, forgetProblemOfOthers } from '@/features/cloudSync/cloudSync';
 import { getSetting, setSetting } from '@/features/settings/settings';
 import { auth } from './firebaseAuth';
 
@@ -56,7 +56,7 @@ export function accountErrorKind(err: unknown): AccountErrorKind {
 
 // Keeps the `accountProvider` setting in step with every change, also one from another tab.
 onAuthStateChanged(auth, (user) => {
-  rememberProvider(user ? toAccountUser(user).provider : '').catch(() => undefined);
+  rememberUser(user ? toAccountUser(user) : null).catch(() => undefined);
 });
 
 const authProvider = (id: AccountProviderId) =>
@@ -72,7 +72,9 @@ export function watchAccount(onChange: (user: AccountUser | null) => void): () =
   return onAuthStateChanged(auth, (user) => onChange(user ? toAccountUser(user) : null));
 }
 
-async function rememberProvider(provider: AccountProviderId | ''): Promise<void> {
+async function rememberUser(user: AccountUser | null): Promise<void> {
+  if (user) await forgetProblemOfOthers(user.uid);
+  const provider = user?.provider ?? '';
   if ((await getSetting('accountProvider')) !== provider) await setSetting('accountProvider', provider);
 }
 

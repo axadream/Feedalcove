@@ -15,7 +15,8 @@ let host: HTMLElement;
 let root: Root;
 let folderId: string;
 
-beforeAll(() => setUpReactDom());
+let mobile = false;
+beforeAll(() => setUpReactDom(() => mobile));
 
 beforeEach(async () => {
   useUiStore.setState(INITIAL, true);
@@ -86,6 +87,26 @@ describe('NavPane accessibility', () => {
     openMenu(folderRow());
     choose('Expand');
     await eventually(() => expect(feedRow(0)).not.toBeNull());
+  });
+
+  it('has the login icon in its header, also when collapsed, but not on phones', async () => {
+    const icon = () => host.querySelector('header [data-account-button]');
+    expect(icon()).not.toBeNull();
+    act(() => useUiStore.getState().toggleNavCollapsed());
+    expect(host.querySelector('[data-search-toggle]')).toBeNull();
+    expect(icon()).not.toBeNull();
+    expect(await axeProblems(host)).toEqual([]);
+
+    act(() => root.unmount());
+    root = createRoot(host);
+    mobile = true;
+    try {
+      act(() => root.render(createElement(NavPane)));
+      expect(host.querySelector('[data-search-toggle]')).not.toBeNull();
+      expect(icon()).toBeNull();
+    } finally {
+      mobile = false;
+    }
   });
 
   it('has no problem that axe can find', async () => {

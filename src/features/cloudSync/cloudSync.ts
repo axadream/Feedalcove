@@ -65,7 +65,10 @@ export async function syncFeedList(): Promise<AppliedList | null> {
         import('@/features/account/firebaseAuth'),
         import('./cloudList'),
       ]);
-      if ((await currentUid()) !== uid) throw new SyncStoppedError();
+      const current = await currentUid();
+      // The session has ended without a sign-out here, for example because the account was disabled.
+      if (current === null) await setSetting('accountProvider', '');
+      if (current !== uid) throw new SyncStoppedError();
 
       // Set by every try; only the last one was written.
       let agreed: { snapshot: FeedList; target: FeedList } | undefined;
@@ -113,6 +116,14 @@ export async function turnSyncOn(uid: string): Promise<void> {
 /** Stops on this device; the online list stays. Turning it on again combines both lists, so nothing gets lost. */
 export async function turnSyncOff(): Promise<void> {
   await updateState({ on: false, base: null, problem: null });
+}
+
+/** For signing in: the login icon would show the problem of another account as this one's. */
+export async function forgetProblemOfOthers(uid: string): Promise<void> {
+  await db.transaction('rw', db.settings, async () => {
+    const state = await getSetting('feedSync');
+    if (state?.problem && state.uid !== uid) await setSetting('feedSync', { ...state, problem: null });
+  });
 }
 
 /** For deleting the account: removes the online list and stops sync here, with no sync running in between. */

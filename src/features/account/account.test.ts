@@ -33,7 +33,8 @@ vi.mock('firebase/auth', () => ({
 }));
 
 const forgetOnlineList = vi.hoisted(() => vi.fn<(uid: string) => Promise<void>>());
-vi.mock('@/features/cloudSync/cloudSync', () => ({ forgetOnlineList }));
+const forgetProblemOfOthers = vi.hoisted(() => vi.fn<(uid: string) => Promise<void>>());
+vi.mock('@/features/cloudSync/cloudSync', () => ({ forgetOnlineList, forgetProblemOfOthers }));
 
 const account = await import('./account');
 
@@ -54,6 +55,7 @@ describe('watchAccount', () => {
     fb.onChange(googleUser);
     expect(seen).toHaveBeenLastCalledWith({ uid: 'u1', provider: 'google.com', email: 'a@example.com' });
     await vi.waitFor(async () => expect(await getSetting('accountProvider')).toBe('google.com'));
+    expect(forgetProblemOfOthers).toHaveBeenCalledWith('u1');
     expect(JSON.stringify(await db.settings.toArray())).not.toContain('example.com');
 
     fb.onChange(githubUser);

@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type KeyboardEvent } from 'react';
 import Dexie from 'dexie';
 import { Bookmark, CircleDot, FolderPlus, Inbox, PanelLeftClose, PanelLeftOpen, Plus, RefreshCw, Rss, Search, Settings, Star, WifiOff } from 'lucide-react';
+import { AccountButton } from '@/components/account/AccountButton';
 import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
@@ -107,6 +108,7 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
   useT();
   const rtl = useIsRtl();
   const rail = useNavRail();
+  const isMobile = useIsMobile();
   const view = useView();
   const search = useSearchQuery();
   const { feeds, hiddenCount } = useVisibleFeeds();
@@ -276,8 +278,13 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
       className={cn('flex min-h-0 flex-col overflow-hidden border-e border-border bg-panel', className)}
       {...rest}
     >
-      <header className="steel hairline-b flex h-[var(--toolbar-h)] shrink-0 items-center gap-2 px-3">
-        <Rss aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0 text-accent" />
+      <header
+        className={cn(
+          'steel hairline-b flex h-[var(--toolbar-h)] shrink-0 items-center gap-2',
+          rail ? 'justify-center px-2' : 'px-3',
+        )}
+      >
+        {rail ? null : <Rss aria-hidden="true" size={20} strokeWidth={1.75} className="shrink-0 text-accent" />}
         {rail ? null : (
           <p className="min-w-0 flex-1 truncate text-lg font-semibold tracking-[-0.01em] text-text">{t('nav.title')}</p>
         )}
@@ -290,6 +297,8 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
             onClick={toggleSearch}
           />
         )}
+        {/* On phones it is in the timeline toolbar. */}
+        {isMobile ? null : <AccountButton />}
       </header>
 
       {searchOpen && !rail ? <NavSearch onClose={closeSearch} /> : null}

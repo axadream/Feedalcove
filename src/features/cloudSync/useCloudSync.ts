@@ -6,12 +6,15 @@ import { runSyncFromPage } from '@/features/sync/scheduler';
 import { useLive } from '@/hooks/useLive';
 import { t } from '@/i18n/i18n';
 import { toast } from '@/lib/toast';
+import { useUiStore } from '@/store/uiStore';
 import type { AppliedList } from './applyList';
 import { pendingChanges, syncFeedList } from './cloudSync';
 
 const STARTUP_DELAY_MS = 1_000;
 const EDIT_DELAY_MS = 5_000;
 const VISIBLE_INTERVAL_MS = 5 * 60_000;
+/** A shorter sync is not shown, or the login icon would flicker at every check. */
+const SHOW_AFTER_MS = 400;
 
 /** Fetches new feeds, leaves views that are gone and says what was removed. */
 function showResult({ addedIds, removed, kept }: AppliedList): void {
@@ -43,11 +46,18 @@ async function activeAccount(): Promise<string> {
 }
 
 let lastRunAt = 0;
+/** Syncs wait for each other, so a second one can start before the first ends. */
+let running = 0;
 
 function run(): void {
   if (!navigator.onLine) return; // The `online` event starts the next try.
   lastRunAt = Date.now();
+  running += 1;
+  const timer = window.setTimeout(() => useUiStore.getState().setCloudSyncing(true), SHOW_AFTER_MS);
   void syncFeedList().then((result) => {
+    window.clearTimeout(timer);
+    running -= 1;
+    if (running === 0) useUiStore.getState().setCloudSyncing(false);
     if (result) showResult(result);
   });
 }

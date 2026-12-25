@@ -27,7 +27,7 @@ function presetBlock(theme: Exclude<ResolvedTheme, 'metallic'>): string {
 }
 
 function tokens(theme: ResolvedTheme): Record<string, string> {
-  const names = ['--color-bg', '--color-panel', '--color-text', '--color-silver', '--color-text-muted', '--color-text-faint', '--color-accent'];
+  const names = ['--color-bg', '--color-panel', '--color-text', '--color-silver', '--color-text-muted', '--color-text-faint', '--color-accent', '--color-panel-raised', '--color-card', '--color-danger', '--color-success', '--color-warning'];
   const block = theme === 'metallic' ? '' : presetBlock(theme);
   const out: Record<string, string> = {};
   for (const name of names) {
@@ -60,6 +60,17 @@ describe('theme presets', () => {
     for (const theme of ['metallic', 'oled', 'sepia', 'contrast'] as const) {
       const t = tokens(theme);
       expect(contrastRatio(t['--color-accent']!, t['--color-bg']!), theme).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('keeps the colours of the login icon visible on the toolbars and when hovered', () => {
+    for (const theme of ['metallic', 'oled', 'sepia', 'contrast'] as const) {
+      const t = tokens(theme);
+      for (const fg of ['--color-danger', '--color-success', '--color-warning']) {
+        for (const bg of ['--color-panel', '--color-panel-raised', '--color-card']) {
+          expect(contrastRatio(t[fg]!, t[bg]!), `${theme} ${fg} on ${bg}`).toBeGreaterThanOrEqual(3);
+        }
+      }
     }
   });
 

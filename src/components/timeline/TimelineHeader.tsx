@@ -1,5 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, CheckCheck, MoreHorizontal, PanelLeft, RefreshCw, WifiOff } from 'lucide-react';
+import { AccountButton } from '@/components/account/AccountButton';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -10,6 +11,7 @@ import { useSetting } from '@/features/settings/settings';
 import { markAllRead, undoMarkAllRead } from '@/features/articles/articleActions';
 import { queryUnreadIds } from '@/features/articles/articleQueries';
 import { t, useT } from '@/i18n/i18n';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { useRovingFocus } from '@/hooks/useRovingFocus';
 import { useNow } from '@/hooks/useNow';
 import { TIMELINE_TITLE_ID } from './timelineDom';
@@ -100,13 +102,14 @@ export interface TimelineHeaderProps {
 }
 
 /**
- * Timeline toolbar (DESIGN §6.4). Filter chips and refresh are always visible. Sort and
- * mark-all move into a "More" menu below the lg breakpoint.
+ * Timeline toolbar (DESIGN §6.4). Filter chips are always visible. Sort and mark-all move into a
+ * "More" menu below the lg breakpoint; on phones refresh does too, and the login icon takes its place.
  */
 export function TimelineHeader({ view, title, unreadCount }: TimelineHeaderProps) {
   useT();
   const { filter, sort } = useTimelineOptions();
   const syncing = useSyncing();
+  const isMobile = useIsMobile();
   const chipsRef = useRef<HTMLDivElement>(null);
   const sortRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -192,20 +195,29 @@ export function TimelineHeader({ view, title, unreadCount }: TimelineHeaderProps
           onClick={() => setMoreOpen((o) => !o)}
         />
         <Menu open={moreOpen} onOpenChange={setMoreOpen} triggerRef={moreRef} align="end" label={t('timeline.moreTitle')}>
+          {isMobile ? (
+            <MenuItem icon={RefreshCw} disabled={syncing} onClick={() => void refreshAll()}>
+              {t('timeline.refresh')}
+            </MenuItem>
+          ) : null}
           <SortItems sort={sort} />
           <MenuItem icon={CheckCheck} disabled={unread === 0} onClick={() => void markAll()}>
             {t('timeline.markAll')}
           </MenuItem>
         </Menu>
 
-        <IconButton
-          label={t('timeline.refresh')}
-          icon={RefreshCw}
-          aria-disabled={syncing || undefined}
-          aria-busy={syncing || undefined}
-          className={cn(syncing && '[&>svg]:animate-spin-slow')}
-          onClick={() => void refreshAll()}
-        />
+        {isMobile ? (
+          <AccountButton />
+        ) : (
+          <IconButton
+            label={t('timeline.refresh')}
+            icon={RefreshCw}
+            aria-disabled={syncing || undefined}
+            aria-busy={syncing || undefined}
+            className={cn(syncing && '[&>svg]:animate-spin-slow')}
+            onClick={() => void refreshAll()}
+          />
+        )}
       </div>
 
       {syncing ? <SyncBar /> : null}
