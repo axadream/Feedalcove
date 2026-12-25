@@ -54,7 +54,7 @@ Feedalcove was called OpenHorizon until version 0.4.0.
 - **Full articles and saved pages**: "Load full article" fetches the original page and keeps its readable text for offline reading (extraction by Mozilla Readability). "Save page" keeps any web page as an article in a local Saved pages list.
 - **YouTube**: channel, handle, playlist and video links become feeds, channels can be searched by name (best-effort), videos can go to local watch lists, and video articles show a privacy-first player. See [YouTube support](#youtube-support).
 - **Keyboard navigation and touch gestures**: every common action has a shortcut (see [Keyboard shortcuts](#keyboard-shortcuts)). On touch devices Settings shows the gesture guide instead (see [Touch gestures](#touch-gestures)).
-- **Accessible**: landmarks, listbox semantics for the article list, visible focus rings and high contrast and dyslexia-friendly options.
+- **Accessible**: built for screen readers, keyboard and large text, with high-contrast and dyslexia-friendly options. See [Accessibility](#accessibility).
 
 ## Screenshots
 
@@ -217,7 +217,15 @@ Privacy:
 | `?` | Keyboard shortcuts (Settings, App section) |
 | `Esc` | Close, exit fullscreen, go back a pane, clear search |
 
-Shortcuts are ignored while you type in a text field or while a dialog is open. `Esc` always works. The list in **Settings → App** is generated from the same table as the hotkeys (`KEYMAP` in `src/hooks/useKeyboardShortcuts.ts`), so the two cannot drift apart.
+Shortcuts are ignored while you type in a text field or while a dialog is open. `Esc` always works. **Settings → App → Single-key shortcuts** turns off the ones made of a letter, digit or sign, for example if you use speech input. The list in **Settings → App** is generated from the same table as the hotkeys (`KEYMAP` in `src/hooks/useKeyboardShortcuts.ts`), so the two cannot drift apart.
+
+## Accessibility
+
+- An article in the list is two stops for a screen reader: the article and its "Actions" button. Opening an article moves to its title; going back returns to the article.
+- On touch screens every control is at least 44 by 44 pixels, and text can be twice as large.
+- axe and accessibility lint rules run on every pull request.
+
+TalkBack, VoiceOver and other screen readers are **not tested yet**. If you use one, the [ten-minute test script](docs/a11y-test-script.md) helps a lot. [docs/accessibility.md](docs/accessibility.md) says what works and what the known limits are.
 
 ## Developer setup
 
