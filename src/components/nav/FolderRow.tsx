@@ -1,8 +1,9 @@
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { useRef } from 'react';
 import { ChevronRight, Folder as FolderIcon, FolderOpen, MoreHorizontal } from 'lucide-react';
 import { IconButton } from '@/components/ui/IconButton';
 import { Tooltip } from '@/components/ui/Tooltip';
 import type { Folder } from '@/db/schema';
+import { useLongPress } from '@/hooks/useLongPress';
 import { t, useT } from '@/i18n/i18n';
 import { cn } from '@/lib/cn';
 import { InlineRename, NavRowBadge, NavRowButton } from '@/components/nav/NavRow';
@@ -14,11 +15,12 @@ export interface FolderRowProps {
   expanded: boolean;
   rail: boolean;
   renaming: boolean;
-  /** id of the feed list this row controls (aria-controls). */
-  childrenId: string;
+  /** id of the feed list the chevron controls (aria-controls); undefined while that list is not on the page. */
+  childrenId: string | undefined;
   onToggle(): void;
   onSelect(): void;
-  onContextMenu(e: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>, folder: Folder): void;
+  /** Long press, right click, Menu key or the "More" button. The menu opens at the anchor. */
+  onOpenMenu(anchor: HTMLElement, folder: Folder): void;
   onRenameCommit(name: string): void;
   onRenameCancel(): void;
 }
@@ -37,11 +39,13 @@ export function FolderRow({
   childrenId,
   onToggle,
   onSelect,
-  onContextMenu,
+  onOpenMenu,
   onRenameCommit,
   onRenameCancel,
 }: FolderRowProps) {
   useT();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const press = useLongPress({ onLongPress: () => buttonRef.current && onOpenMenu(buttonRef.current, folder) });
   if (renaming) {
     return (
       <li className="px-2">
@@ -55,23 +59,19 @@ export function FolderRow({
 
   const nameButton = (
     <NavRowButton
+      ref={buttonRef}
       data-nav-item
       data-folder-row={folder.id}
       selected={selected}
       rail={rail}
-      aria-label={rail ? label : undefined}
-      aria-expanded={rail ? undefined : expanded}
-      aria-controls={childrenId}
+      aria-label={label}
       className={cn(!rail && 'flex-1')}
       onClick={onSelect}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onContextMenu(e, folder);
-      }}
+      {...press}
       onKeyDown={(e) => {
         if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
           e.preventDefault();
-          onContextMenu(e, folder);
+          onOpenMenu(e.currentTarget, folder);
         }
       }}
     >
@@ -112,7 +112,7 @@ export function FolderRow({
             tabIndex={-1}
             aria-haspopup="menu"
             className="ms-0.5 opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100"
-            onClick={(e) => onContextMenu(e, folder)}
+            onClick={(e) => onOpenMenu(e.currentTarget, folder)}
           />
         </>
       )}

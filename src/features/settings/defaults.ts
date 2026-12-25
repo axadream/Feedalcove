@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   aiOnDeviceModel: false,
   aiSignedInProvider: '',
   aiOpenRouterModel: 'google/gemma-4-26b-a4b-it:free',
+  singleKeyShortcuts: true,
   feedLanguageFilter: false,
   accountProvider: '',
   feedSync: null,

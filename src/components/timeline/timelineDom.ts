@@ -5,6 +5,9 @@ import { useUiStore } from '@/store/uiStore';
 
 export const TIMELINE_LIST_ID = 'timeline-list';
 
+/** The view name above the list. Focusable by script only. */
+export const TIMELINE_TITLE_ID = 'timeline-title';
+
 /** The one row button in the Tab order. */
 export const ACTIVE_ROW_SELECTOR = `#${TIMELINE_LIST_ID} [data-row-main][tabindex="0"]`;
 

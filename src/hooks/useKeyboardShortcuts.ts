@@ -10,6 +10,7 @@ import {
 import { deleteArticleWithUndo } from '@/features/articles/articleCommands';
 import { queryUnreadIds } from '@/features/articles/articleQueries';
 import { share } from '@/features/sharing/share';
+import { useSetting } from '@/features/settings/settings';
 import { runSyncFromPage } from '@/features/sync/scheduler';
 import { t } from '@/i18n/i18n';
 import { toast } from '@/lib/toast';
@@ -53,7 +54,9 @@ const ORDER: readonly MobilePane[] = ['nav', 'timeline', 'reader'];
 const DIALOG_NAMES: readonly DialogName[] = ['addFeed', 'settings', 'share', 'articleActions'];
 /** Keys that belong to a control: Enter there must keep its native activation. */
 const INTERACTIVE =
-  'button, a[href], input, textarea, select, [role="button"], [role="menuitem"], [role="tab"], [role="radio"], [role="switch"], [role="slider"], [role="checkbox"]';
+  'button, a[href], input, textarea, select, [role="button"], [role^="menuitem"], [role="tab"], [role="radio"], [role="switch"], [role="slider"], [role="checkbox"]';
+/** Widgets that use the arrow keys themselves, or where moving to another pane would close them. */
+const OWN_ARROWS = '[role="dialog"], [role="menu"], [role="radiogroup"], [role="tablist"], [role="slider"], [role="switch"]';
 const EDITABLE = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 function isMobileViewport(): boolean {
@@ -120,21 +123,16 @@ async function markAllReadInView(view: View): Promise<void> {
   toast.success(t('plural.marked', { count: changed.length }));
 }
 
-/** Focus the nav search field, opening it first when it is closed (retries while the pane mounts). */
+/** Focus the nav search field, opening it first when it is closed (retries while the pane mounts or slides in). */
 function focusSearch(): void {
   const s = useUiStore.getState();
   if (isMobileViewport()) s.setMobilePane('nav');
-  const existing = document.getElementById('nav-search');
-  if (existing) {
-    existing.focus();
-    return;
-  }
-  document.querySelector<HTMLElement>('#nav-pane [data-search-toggle]')?.click();
+  if (!document.getElementById('nav-search')) document.querySelector<HTMLElement>('#nav-pane [data-search-toggle]')?.click();
   let tries = 0;
   const attempt = () => {
     const input = document.getElementById('nav-search');
-    if (input) input.focus();
-    else if (++tries < 10) window.setTimeout(attempt, 30);
+    input?.focus();
+    if ((!input || document.activeElement !== input) && ++tries < 10) window.setTimeout(attempt, 30);
   };
   window.setTimeout(attempt, 0);
 }
@@ -222,7 +220,7 @@ function arrowPane(direction: 1 | -1): boolean {
   return true;
 }
 
-function onKeyDown(e: KeyboardEvent): void {
+function onKeyDown(e: KeyboardEvent, singleKeys: boolean): void {
   if (e.defaultPrevented) return;
   if (e.key === 'Escape') {
     escapeChain(e);
@@ -231,6 +229,9 @@ function onKeyDown(e: KeyboardEvent): void {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (isEditable(e.target)) return;
   if (document.querySelector('dialog[open]')) return;
+  // Speech input can type stray letters, so shortcuts made of one character can be turned off (WCAG 2.1.4).
+  if (!singleKeys && e.key.length === 1) return;
+  if (e.key.startsWith('Arrow') && e.target instanceof Element && e.target.closest(OWN_ARROWS)) return;
 
   const s = useUiStore.getState();
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -345,11 +346,14 @@ function onKeyDown(e: KeyboardEvent): void {
 
 /**
  * Global keyboard shortcuts (DESIGN 8.4, ARCHITECTURE 10). Mount once in AppShell. Ignored while
- * focus is in an editable field or a dialog is open; Esc is always handled.
+ * focus is in an editable field or a dialog is open; Esc is always handled. The setting
+ * `singleKeyShortcuts` turns off the ones made of a letter, digit or sign.
  */
 export function useKeyboardShortcuts(): void {
+  const singleKeys = useSetting('singleKeyShortcuts');
   useEffect(() => {
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    const listener = (e: KeyboardEvent) => onKeyDown(e, singleKeys);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, [singleKeys]);
 }

@@ -18,6 +18,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - With a screen reader, an article in the list is now two stops instead of five: the article and its "Actions" button, which opens a sheet with every action. The article also says when it is a favorite or saved for later. On touch screens the "Actions" button is always visible.
 - The arrow keys choose the All / Unread filter directly, and the sort menu marks the current order with a check mark.
 - The dot of a new article pulses for 5 seconds instead of 10 minutes.
+- On a phone, focus follows you between Feeds, Timeline and Reader, so a screen reader reads on in the right place.
+- On a phone, after the app's own Back button the system Back no longer reopens the article you just closed.
+- Settings, App, "Single-key shortcuts" turns off shortcuts such as J, M or /, for people who use speech input.
+- In the sidebar, focus stays in place after a rename, a new folder or a removed feed. With the sidebar collapsed, a long press opens the actions of a feed or folder, and folders can be expanded from there.
+- Arrow keys in a menu, a panel or a group of choices no longer jump to another pane.
 - If you dismiss the "Update available" message, it comes back the next time you open the app, until you reload.
 - The update and offline messages are now translated.
 - On desktop, choosing an article moves focus from the list to the article, so the arrow keys scroll it. J and K work as before.

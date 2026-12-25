@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { CheckCheck, Folder as FolderIcon, FolderPlus, Inbox, Link as LinkIcon, ListVideo, Pencil, Star, Trash2 } from 'lucide-react';
+import { CheckCheck, ChevronDown, ChevronRight, Folder as FolderIcon, FolderPlus, Inbox, Link as LinkIcon, ListVideo, Pencil, Star, Trash2 } from 'lucide-react';
 import { Menu, MenuItem } from '@/components/ui/Menu';
 import { db } from '@/db/db';
 import type { Feed, Folder } from '@/db/schema';
@@ -182,10 +182,12 @@ export interface FolderContextMenuProps {
   anchorRef: RefObject<HTMLElement | null>;
   onClose(): void;
   onRename(): void;
+  /** Shows or hides the feeds of the folder: the collapsed sidebar has no arrow button for it. */
+  onToggle(): void;
 }
 
-/** Actions for one folder: rename, mark all read, delete (feeds become unfiled, undoable). */
-export function FolderContextMenu({ folder, anchorRef, onClose, onRename }: FolderContextMenuProps) {
+/** Actions for one folder: expand or collapse, rename, mark all read, delete (feeds become unfiled, undoable). */
+export function FolderContextMenu({ folder, anchorRef, onClose, onRename, onToggle }: FolderContextMenuProps) {
   useT();
   return (
     <Menu
@@ -196,6 +198,9 @@ export function FolderContextMenu({ folder, anchorRef, onClose, onRename }: Fold
       triggerRef={anchorRef}
       label={t('nav.actionsForFolder', { name: folder.name })}
     >
+      <MenuItem icon={folder.collapsed === 1 ? ChevronRight : ChevronDown} onClick={onToggle}>
+        {folder.collapsed === 1 ? t('nav.expandFolderMenu') : t('nav.collapseFolderMenu')}
+      </MenuItem>
       <MenuItem icon={Pencil} onClick={onRename}>
         {t('nav.rename')}
       </MenuItem>
