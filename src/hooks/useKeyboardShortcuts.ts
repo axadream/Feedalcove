@@ -13,6 +13,7 @@ import { share } from '@/features/sharing/share';
 import { useSetting } from '@/features/settings/settings';
 import { runSyncFromPage } from '@/features/sync/scheduler';
 import { t } from '@/i18n/i18n';
+import { focusWhenReady } from '@/lib/focus';
 import { toast } from '@/lib/toast';
 import { neighbourArticleId, selectIsDialogOpen } from '@/store/selectors';
 import { useUiStore } from '@/store/uiStore';
@@ -123,18 +124,13 @@ async function markAllReadInView(view: View): Promise<void> {
   toast.success(t('plural.marked', { count: changed.length }));
 }
 
-/** Focus the nav search field, opening it first when it is closed (retries while the pane mounts or slides in). */
+/** Focus the nav search field, opening it first when it is closed. */
 function focusSearch(): void {
   const s = useUiStore.getState();
   if (isMobileViewport()) s.setMobilePane('nav');
   if (!document.getElementById('nav-search')) document.querySelector<HTMLElement>('#nav-pane [data-search-toggle]')?.click();
-  let tries = 0;
-  const attempt = () => {
-    const input = document.getElementById('nav-search');
-    input?.focus();
-    if ((!input || document.activeElement !== input) && ++tries < 10) window.setTimeout(attempt, 30);
-  };
-  window.setTimeout(attempt, 0);
+  // Next task: by then the pane and the field are on the page.
+  window.setTimeout(() => focusWhenReady(() => document.getElementById('nav-search')));
 }
 
 type Pane = 'nav' | 'timeline' | 'reader';

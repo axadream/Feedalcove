@@ -314,14 +314,6 @@
   }
 }
 
-/* Very large text on a phone (200 % on 360 px is 11 rem): long button labels wrap instead of leaving the screen. */
-@media (max-width: 20rem) {
-  dialog button {
-    height: auto;
-    white-space: normal;
-  }
-}
-
 /* Reduced motion (DESIGN 3.3) and contrast (DESIGN 8.3). Unlayered so they win over theme tokens. */
 @media (prefers-reduced-motion: reduce) {
   :root {

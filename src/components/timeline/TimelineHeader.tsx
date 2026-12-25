@@ -141,15 +141,15 @@ export function TimelineHeader({ view, title, unreadCount }: TimelineHeaderProps
 
       {/* No width of its own, so the controls go to a second line only when they do not fit (large text). */}
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
-      <h2
-        id={TIMELINE_TITLE_ID}
-        tabIndex={-1}
-        className="min-w-0 truncate text-lg font-semibold tracking-[-0.01em] text-text outline-none"
-      >
-        {title}
-        {unread > 0 ? <span className="sr-only">, {t('plural.unread', { count: unread })}</span> : null}
-      </h2>
-      <Badge count={unread} tone="accent" className="shrink-0" aria-hidden="true" />
+        <h2
+          id={TIMELINE_TITLE_ID}
+          tabIndex={-1}
+          className="min-w-0 truncate text-lg font-semibold tracking-[-0.01em] text-text outline-none"
+        >
+          {title}
+          {unread > 0 ? <span className="sr-only">, {t('plural.unread', { count: unread })}</span> : null}
+        </h2>
+        <Badge count={unread} tone="accent" className="shrink-0" aria-hidden="true" />
       </div>
 
       <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1">

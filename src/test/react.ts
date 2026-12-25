@@ -13,6 +13,13 @@ export function setUpReactDom(isMobile: () => boolean = () => false): void {
     }) as unknown as MediaQueryList;
 }
 
+/** Presses a key on the element, by default the focused one. Returns the event, to see whether it was handled. */
+export function press(key: string, target: Element = document.activeElement ?? document.body): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  act(() => void target.dispatchEvent(event));
+  return event;
+}
+
 /** Lets database reads and the renders they cause happen until the check passes. */
 export const eventually = (check: () => void) =>
   vi.waitFor(async () => {
