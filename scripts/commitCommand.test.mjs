@@ -22,6 +22,11 @@ describe('readCommit', () => {
     'git commit --amend --no-edit',
     'git commit -q -m x 2>&1',
     'git status 2>&1; git commit -m x',
+    'if git commit -m x; then echo done; fi',
+    'if git status; then git commit -m x; fi',
+    'time git commit -m x',
+    'git commit -m "> quoted"',
+    "git commit -F - <<'EOF' && git push\nIt's text\nEOF",
     'git commit -F msg.txt > out.txt',
     "git commit -m @'\nTitle; \"quoted\"\n\nrm -rf it's\n'@",
     'git commit -m "$(cat <<\'EOF\'\nIt\'s "quoted"; done\nEOF\n)"',
@@ -33,6 +38,12 @@ describe('readCommit', () => {
   it('keeps the order of cd and git add before the commit', () => {
     expect(readCommit('cd "../other one"; git add a.ts b.ts; if ($?) { git commit -m x }')).toMatchObject({
       steps: [{ cd: '../other one' }, { add: ['a.ts', 'b.ts'] }],
+    });
+  });
+
+  it('leaves redirections out of the git add arguments', () => {
+    expect(readCommit('git add -A 2>$null; git add b.ts > out.txt 2>&1; git commit -m x')).toMatchObject({
+      steps: [{ add: ['-A'] }, { add: ['b.ts'] }],
     });
   });
 
@@ -59,6 +70,9 @@ describe('readCommit', () => {
     'git commit -m x -- a.ts',
     'git commit -p',
     'git commit -m "open',
+    "cat > msg.txt <<'EOF' && git commit -F msg.txt\nIt's text\nEOF",
+    'bash -c "git commit -m x"',
+    'cmd /c git commit -m x',
   ])('blocks what cannot be checked beforehand: %s', (line) => {
     expect(readCommit(line)?.block).toBeTruthy();
   });

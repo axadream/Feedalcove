@@ -10,6 +10,10 @@ const READ_ONLY_GIT = new Set(['status', 'diff', 'log', 'show', 'rev-parse', 'fe
 const CHANGE_DIRECTORY = new Set(['cd', 'chdir', 'pushd', 'set-location', 'sl', 'push-location']);
 /** What is left of `if ($?) { ... }` and similar once the brackets are split off. */
 const HARMLESS_WORDS = new Set(['if', 'then', 'fi', '$?']);
+/** Words that may stand before a command without changing which command it is. */
+const PREFIXES = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', 'time', 'env', 'command', 'exec', 'nohup', 'sudo']);
+const SHELL = /^(?:.*[\\/])?(?:bash|sh|zsh|pwsh|powershell|cmd|wsl|eval|iex|invoke-expression)(?:\.exe)?$/i;
+const LOOKS_LIKE_COMMIT = /\bgit\b[^;&|\n]*\bcommit\b/;
 
 /** Splits a command line into simple commands, each a list of words. Null when a quote is left open. */
 export function splitCommands(line) {
@@ -17,19 +21,28 @@ export function splitCommands(line) {
     .replace(/\r\n/g, '\n')
     // Texts passed as here-strings (PowerShell) or heredocs (Bash) may hold any character.
     .replace(/@'\n[\s\S]*?\n'@|@"\n[\s\S]*?\n"@/g, ' TEXT ')
-    .replace(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2(?=\W|$)/g, ' ')
+    .replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\W|$)/g, ' $3\n')
     // A line continued with a backslash or a backtick.
     .replace(/[\\`]\n/g, ' ');
   const commands = [];
   let words = [];
   let word = null;
   let quote = '';
+  let quoted = false;
+  let skipTarget = false;
   const endWord = () => {
-    if (word !== null) words.push(word);
+    if (word === null) return;
+    // Redirections (2>&1, > file) are not arguments; the target may be the next word.
+    const redirection = quoted ? null : /^[\d*]?(?:>>?|<)(.*)$/.exec(word);
+    if (redirection) skipTarget = redirection[1] === '';
+    else if (skipTarget) skipTarget = false;
+    else words.push(word);
     word = null;
+    quoted = false;
   };
   const endCommand = () => {
     endWord();
+    skipTarget = false;
     if (words.length > 0) commands.push(words);
     words = [];
   };
@@ -41,6 +54,7 @@ export function splitCommands(line) {
       else word += ch;
     } else if (ch === '"' || ch === "'") {
       quote = ch;
+      if (word === null) quoted = true;
       word ??= '';
     } else if (ch === '#' && word === null) {
       while (i + 1 < text.length && text[i + 1] !== '\n') i++;
@@ -58,7 +72,7 @@ export function splitCommands(line) {
 export function parseGit(words) {
   let start = 0;
   // FOO=1 git ..., $out = git ...
-  while (/^\w+=/.test(words[start] ?? '')) start++;
+  while (/^\w+=/.test(words[start] ?? '') || PREFIXES.has(words[start])) start++;
   if (/^\$[\w:]+$/.test(words[start] ?? '') && words[start + 1] === '=') start += 2;
   if (!/^(?:.*[\\/])?git(?:\.exe)?$/i.test(words[start] ?? '')) return null;
   let i = start + 1;
@@ -71,10 +85,7 @@ function takesAll(args) {
   let all = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    if (/^\d?>/.test(arg)) {
-      // A redirection; its target may be the next word.
-      if (/>$/.test(arg)) i++;
-    } else if (arg === '--') return i + 1 < args.length ? null : all;
+    if (arg === '--') return i + 1 < args.length ? null : all;
     else if (COMMIT_OPTIONS_WITH_VALUE.has(arg)) i++;
     else if (arg === '--all') all = true;
     else if (arg === '--patch' || arg === '--interactive' || arg.startsWith('--pathspec-from-file')) return null;
@@ -99,7 +110,10 @@ function takesAll(args) {
 export function readCommit(line) {
   const commands = splitCommands(line);
   if (commands === null) {
-    return /\bgit\b[^;&|\n]*\bcommit\b/.test(line) ? { block: 'the command could not be read (open quote)' } : null;
+    return LOOKS_LIKE_COMMIT.test(line) ? { block: 'the command could not be read (open quote)' } : null;
+  }
+  if (commands.some((words) => SHELL.test(words[0]) && LOOKS_LIKE_COMMIT.test(words.join(' ')))) {
+    return { block: 'it runs inside another shell' };
   }
   const gits = commands.map(parseGit);
   const at = gits.findIndex((git) => git?.name === 'commit');
