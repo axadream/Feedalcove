@@ -339,6 +339,7 @@ export const zhCN: Messages<typeof en> = {
   'account.error.offline': '无法连接登录服务。请检查网络连接，然后重试。',
   'account.error.otherProvider': '此电子邮件地址已有账户。请改用 {provider}。',
   'account.error.otherUser': '这是另一个账户。请选择你当前登录的账户。',
+  'account.error.full': '目前注册名额已满，无法创建新账户。应用的其他功能无需账户即可使用。如果你已有账户，请使用注册时所用的服务登录。',
   'account.error.recentLogin': '为了安全，请重新登录后再删除账户。',
   'account.error.unknown': '出了点问题。请稍后重试。',
 

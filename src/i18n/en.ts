@@ -354,6 +354,7 @@ export const en = {
   'account.error.offline': 'No connection to the sign-in service. Check your connection, then try again.',
   'account.error.otherProvider': 'This email address already has an account here. Use {provider} instead.',
   'account.error.otherUser': 'That is a different account. Choose the one you are signed in with.',
+  'account.error.full': 'Registrations are full right now, so no new accounts can be created. Everything else in the app works without one. If you already have an account, use the service you signed up with.',
   'account.error.recentLogin': 'For your safety, sign in again to delete the account.',
   'account.error.unknown': 'Something went wrong. Try again in a moment.',
 

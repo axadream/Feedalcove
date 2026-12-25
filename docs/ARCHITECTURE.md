@@ -572,6 +572,7 @@ Login with Firebase Authentication (Google, GitHub, pop-up window). Optional, an
 - The provider's window must open directly from the click, so the buttons stay disabled until the module has loaded.
 - The setting `accountProvider` remembers that somebody is signed in. Firebase keeps the session in its own database; `clearAccountSession()` empties it for "Delete all data" without loading Firebase.
 - `firestore.rules` allow each user one record at `users/{uid}`. CI tests the rules in the emulator (`rules-tests/`).
+- New sign-ups are closed in the Firebase console, without a release: Authentication, Settings, User actions, "Enable create (sign-up)". Existing accounts still sign in and sync; new ones get "Registrations are full". Never turn off "Enable delete" there, or nobody can delete their account. Close sign-ups when a day reaches 35,000 reads or 14,000 writes (Firestore, Usage; the free limit is 50,000 and 20,000), or at 40,000 accounts.
 - The service worker never caches Firebase's answers.
 - `public/privacy/index.html` must change with every new service, stored field or upload.
 

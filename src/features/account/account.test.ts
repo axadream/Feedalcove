@@ -138,6 +138,7 @@ describe('accountErrorKind', () => {
     ['auth/account-exists-with-different-credential', 'otherProvider'],
     ['auth/user-mismatch', 'otherUser'],
     ['auth/requires-recent-login', 'recentLogin'],
+    ['auth/admin-restricted-operation', 'full'],
     ['auth/internal-error', 'unknown'],
   ])('%s is %s', (code, kind) => {
     expect(account.accountErrorKind(fail(code))).toBe(kind);

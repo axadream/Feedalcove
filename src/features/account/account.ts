@@ -29,6 +29,7 @@ export interface AccountUser {
 export type AccountErrorKind =
   | 'blocked'
   | 'closed'
+  | 'full'
   | 'offline'
   | 'otherProvider'
   | 'otherUser'
@@ -40,6 +41,8 @@ const ERROR_KINDS: Record<string, AccountErrorKind> = {
   'auth/popup-closed-by-user': 'closed',
   'auth/cancelled-popup-request': 'closed',
   'auth/user-cancelled': 'closed',
+  // New sign-ups are switched off in the Firebase console (docs/ARCHITECTURE.md 7.4).
+  'auth/admin-restricted-operation': 'full',
   'auth/network-request-failed': 'offline',
   unavailable: 'offline',
   'auth/account-exists-with-different-credential': 'otherProvider',

@@ -168,6 +168,19 @@ describe('AccountSettings', () => {
     expect(host.querySelector('dialog')?.open).toBe(true);
   });
 
+  it('says when registrations are full, and signs nobody in', async () => {
+    fake.signIn.mockRejectedValue(failure('full'));
+    await render('?account=test');
+    await press('Sign in');
+    await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
+    await press('Continue with Google');
+    await waitFor(() => expect(host.querySelector('dialog [role=alert]')?.textContent).toContain('Registrations are full'));
+    expect([...host.querySelectorAll('dialog')].filter((d) => d.open)).toHaveLength(1);
+    expect(await getSetting('accountProvider')).toBe('');
+    // Somebody with an account can still try the other service.
+    expect(button('Continue with GitHub').disabled).toBe(false);
+  });
+
   it('shows a signed-in user without the preview address, and signs out', async () => {
     await render('', 'google.com');
     await waitFor(() => expect(host.textContent).toContain('a@example.com'));
