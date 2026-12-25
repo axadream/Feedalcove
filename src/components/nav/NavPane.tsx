@@ -12,7 +12,7 @@ import { useAppearanceStore } from '@/features/appearance/appearanceStore';
 import { useFolders, useUnreadCounts } from '@/features/feeds/feedQueries';
 import { createFolder, moveFeedToFolder, renameFolder, setFolderCollapsed } from '@/features/feeds/folders';
 import { useVisibleFeeds } from '@/features/feeds/languageFilter';
-import { syncAll } from '@/features/sync/syncAll';
+import { refreshAll } from '@/features/sync/refreshAll';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useLive } from '@/hooks/useLive';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -211,10 +211,6 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
   const endNewFolder = (feedId: string | null) => {
     setNewFolder(null);
     recoverFocus(() => (feedId ? navItem(`[data-feed-id="${feedId}"]`) : null) ?? navItem('[data-new-folder]'));
-  };
-
-  const refreshAll = () => {
-    syncAll().catch((err: unknown) => toast.error(t('nav.syncFailed'), { description: err instanceof Error ? err.message : undefined }));
   };
 
   // Tree keys: in RTL the folder chevron opens with ArrowLeft and closes with ArrowRight (mirrored).
@@ -480,9 +476,9 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
           <IconButton
             label={t('nav.refreshAll')}
             icon={RefreshCw}
-            disabled={syncing}
+            aria-disabled={syncing || undefined}
             aria-busy={syncing || undefined}
-            onClick={refreshAll}
+            onClick={() => void refreshAll()}
           />
         </span>
         {online ? null : (

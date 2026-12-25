@@ -28,7 +28,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       className={cn(
         'focus-ring inline-flex shrink-0 items-center justify-center rounded-sm select-none',
         'transition-[background-color,color,transform] duration-[var(--duration-instant)] ease-standard',
-        'active:scale-95 disabled:opacity-50 disabled:pointer-events-none',
+        'active:scale-95 disabled:opacity-50 disabled:pointer-events-none aria-disabled:opacity-50',
         active ? 'bg-accent-soft text-accent' : 'text-text-muted hover:bg-card hover:text-text',
         box,
         className,

@@ -122,7 +122,6 @@ export const en = {
   'nav.couldNotDeleteFolder': 'Could not delete the folder',
   'nav.couldNotCreateFolder': 'Could not create the folder',
   'nav.createdFolder': 'Created folder {name}',
-  'nav.syncFailed': 'Sync failed',
 
   'feed.favoriteOn': '{title} is now a favorite feed',
   'feed.favoriteOff': '{title} is no longer a favorite feed',
@@ -172,6 +171,7 @@ export const en = {
   'timeline.couldNotUndo': 'Could not undo',
   'timeline.syncFailed': 'Sync failed',
   'timeline.noNew': 'No new articles',
+  'timeline.refreshDone': 'Refresh finished: {result}',
   'timeline.otherTab': 'A sync is already running in another tab',
   'timeline.statusLine': '{articles} · {unread} · {sync}',
   'timeline.updated': 'updated {time}',
@@ -536,6 +536,7 @@ export const en = {
   // ---- reader: full article and video ----
   'reader.loadFull': 'Load full article',
   'reader.loadingFull': 'Loading full article…',
+  'reader.loading': 'Loading article…',
   'reader.fullLoaded': 'Full article loaded',
   'reader.fullFailed': "Couldn't load the full article",
   'reader.textSource': 'Article text',

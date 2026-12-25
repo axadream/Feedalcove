@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Settings, App, "Single-key shortcuts" turns off shortcuts such as J, M or /, for people who use speech input.
 - In the sidebar, focus stays in place after a rename, a new folder or a removed feed. With the sidebar collapsed, a long press opens the actions of a feed or folder, and folders can be expanded from there.
 - Arrow keys in a menu, a panel or a group of choices no longer jump to another pane.
+- Screen readers say when a refresh you started is finished and how many articles are new, when a list is empty, and when loading takes long. Refreshes in the background are no longer read out feed by feed.
+- "Undo" messages stay for 20 seconds instead of 8.
 - If you dismiss the "Update available" message, it comes back the next time you open the app, until you reload.
 - The update and offline messages are now translated.
 - On desktop, choosing an article moves focus from the list to the article, so the arrow keys scroll it. J and K work as before.

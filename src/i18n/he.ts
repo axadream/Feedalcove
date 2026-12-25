@@ -135,7 +135,6 @@ export const he: Messages<typeof en> = {
   'nav.couldNotDeleteFolder': 'לא ניתן למחוק את התיקייה',
   'nav.couldNotCreateFolder': 'לא ניתן ליצור את התיקייה',
   'nav.createdFolder': 'נוצרה התיקייה {name}',
-  'nav.syncFailed': 'הסנכרון נכשל',
 
   'feed.favoriteOn': '{title} נוספה למועדפים',
   'feed.favoriteOff': '{title} הוסרה מהמועדפים',
@@ -185,6 +184,7 @@ export const he: Messages<typeof en> = {
   'timeline.couldNotUndo': 'לא ניתן לבטל',
   'timeline.syncFailed': 'הסנכרון נכשל',
   'timeline.noNew': 'אין מאמרים חדשים',
+  'timeline.refreshDone': 'הרענון הסתיים: {result}',
   'timeline.otherTab': 'סנכרון כבר פועל בכרטיסייה אחרת',
   'timeline.statusLine': '{articles} · {unread} · {sync}',
   'timeline.updated': 'עודכן {time}',
@@ -549,6 +549,7 @@ export const he: Messages<typeof en> = {
   // ---- reader: full article and video ----
   'reader.loadFull': 'טען מאמר מלא',
   'reader.loadingFull': 'טוען מאמר מלא…',
+  'reader.loading': 'טוען מאמר…',
   'reader.fullLoaded': 'המאמר המלא נטען',
   'reader.fullFailed': 'לא ניתן לטעון את המאמר המלא',
   'reader.textSource': 'טקסט המאמר',

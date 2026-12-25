@@ -107,7 +107,6 @@ export const zhCN: Messages<typeof en> = {
   'nav.couldNotDeleteFolder': '无法删除文件夹',
   'nav.couldNotCreateFolder': '无法创建文件夹',
   'nav.createdFolder': '已创建文件夹 {name}',
-  'nav.syncFailed': '同步失败',
 
   'feed.favoriteOn': '{title} 已加入收藏订阅源',
   'feed.favoriteOff': '{title} 已取消收藏订阅源',
@@ -157,6 +156,7 @@ export const zhCN: Messages<typeof en> = {
   'timeline.couldNotUndo': '无法撤销',
   'timeline.syncFailed': '同步失败',
   'timeline.noNew': '没有新文章',
+  'timeline.refreshDone': '刷新完成：{result}',
   'timeline.otherTab': '另一个标签页正在同步',
   'timeline.statusLine': '{articles} · {unread} · {sync}',
   'timeline.updated': '更新于 {time}',
@@ -521,6 +521,7 @@ export const zhCN: Messages<typeof en> = {
   // ---- reader: full article and video ----
   'reader.loadFull': '加载全文',
   'reader.loadingFull': '正在加载全文…',
+  'reader.loading': '正在加载文章…',
   'reader.fullLoaded': '已加载全文',
   'reader.fullFailed': '无法加载全文',
   'reader.textSource': '文章正文',

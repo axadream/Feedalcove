@@ -9,6 +9,7 @@ import { UpdatePrompt } from '@/components/layout/UpdatePrompt';
 import { currentNavItem, NavPane, TABLET_QUERY, useNavRail } from '@/components/nav/NavPane';
 import { AppDialogs } from '@/components/dialogs/AppDialogs';
 import { ShareSheet } from '@/components/sharing/ShareSheet';
+import { Announcer } from '@/components/ui/LiveStatus';
 import { ToastRegion } from '@/components/ui/Toast';
 import { db } from '@/db/db';
 import { useAppearanceSync } from '@/features/appearance/useAppearanceSync';
@@ -206,6 +207,7 @@ export function AppShell() {
       <AppDialogs />
       <ActivityBar />
       <ToastRegion />
+      <Announcer />
       <UpdatePrompt />
     </>
   );
