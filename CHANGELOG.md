@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
 ### Added
 
 - An optional account: sign in with Google or GitHub in Settings, Account, and turn on "Sync feeds" to keep your feeds and folders the same on your devices. Signing in alone uploads no feeds, and everything else works without an account. You can delete the account there at any time. Not tested on iPhone yet.
@@ -168,7 +170,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Folders, OPML import and export, offline reading and notifications.
 - Metallic dark interface.
 
-[Unreleased]: https://github.com/axadream/Feedalcove/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/axadream/Feedalcove/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/axadream/Feedalcove/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/axadream/Feedalcove/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/axadream/Feedalcove/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/axadream/OpenHorizon/compare/v0.3.0...v0.3.1
