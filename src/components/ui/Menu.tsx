@@ -1,11 +1,12 @@
 import { createContext, forwardRef, useContext, useImperativeHandle, useRef, type ComponentPropsWithoutRef } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import { Check, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Popover, type PopoverProps } from '@/components/ui/Popover';
 import { useRovingFocus } from '@/hooks/useRovingFocus';
 
-const ITEM = '[role="menuitem"]';
-const ENABLED_ITEM = '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])';
+/* menuitem and menuitemradio. */
+const ITEM = '[role^="menuitem"]';
+const ENABLED_ITEM = `${ITEM}:not([disabled]):not([aria-disabled="true"])`;
 
 interface MenuContextValue {
   close(): void;
@@ -49,10 +50,12 @@ export interface MenuItemProps extends ComponentPropsWithoutRef<'button'> {
   destructive?: boolean;
   /** Optional end-aligned hint, e.g. a keyboard shortcut. */
   hint?: string;
+  /** One choice out of several (role="menuitemradio"); the chosen one shows a check mark. */
+  checked?: boolean;
 }
 
 export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function MenuItem(
-  { icon: Icon, destructive = false, hint, className, children, onClick, type = 'button', ...rest },
+  { icon: Icon, destructive = false, hint, checked, className, children, onClick, type = 'button', ...rest },
   ref,
 ) {
   const { close } = useContext(MenuContext);
@@ -60,7 +63,8 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
     <button
       ref={ref}
       type={type}
-      role="menuitem"
+      role={checked === undefined ? 'menuitem' : 'menuitemradio'}
+      aria-checked={checked}
       tabIndex={-1}
       onClick={(e) => {
         onClick?.(e);
@@ -78,6 +82,7 @@ export const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function Me
       {Icon ? <Icon aria-hidden="true" size={16} strokeWidth={1.75} className="shrink-0 opacity-80" /> : null}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {hint ? <span className="ms-3 text-xs text-text-muted">{hint}</span> : null}
+      {checked ? <Check aria-hidden="true" size={16} strokeWidth={2} className="shrink-0" /> : null}
     </button>
   );
 });

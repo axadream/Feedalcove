@@ -180,7 +180,8 @@ export const zhCN: Messages<typeof en> = {
 
   // ---- articles ----
   'article.unreadSuffix': '，未读',
-  'article.actionFor': '{action}：{title}',
+  'article.favoriteSuffix': '，已收藏',
+  'article.readLaterSuffix': '，稍后阅读',
   'article.rowLabel': '{title}。{feed}，{date}',
   'article.favorite': '收藏',
   'article.unfavorite': '取消收藏',

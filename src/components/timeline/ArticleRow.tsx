@@ -117,9 +117,8 @@ export const ArticleRow = memo(function ArticleRow({
     title: article.title,
     feed: feedTitle,
     date: formatFull(article.publishedAt),
-  }) + (read ? '' : t('article.unreadSuffix'));
-  // Each action names its article, so it makes sense on its own in a screen reader.
-  const actionFor = (action: string) => t('article.actionFor', { action, title: article.title });
+  }) + (read ? '' : t('article.unreadSuffix')) + (favorite ? t('article.favoriteSuffix') : '') + (readLater ? t('article.readLaterSuffix') : '');
+  const snippetId = `${rowDomId(id)}-text`;
   const tabIndex = tabbable ? 0 : -1;
   const delay = `${Math.min(index, STAGGER_CAP) * STAGGER_MS}ms`;
 
@@ -204,6 +203,7 @@ export const ArticleRow = memo(function ArticleRow({
           type="button"
           data-row-main
           aria-label={label}
+          aria-describedby={snippet ? snippetId : undefined}
           aria-current={selected ? 'true' : undefined}
           tabIndex={tabIndex}
           onClick={onRowClick}
@@ -251,6 +251,7 @@ export const ArticleRow = memo(function ArticleRow({
                 </span>
                 {snippet ? (
                   <span
+                    id={snippetId}
                     dir="auto"
                     className={cn('mt-1 block text-sm text-text-muted', geo.summary === 3 ? 'line-clamp-3' : 'line-clamp-2')}
                   >
@@ -266,7 +267,11 @@ export const ArticleRow = memo(function ArticleRow({
           ) : null}
         </button>
 
-        {/* Quick actions: hover/focus overlay on fine pointers; a static row under the text on touch. */}
+        {/*
+          Quick actions: hover/focus overlay on fine pointers; a static row under the text on touch. The first
+          three are shortcuts for the pointer only: a screen reader and the Tab key meet the article and one
+          Actions button, whose sheet has all of them.
+        */}
         <div
           className={cn(
             'absolute end-2 top-2 flex gap-0.5 rounded-sm bg-panel/90 p-0.5 opacity-0 shadow-1',
@@ -278,40 +283,41 @@ export const ArticleRow = memo(function ArticleRow({
         >
           <IconButton
             size="sm"
-            tabIndex={tabIndex}
-            label={actionFor(favorite ? t('article.removeFavorite') : t('article.favorite'))}
+            tabIndex={-1}
+            aria-hidden="true"
+            label={favorite ? t('article.removeFavorite') : t('article.favorite')}
             icon={Star}
             active={favorite}
-            pressed={favorite}
             className={cn('pointer-coarse:h-11 pointer-coarse:w-11', favorite && '[&>svg]:fill-current')}
             onClick={() => onToggleFavorite(id)}
           />
           <IconButton
             size="sm"
-            tabIndex={tabIndex}
-            label={actionFor(readLater ? t('article.removeReadLater') : t('article.readLater'))}
+            tabIndex={-1}
+            aria-hidden="true"
+            label={readLater ? t('article.removeReadLater') : t('article.readLater')}
             icon={Bookmark}
             active={readLater}
-            pressed={readLater}
             className={cn('pointer-coarse:h-11 pointer-coarse:w-11', readLater && '[&>svg]:fill-current')}
             onClick={() => onToggleReadLater(id)}
           />
           <IconButton
             size="sm"
-            tabIndex={tabIndex}
-            label={actionFor(read ? t('article.markUnread') : t('article.markRead'))}
+            tabIndex={-1}
+            aria-hidden="true"
+            label={read ? t('article.markUnread') : t('article.markRead')}
             icon={read ? Circle : CircleCheck}
             className="pointer-coarse:hidden"
             onClick={() => onToggleRead(id)}
           />
-          {/* Delete, share and the rest without a gesture. Visually hidden until focused. */}
+          {/* Every action without a gesture. Always visible on touch; with a mouse, only while it has focus. */}
           <IconButton
             size="sm"
             tabIndex={tabIndex}
             label={t('sheet.actionsFor', { title: article.title })}
             icon={Ellipsis}
             aria-haspopup="dialog"
-            className="h-11 w-11 not-focus:sr-only"
+            className="h-11 w-11 pointer-fine:not-focus:sr-only"
             onClick={() => onOpenActions(id, rowAnchor(id))}
           />
         </div>

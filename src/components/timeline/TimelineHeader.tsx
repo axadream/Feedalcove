@@ -70,7 +70,7 @@ function SortItems({ sort }: { sort: TimelineSort }) {
     <>
       <MenuItem
         icon={ArrowDown}
-        aria-current={sort === 'newest' ? 'true' : undefined}
+        checked={sort === 'newest'}
         className={sort === 'newest' ? 'text-accent' : undefined}
         onClick={() => setSort('newest')}
       >
@@ -78,7 +78,7 @@ function SortItems({ sort }: { sort: TimelineSort }) {
       </MenuItem>
       <MenuItem
         icon={ArrowUp}
-        aria-current={sort === 'oldest' ? 'true' : undefined}
+        checked={sort === 'oldest'}
         className={sort === 'oldest' ? 'text-accent' : undefined}
         onClick={() => setSort('oldest')}
       >
@@ -137,7 +137,7 @@ export function TimelineHeader({ view, title, unreadCount }: TimelineHeaderProps
   const [moreOpen, setMoreOpen] = useState(false);
   const [confirmCount, setConfirmCount] = useState<number | null>(null);
 
-  useRovingFocus(chipsRef, 'button[role="radio"]', { orientation: 'horizontal' });
+  useRovingFocus(chipsRef, 'button[role="radio"]', { orientation: 'horizontal', select: true });
 
   const unread = unreadCount ?? 0;
 

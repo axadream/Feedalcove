@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- With a screen reader, an article in the list is now two stops instead of five: the article and its "Actions" button, which opens a sheet with every action. The article also says when it is a favorite or saved for later. On touch screens the "Actions" button is always visible.
+- The arrow keys choose the All / Unread filter directly, and the sort menu marks the current order with a check mark.
+- The dot of a new article pulses for 5 seconds instead of 10 minutes.
 - If you dismiss the "Update available" message, it comes back the next time you open the app, until you reload.
 - The update and offline messages are now translated.
 - On desktop, choosing an article moves focus from the list to the article, so the arrow keys scroll it. J and K work as before.

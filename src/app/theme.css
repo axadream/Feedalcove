@@ -90,7 +90,7 @@
   --animate-fade-up:    fade-up var(--duration-base) var(--ease-out) both;
   --animate-pop-in:     pop-in var(--duration-base) var(--ease-spring) both;
   --animate-toast-out:  toast-out var(--duration-fast) var(--ease-in) both;
-  --animate-pulse-dot:  pulse-dot var(--duration-pulse) ease-in-out infinite;
+  --animate-pulse-dot:  pulse-dot var(--duration-pulse) ease-in-out 2; /* under 5 s: nothing to pause (WCAG 2.2.2) */
   --animate-shimmer:    shimmer 1.6s linear infinite;
   --animate-spin-slow:  spin-slow 1.2s linear infinite;
 
