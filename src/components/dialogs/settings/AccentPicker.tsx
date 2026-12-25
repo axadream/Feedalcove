@@ -53,7 +53,7 @@ export function AccentPicker() {
           aria-label={t('settings.accent')}
           value={accent ?? DEFAULT_PICKER_COLOUR}
           onChange={(e) => setAccent(normalizeHex(e.target.value))}
-          className="focus-ring h-8 w-10 cursor-pointer rounded-sm border border-border-strong bg-transparent p-0.5"
+          className="focus-ring h-8 w-10 pointer-coarse:w-[44px] cursor-pointer rounded-sm border border-border-strong bg-transparent p-0.5"
         />
         <input
           type="text"
@@ -90,7 +90,7 @@ export function AccentPicker() {
             aria-pressed={accent === hex}
             onClick={() => setAccent(hex)}
             style={{ backgroundColor: hex }}
-            className="focus-ring size-7 rounded-full ring-1 ring-border-strong aria-pressed:ring-2 aria-pressed:ring-text"
+            className="focus-ring size-7 rounded-full pointer-coarse:size-[44px] ring-1 ring-border-strong aria-pressed:ring-2 aria-pressed:ring-text"
           />
         ))}
       </div>

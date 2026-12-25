@@ -76,6 +76,29 @@ describe('axe on the article reader', () => {
     expect(await axeProblems(document.body)).toEqual([]);
   });
 
+  it('keeps six buttons in the toolbar of a phone and the rest in a menu', async () => {
+    mobile = true;
+    await open({ ...base, link: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
+    const shown = [...host.querySelectorAll<HTMLElement>('[role="toolbar"] :is(button, a):not(.hidden)')];
+    expect(shown.map((el) => el.getAttribute('aria-label'))).toEqual([
+      'Back to timeline',
+      'Load full article',
+      'Favorite',
+      'Read later',
+      'Reading preferences',
+      'More article actions',
+    ]);
+    act(() => shown[5].click());
+    await eventually(() => expect(document.querySelector('[role="menu"]')).not.toBeNull());
+    expect([...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent)).toEqual([
+      'Open original',
+      'Share',
+      expect.stringMatching(/^Mark as/),
+      'Add to watch list',
+    ]);
+    expect(await axeProblems(document.querySelector('[role="menu"]')!)).toEqual([]);
+  });
+
   it('fails on a toolbar button that lost its label', async () => {
     await open(base);
     const button = host.querySelector('[role="toolbar"] button')!;

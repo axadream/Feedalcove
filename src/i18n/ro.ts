@@ -247,6 +247,7 @@ export const ro: Messages<typeof en> = {
 
   // ---- reader ----
   'reader.toolbar': 'Acțiuni pentru articol',
+  'reader.more': 'Mai multe acțiuni pentru articol',
   'reader.back': 'Înapoi la cronologie',
   'reader.openOriginal': 'Deschide originalul',
   'reader.favorite': 'Favorit',

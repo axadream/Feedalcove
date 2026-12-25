@@ -247,6 +247,7 @@ export const he: Messages<typeof en> = {
 
   // ---- reader ----
   'reader.toolbar': 'פעולות מאמר',
+  'reader.more': 'פעולות נוספות למאמר',
   'reader.back': 'חזרה לציר הזמן',
   'reader.openOriginal': 'פתח מקור',
   'reader.favorite': 'מועדף',

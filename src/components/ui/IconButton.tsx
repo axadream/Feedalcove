@@ -17,7 +17,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   { label, icon: Icon, size = 'md', active = false, pressed, className, type = 'button', ...rest },
   ref,
 ) {
-  const box = size === 'sm' ? 'h-8 w-8' : 'h-[var(--hit-min)] w-[var(--hit-min)] min-h-10 min-w-10';
+  // In px, like the icon: buttons that grow with the text would push each other off a phone screen.
+  const box = size === 'sm' ? 'h-[32px] w-[32px]' : 'h-[var(--hit-min)] w-[var(--hit-min)]';
   return (
     <button
       ref={ref}
@@ -31,6 +32,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
         'active:scale-95 disabled:opacity-50 disabled:pointer-events-none aria-disabled:opacity-50',
         active ? 'bg-accent-soft text-accent' : 'text-text-muted hover:bg-card hover:text-text',
         box,
+        'pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px]',
         className,
       )}
       {...rest}

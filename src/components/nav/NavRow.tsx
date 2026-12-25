@@ -37,7 +37,7 @@ export function NavRowButton({
         'hover:bg-card hover:text-text active:scale-[0.995]',
         selected &&
           'bg-accent-soft text-text [&>svg]:text-accent before:absolute before:top-2 before:bottom-2 before:start-0 before:w-0.5 before:rounded-full before:bg-accent',
-        rail && 'w-10 justify-center px-0',
+        rail && 'w-10 justify-center px-0 pointer-coarse:w-[44px]',
         className,
       )}
       {...rest}

@@ -219,6 +219,7 @@ export const zhCN: Messages<typeof en> = {
 
   // ---- reader ----
   'reader.toolbar': '文章操作',
+  'reader.more': '更多文章操作',
   'reader.back': '返回时间线',
   'reader.openOriginal': '打开原文',
   'reader.favorite': '收藏',

@@ -234,6 +234,7 @@ export const en = {
 
   // ---- reader ----
   'reader.toolbar': 'Article actions',
+  'reader.more': 'More article actions',
   'reader.back': 'Back to timeline',
   'reader.openOriginal': 'Open original',
   'reader.favorite': 'Favorite',

@@ -229,7 +229,7 @@ export function ImportOpmlTab({ initialFile }: ImportOpmlTabProps = {}) {
                   return (
                     <label
                       key={f.xmlUrl}
-                      className={cn('flex items-center gap-3 rounded-sm px-1 py-1.5', already ? 'opacity-60' : 'hover:bg-card/50')}
+                      className={cn('flex items-center gap-3 rounded-sm px-1 py-1.5 pointer-coarse:min-h-[44px]', already ? 'opacity-60' : 'hover:bg-card/50')}
                     >
                       <input
                         type="checkbox"

@@ -461,7 +461,7 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
       <footer
         className={cn(
           'steel hairline-t flex shrink-0 items-center gap-1 px-2 py-2',
-          rail ? 'flex-col' : 'justify-between',
+          rail ? 'flex-col' : 'flex-wrap justify-between',
         )}
       >
         <IconButton label={t('nav.settings')} icon={Settings} onClick={() => useUiStore.getState().openDialog('settings')} />
