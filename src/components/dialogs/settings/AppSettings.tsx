@@ -176,7 +176,7 @@ export function AppSettings() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t('settings.githubLabel', { version: __APP_VERSION__ })}
-          className="focus-ring inline-flex items-center gap-1 rounded-xs text-xs text-text-muted underline-offset-2 hover:text-accent hover:underline"
+          className="focus-ring inline-flex items-center gap-1 pointer-coarse:min-h-[44px] rounded-xs text-xs text-text-muted underline-offset-2 hover:text-accent hover:underline"
         >
           {t('settings.version', { version: __APP_VERSION__ })}
           <ExternalLink aria-hidden="true" size={12} strokeWidth={1.75} className="rtl:-scale-x-100" />

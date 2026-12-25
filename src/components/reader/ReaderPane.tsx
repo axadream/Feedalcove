@@ -235,7 +235,7 @@ export function ReaderPane({ className, 'data-state': dataState, inert }: Reader
                 href={article.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="steel focus-ring inline-flex h-9 items-center gap-2 rounded-sm px-3 text-base font-medium text-text hover:brightness-110"
+                className="steel focus-ring inline-flex h-9 pointer-coarse:min-h-[44px] items-center gap-2 rounded-sm px-3 text-base font-medium text-text hover:brightness-110"
               >
                 {t('reader.readOn', { host: hostOf(article.link) || t('reader.theWeb') })}
               </a>

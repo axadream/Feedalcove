@@ -39,7 +39,7 @@ Required palette (given): `#0F1115` bg, `#1A1D24` panel, `#2A2E39` card, `#C0C7D
   /* ---- Text ---- */
   --color-silver:        #C0C7D0;   /* default body text */
   --color-text:          #E6EAF0;   /* headings, article titles, high-emphasis */
-  --color-text-muted:    #949CA8;   /* secondary: feed names, timestamps, snippets (>= 4.5:1 on card) */
+  --color-text-muted:    #9AA2AE;   /* secondary: feed names, timestamps, snippets (>= 4.5:1 on card) */
   --color-text-faint:    #838B98;   /* tertiary: section labels, hints, placeholders; at least 4.5:1 on bg, panel and panel-raised */
   --color-text-inverse:  #0F1115;   /* text on accent-filled surfaces */
 
@@ -215,7 +215,7 @@ Utility: `focus-ring` class = `focus-visible:shadow-[var(--focus-ring)] focus-vi
   --nav-w-collapsed: 64px;
   --timeline-w: 380px;
   --toolbar-h: 52px;        /* every pane header/toolbar */
-  --bottom-nav-h: 60px;     /* + env(safe-area-inset-bottom) */
+  --bottom-nav-h: calc(28px + 2rem); /* 60px at the default text size; + env(safe-area-inset-bottom) */
   --row-h-comfortable: auto; /* ArticleRow min-height 84px */
   --row-h-compact: auto;     /* ArticleRow min-height 56px (no snippet, no thumb) */
   --hit-min: 40px;           /* minimum pointer target (44px on touch via media query) */
@@ -260,7 +260,7 @@ Base: `html { font-family: var(--font-sans); font-size: 16px; -webkit-font-smoot
 | `text-xs` | 12 / 16 | 500 | badges, timestamps, chip labels, bottom-nav labels |
 | `text-sm` | 13 / 18 | 400 | feed names in rows, snippets, secondary text, nav rows |
 | `text-base` | 14 / 20 | 400 | default UI text, inputs, buttons, dialog body |
-| `text-md` (custom `--text-md: 15px; --text-md--line-height: 22px`) | 15 / 22 | 600 | ArticleRow title |
+| `text-md` (custom `--text-md: 0.9375rem; --text-md--line-height: 1.375rem`) | 15 / 22 | 600 | ArticleRow title |
 | `text-lg` | 17 / 24 | 600 | pane titles (TimelinePane header), dialog titles |
 | `text-xl` | 20 / 28 | 600 | EmptyState title |
 | `text-2xl` | 24 / 32 | 700 | reader article title on mobile |

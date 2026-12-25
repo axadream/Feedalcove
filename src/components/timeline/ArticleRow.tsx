@@ -54,7 +54,7 @@ function geometry(layout: LayoutMode, compact: boolean): { box: string; intrinsi
   switch (layout) {
     case 'list':
       return {
-        box: compact ? 'min-h-9 py-1' : 'min-h-11 py-2',
+        box: compact ? 'min-h-9 py-1 pointer-coarse:min-h-[44px]' : 'min-h-11 py-2',
         intrinsic: '[contain-intrinsic-size:auto_40px]',
         summary: 0,
         thumb: null,
@@ -229,7 +229,7 @@ export const ArticleRow = memo(function ArticleRow({
                 <span
                   dir="auto"
                   className={cn(
-                    'min-w-0 flex-1 truncate text-md leading-[22px]',
+                    'min-w-0 flex-1 truncate text-md',
                     read ? 'font-medium text-silver' : 'font-semibold text-text',
                   )}
                 >
@@ -243,7 +243,7 @@ export const ArticleRow = memo(function ArticleRow({
                 <span
                   dir="auto"
                   className={cn(
-                    'mt-0.5 line-clamp-2 block text-md leading-[22px] transition-[font-weight] duration-[var(--duration-base)]',
+                    'mt-0.5 line-clamp-2 block text-md transition-[font-weight] duration-[var(--duration-base)]',
                     read ? 'font-medium text-silver' : 'font-semibold text-text',
                   )}
                 >
@@ -288,7 +288,7 @@ export const ArticleRow = memo(function ArticleRow({
             label={favorite ? t('article.removeFavorite') : t('article.favorite')}
             icon={Star}
             active={favorite}
-            className={cn('pointer-coarse:h-11 pointer-coarse:w-11', favorite && '[&>svg]:fill-current')}
+            className={favorite ? '[&>svg]:fill-current' : undefined}
             onClick={() => onToggleFavorite(id)}
           />
           <IconButton
@@ -298,7 +298,7 @@ export const ArticleRow = memo(function ArticleRow({
             label={readLater ? t('article.removeReadLater') : t('article.readLater')}
             icon={Bookmark}
             active={readLater}
-            className={cn('pointer-coarse:h-11 pointer-coarse:w-11', readLater && '[&>svg]:fill-current')}
+            className={readLater ? '[&>svg]:fill-current' : undefined}
             onClick={() => onToggleReadLater(id)}
           />
           <IconButton
@@ -317,7 +317,7 @@ export const ArticleRow = memo(function ArticleRow({
             label={t('sheet.actionsFor', { title: article.title })}
             icon={Ellipsis}
             aria-haspopup="dialog"
-            className="h-11 w-11 pointer-fine:not-focus:sr-only"
+            className="h-[44px] w-[44px] pointer-fine:not-focus:sr-only"
             onClick={() => onOpenActions(id, rowAnchor(id))}
           />
         </div>

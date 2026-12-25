@@ -136,9 +136,11 @@ export function TimelineHeader({ view, title, unreadCount }: TimelineHeaderProps
   }
 
   return (
-    <header className="steel hairline-b relative z-sticky flex h-[var(--toolbar-h)] shrink-0 items-center gap-1.5 px-3">
+    <header className="steel hairline-b relative z-sticky flex min-h-[var(--toolbar-h)] shrink-0 flex-wrap items-center gap-x-1.5 px-3">
       <IconButton label={t('timeline.feedsButton')} icon={PanelLeft} className="md:hidden" onClick={showFeeds} />
 
+      {/* No width of its own, so the controls go to a second line only when they do not fit (large text). */}
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
       <h2
         id={TIMELINE_TITLE_ID}
         tabIndex={-1}
@@ -148,8 +150,9 @@ export function TimelineHeader({ view, title, unreadCount }: TimelineHeaderProps
         {unread > 0 ? <span className="sr-only">, {t('plural.unread', { count: unread })}</span> : null}
       </h2>
       <Badge count={unread} tone="accent" className="shrink-0" aria-hidden="true" />
+      </div>
 
-      <div className="ms-auto flex shrink-0 items-center gap-1">
+      <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1">
         <div ref={chipsRef} role="radiogroup" aria-label={t('timeline.filter')} className="me-1 flex items-center gap-1">
           <Chip selected={filter === 'all'} onClick={() => setFilter('all')}>
             {t('timeline.filterAll')}

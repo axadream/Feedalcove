@@ -95,7 +95,7 @@ export function FolderRow({
             aria-controls={childrenId}
             aria-label={expanded ? t('nav.collapseFolder', { name: folder.name }) : t('nav.expandFolder', { name: folder.name })}
             onClick={onToggle}
-            className="focus-ring flex size-8 shrink-0 items-center justify-center rounded-sm text-text-muted hover:bg-card hover:text-text"
+            className="focus-ring flex size-8 shrink-0 pointer-coarse:min-w-[44px] items-center justify-center rounded-sm text-text-muted hover:bg-card hover:text-text"
           >
             <ChevronRight
               aria-hidden="true"

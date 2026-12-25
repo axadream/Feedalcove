@@ -183,7 +183,7 @@ function SignInRow() {
             <Button variant="ghost" size="sm" leadingIcon={LogOut} onClick={signOut}>
               {t('ai.signOut')}
             </Button>
-            <a href={OPENROUTER_KEYS_URL} target="_blank" rel="noopener noreferrer" className="text-xs text-text-muted underline">
+            <a href={OPENROUTER_KEYS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center pointer-coarse:min-h-[44px] text-xs text-text-muted underline">
               {t('ai.revokeKey')}
             </a>
           </div>

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Bookmark, Circle, CircleCheck, ExternalLink, FileText, List, ListVideo, Maximize2, Minimize2, Share2, Sparkles, Star, Type, ArrowLeft } from 'lucide-react';
+import { Bookmark, Circle, CircleCheck, ExternalLink, FileText, List, ListVideo, Maximize2, Minimize2, MoreHorizontal, Share2, Sparkles, Star, Type, ArrowLeft } from 'lucide-react';
 import { IconButton } from '@/components/ui/IconButton';
+import { Menu, MenuItem } from '@/components/ui/Menu';
 import { ReaderPrefsPopover } from '@/components/reader/ReaderPrefsPopover';
 import { useAiPanelArticleId } from '@/features/ai/aiPanelStore';
 import { markRead, markUnread, setFavorite, setReadLater } from '@/features/articles/articleActions';
@@ -8,6 +9,7 @@ import { useSetting } from '@/features/settings/settings';
 import type { Article, Feed } from '@/db/schema';
 import { describeLoadError, loadFullArticle } from '@/features/reader/fullArticle';
 import { share } from '@/features/sharing/share';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { t, useT } from '@/i18n/i18n';
 import { cn } from '@/lib/cn';
 import { cleanText } from '@/lib/text';
@@ -33,8 +35,11 @@ export interface ReaderToolbarProps {
   onShowImagesChange(show: boolean): void;
 }
 
+/** Touch buttons are 44 px wide, and on a tablet the reader is one column of three: ten of them do not fit. */
+const COMPACT_QUERY = '(max-width: 1023.98px), (pointer: coarse)';
+
 const LINK_CLASS =
-  'focus-ring inline-flex h-8 w-8 pointer-coarse:h-11 shrink-0 items-center justify-center rounded-sm text-text-muted transition-[background-color,color] duration-[var(--duration-instant)] ease-standard hover:bg-card hover:text-text';
+  'focus-ring inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-text-muted transition-[background-color,color] duration-[var(--duration-instant)] ease-standard hover:bg-card hover:text-text';
 
 /** Arrow keys move between toolbar controls (WAI-ARIA toolbar pattern). Inverted in RTL. */
 function onToolbarKey(e: KeyboardEvent<HTMLDivElement>): void {
@@ -64,9 +69,12 @@ export function ReaderToolbar({
   const overlayOpen = useTimelineOverlay();
   const aiEnabled = useSetting('aiEnabled');
   const aiOpenId = useAiPanelArticleId();
+  const compact = useMediaQuery(COMPACT_QUERY);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [loadingFull, setLoadingFull] = useState(false);
   const prefsButtonRef = useRef<HTMLButtonElement>(null);
+  const moreButtonRef = useRef<HTMLButtonElement>(null);
 
   const isRead = article.isRead === 1;
   const isFavorite = article.isFavorite === 1;
@@ -88,14 +96,20 @@ export function ReaderToolbar({
     }
   };
 
+  // The less used actions: buttons on a desktop, items of the "More" menu where there is no room for them.
+  const readLabel = isRead ? t('article.markUnread') : t('article.markRead');
+  const ReadIcon = isRead ? Circle : CircleCheck;
+  const toggleReadState = () => void (isRead ? markUnread(article.id) : markRead(article.id));
+  const shareArticle = () => void share({ title: article.title, url: shareUrl, text: article.title });
+  const addToWatchList = () => useUiStore.getState().openDialog('watchList', { url: article.link });
+  const toggleSummary = () => void import('@/features/ai/openSummary').then((m) => m.toggleAiSummary(article.id));
+
   return (
     <div
       role="toolbar"
       aria-label={t('reader.toolbar')}
       onKeyDown={onToolbarKey}
       className={cn(
-        // Touch: 44 px tall and still 32 px wide, so ten buttons fit a 360 px phone.
-        '[&_button]:pointer-coarse:h-11 [&_button]:pointer-coarse:w-8',
         'flex h-[var(--toolbar-h)] shrink-0 items-center gap-1 border-b border-border px-2',
         'transition-[background-color,box-shadow] duration-[var(--duration-base)] ease-standard',
         scrolled ? 'glass' : 'steel',
@@ -129,7 +143,7 @@ export function ReaderToolbar({
       </p>
 
       <div className="ms-auto flex items-center gap-0.5">
-        {article.link ? (
+        {compact ? null : article.link ? (
           <a
             href={article.link}
             target="_blank"
@@ -152,27 +166,26 @@ export function ReaderToolbar({
             active={shortText && article.fullContent === undefined}
             // Not `disabled`: that would drop focus while the text loads. onLoadFull ignores repeat presses.
             aria-disabled={loadingFull || undefined}
-            className="aria-disabled:opacity-50"
             onClick={() => void onLoadFull()}
           />
         ) : null}
-        {videoId ? (
+        {videoId && !compact ? (
           <IconButton
             label={t('lists.add')}
             icon={ListVideo}
             size="sm"
-            onClick={() => useUiStore.getState().openDialog('watchList', { url: article.link })}
+            onClick={addToWatchList}
           />
         ) : null}
 
-        {aiEnabled ? (
+        {aiEnabled && !compact ? (
           <IconButton
             label={t('ai.summarize')}
             icon={Sparkles}
             size="sm"
             pressed={aiOpenId === article.id}
             active={aiOpenId === article.id}
-            onClick={() => void import('@/features/ai/openSummary').then((m) => m.toggleAiSummary(article.id))}
+            onClick={toggleSummary}
           />
         ) : null}
 
@@ -194,19 +207,12 @@ export function ReaderToolbar({
           className={isLater ? '[&_svg]:fill-current' : undefined}
           onClick={() => void setReadLater(article.id, !isLater)}
         />
-        <IconButton
-          label={isRead ? t('article.markUnread') : t('article.markRead')}
-          icon={isRead ? Circle : CircleCheck}
-          size="sm"
-          onClick={() => void (isRead ? markUnread(article.id) : markRead(article.id))}
-        />
-        <IconButton
-          label={t('reader.share')}
-          icon={Share2}
-          size="sm"
-          disabled={!shareUrl}
-          onClick={() => void share({ title: article.title, url: shareUrl, text: article.title })}
-        />
+        {compact ? null : (
+          <>
+            <IconButton label={readLabel} icon={ReadIcon} size="sm" onClick={toggleReadState} />
+            <IconButton label={t('reader.share')} icon={Share2} size="sm" disabled={!shareUrl} onClick={shareArticle} />
+          </>
+        )}
         <IconButton
           ref={prefsButtonRef}
           label={t('reader.prefs')}
@@ -224,7 +230,46 @@ export function ReaderToolbar({
           className="hidden md:inline-flex"
           onClick={() => useUiStore.getState().setReaderFullscreen(!fullscreen)}
         />
+        {compact ? (
+          <IconButton
+            ref={moreButtonRef}
+            label={t('reader.more')}
+            icon={MoreHorizontal}
+            size="sm"
+            aria-haspopup="menu"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreOpen((o) => !o)}
+          />
+        ) : null}
       </div>
+
+      {compact ? (
+        <Menu open={moreOpen} onOpenChange={setMoreOpen} triggerRef={moreButtonRef} align="end" label={t('reader.more')}>
+          <MenuItem
+            icon={ExternalLink}
+            disabled={!article.link}
+            onClick={() => window.open(article.link, '_blank', 'noopener,noreferrer')}
+          >
+            {t('reader.openOriginal')}
+          </MenuItem>
+          <MenuItem icon={Share2} disabled={!shareUrl} onClick={shareArticle}>
+            {t('reader.share')}
+          </MenuItem>
+          <MenuItem icon={ReadIcon} onClick={toggleReadState}>
+            {readLabel}
+          </MenuItem>
+          {aiEnabled ? (
+            <MenuItem icon={Sparkles} onClick={toggleSummary}>
+              {aiOpenId === article.id ? t('ai.close') : t('ai.summarize')}
+            </MenuItem>
+          ) : null}
+          {videoId ? (
+            <MenuItem icon={ListVideo} onClick={addToWatchList}>
+              {t('lists.add')}
+            </MenuItem>
+          ) : null}
+        </Menu>
+      ) : null}
 
       <ReaderPrefsPopover
         open={prefsOpen}

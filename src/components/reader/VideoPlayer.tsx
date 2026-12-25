@@ -36,7 +36,7 @@ export function VideoPlayer({ videoId, title, thumbnailUrl, embed }: VideoPlayer
       href={watch}
       target="_blank"
       rel="noopener noreferrer"
-      className="focus-ring inline-flex items-center gap-1.5 rounded-xs px-1 text-accent hover:text-accent-hover"
+      className="focus-ring inline-flex items-center gap-1.5 pointer-coarse:min-h-[44px] rounded-xs px-1 text-accent hover:text-accent-hover"
     >
       {t('video.openOnYouTube')}
       <ExternalLink aria-hidden="true" size={14} strokeWidth={1.75} />

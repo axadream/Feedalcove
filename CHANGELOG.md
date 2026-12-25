@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Arrow keys in a menu, a panel or a group of choices no longer jump to another pane.
 - Screen readers say when a refresh you started is finished and how many articles are new, when a list is empty, and when loading takes long. Refreshes in the background are no longer read out feed by feed.
 - "Undo" messages stay for 20 seconds instead of 8.
+- On touch screens every button, field and switch is at least 44 by 44 pixels. The article toolbar on phones and tablets keeps the most used buttons and moves the others to a "More" menu.
 - If you dismiss the "Update available" message, it comes back the next time you open the app, until you reload.
 - The update and offline messages are now translated.
 - On desktop, choosing an article moves focus from the list to the article, so the arrow keys scroll it. J and K work as before.

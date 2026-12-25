@@ -15,7 +15,7 @@
   /* ---- Text ---- */
   --color-silver:        #C0C7D0;
   --color-text:          #E6EAF0;
-  --color-text-muted:    #949CA8;
+  --color-text-muted:    #9AA2AE;
   --color-text-faint:    #838B98;
   --color-text-inverse:  #0F1115;
 
@@ -75,8 +75,8 @@
   --font-dyslexic: "OpenDyslexic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* ---- 2.2 Extra text size ---- */
-  --text-md: 15px;
-  --text-md--line-height: 22px;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.375rem;
 
   /* ---- 3.1 Easing ---- */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -141,7 +141,7 @@
   --nav-w-collapsed: 64px;
   --timeline-w: 380px;
   --toolbar-h: 52px;
-  --bottom-nav-h: 60px;
+  --bottom-nav-h: calc(28px + 2rem); /* 60 px, and more with larger text */
   --row-h-comfortable: auto;
   --row-h-compact: auto;
   --hit-min: 40px;
@@ -176,6 +176,16 @@
 }
 
 @layer base {
+  /*
+   * Touch: every control is at least 44 px high (WCAG 2.5.5). Set here, so a new control has it too.
+   * Width is set where a control can be narrower than that (IconButton, Chip): a minimum width on every
+   * button would let long labels shrink. A component sets min-h-* only for a taller control.
+   */
+  @media (pointer: coarse) {
+    button, select, [role='slider'],
+    input:not([type='checkbox'], [type='radio'], [type='file']) { min-height: 44px; }
+  }
+
   html {
     font-family: var(--font-sans);
     font-size: 16px;
@@ -304,6 +314,14 @@
   }
 }
 
+/* Very large text on a phone (200 % on 360 px is 11 rem): long button labels wrap instead of leaving the screen. */
+@media (max-width: 20rem) {
+  dialog button {
+    height: auto;
+    white-space: normal;
+  }
+}
+
 /* Reduced motion (DESIGN 3.3) and contrast (DESIGN 8.3). Unlayered so they win over theme tokens. */
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -400,9 +418,9 @@
   --color-on-accent: #FBF6EA;
   --color-focus: rgba(138, 75, 18, 0.75);
   --color-link-underline: rgba(138, 75, 18, 0.45);
-  --color-success: #2E7D55;
+  --color-success: #246946;
   --color-danger: #B42335;
-  --color-warning: #8A5F00;
+  --color-warning: #7A5400;
   --color-scroll-thumb: rgba(60, 40, 20, 0.22);
   --color-scroll-thumb-hover: rgba(60, 40, 20, 0.36);
   --inner-highlight:

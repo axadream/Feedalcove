@@ -20,7 +20,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(function Chip(
       aria-selected={role === 'tab' ? selected : undefined}
       tabIndex={tabIndex ?? (selected ? 0 : -1)}
       className={cn(
-        'focus-ring inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium select-none',
+        'focus-ring inline-flex h-7 shrink-0 items-center justify-center gap-1.5 pointer-coarse:min-w-[44px] rounded-full border px-3 text-xs font-medium select-none',
         'transition-[background-color,color,border-color,transform] duration-[var(--duration-fast)] ease-standard',
         'active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none',
         selected
