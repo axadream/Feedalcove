@@ -1,5 +1,6 @@
 import { useRef, type ComponentPropsWithoutRef } from 'react';
-import { Bookmark, CheckCheck, Inbox, Plus, RefreshCw, Rss, Star } from 'lucide-react';
+import { Bookmark, CheckCheck, Inbox, ListPlus, Plus, RefreshCw, Rss, Star } from 'lucide-react';
+import { addStartersFromEmptyList } from '@/components/dialogs/addStarters';
 import { EmptyState, type EmptyStateProps } from '@/components/ui/EmptyState';
 import { PaneStatus } from '@/components/ui/LiveStatus';
 import { ArticleRowSkeleton } from '@/components/ui/Skeleton';
@@ -67,6 +68,7 @@ function emptyStateFor(view: View, filter: TimelineFilter, hasFeeds: boolean): E
       title: t('empty.noFeedsTitle'),
       description: t('empty.noFeedsDesc'),
       action: { label: t('empty.addFirst'), icon: Plus, onClick: () => useUiStore.getState().openDialog('addFeed') },
+      secondaryAction: { label: t('settings.addStarter'), icon: ListPlus, onClick: addStartersFromEmptyList },
     };
   }
   if (filter === 'unread' || view.type === 'unread') {

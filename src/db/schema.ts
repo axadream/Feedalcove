@@ -26,8 +26,10 @@ export interface Feed {
    * YouTube watch lists. Unindexed, so no Dexie version bump is needed.
    */
   listKind?: ListKind;
-  /** 1 = came with the app on first install (starterFeeds.ts), not chosen by the user. Unindexed. */
+  /** 1 = one of the feeds the app offers (starterFeeds.ts), not found by the user. Unindexed. */
   starter?: Flag;
+  /** 1 = a starter feed the user asked for with "Add starter feeds"; the first sync must not drop it. Unindexed. */
+  starterRequested?: Flag;
   /** 1 = removed on another device but kept here for its saved articles; no longer synced (features/cloudSync). Unindexed. */
   localOnly?: Flag;
   /**

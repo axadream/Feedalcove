@@ -602,7 +602,7 @@ Body: `<ul id="timeline-list" role="list" aria-label="{view name} articles">` (t
 
 States:
 - Loading (first live query result undefined): 8× `Skeleton` rows.
-- Empty: `EmptyState` variants: no feeds (`Rss`, "No feeds yet", "Add your first feed" → opens AddFeedDialog); no unread (`CheckCheck`, "You're all caught up"); no favorites (`Star`); no read later (`Bookmark`); no results in feed (`Inbox`, "Nothing here yet", "Refresh" action).
+- Empty: `EmptyState` variants: no feeds (`Rss`, "No feeds yet", "Add your first feed" → opens AddFeedDialog, "Add starter feeds"; the sidebar has the second button too); no unread (`CheckCheck`, "You're all caught up"); no favorites (`Star`); no read later (`Bookmark`); no results in feed (`Inbox`, "Nothing here yet", "Refresh" action).
 - Syncing: header icon spinning; a 2px indeterminate progress bar under the header (`bg-accent` segment 30% width sliding, `animate-[shimmer]`) — `role="progressbar" aria-label="Syncing feeds" aria-valuetext="{done} of {total}"`.
 
 Keyboard: roving tabindex, so only the active row's buttons are in the Tab order. ↑/↓/Home/End (focus in the list) move focus between rows; J/K select the next/previous article and focus follows. Enter/Space are the row button's native click → select and open (mobile: `mobilePane='reader'`). If the focused row is removed, focus moves to its neighbour. The selected row scrolls into view (`scrollIntoView({block:'nearest'})`).

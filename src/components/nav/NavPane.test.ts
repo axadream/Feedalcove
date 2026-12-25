@@ -1,6 +1,6 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db/db';
 import { createFolder, moveFeedToFolder } from '@/features/feeds/folders';
 import { useUiStore } from '@/store/uiStore';
@@ -8,6 +8,8 @@ import { axeProblems } from '@/test/axe';
 import { eventually, press, setUpReactDom } from '@/test/react';
 import { makeFeeds } from '@/test/seed';
 import { NavPane } from './NavPane';
+
+vi.mock('@/features/sync/scheduler', () => ({ runSyncFromPage: vi.fn(async () => null) }));
 
 const feeds = makeFeeds();
 const INITIAL = useUiStore.getState();
@@ -87,6 +89,21 @@ describe('NavPane accessibility', () => {
     openMenu(folderRow());
     choose('Expand');
     await eventually(() => expect(feedRow(0)).not.toBeNull());
+  });
+
+  it('offers the starter feeds only when there is no feed, and keeps focus in the pane', async () => {
+    const add = () => [...host.querySelectorAll('button')].find((b) => b.textContent === 'Add starter feeds');
+    expect(add()).toBeUndefined();
+    await act(() => db.feeds.clear());
+    await eventually(() => expect(add()).toBeDefined());
+    expect(await axeProblems(host)).toEqual([]);
+    act(() => {
+      add()!.focus();
+      add()!.click();
+    });
+    await eventually(() => expect(add()).toBeUndefined());
+    expect(await db.feeds.count()).toBe(23);
+    expect(document.activeElement?.hasAttribute('data-nav-item')).toBe(true);
   });
 
   it('has the login icon in its header, also when collapsed, but not on phones', async () => {
