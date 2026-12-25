@@ -496,6 +496,7 @@ export const zhCN: Messages<typeof en> = {
   'settings.singleKeys': '单键快捷键',
   'settings.singleKeysHint': '字母、数字和符号，例如 J、M 或 /。如果使用语音输入，建议关闭。Esc、方向键、Enter 和 Delete 仍然可用。',
   'settings.whatsNew': '新功能',
+  'settings.showGuide': '再次显示指南',
   'settings.githubLabel': 'Feedalcove 的 GitHub 页面，版本 {version}，将在新标签页中打开',
   'settings.version': '版本 {version}',
 
@@ -796,6 +797,19 @@ export const zhCN: Messages<typeof en> = {
   'gesture.back': '返回',
   'gesture.backDesc': '系统返回手势或按钮将返回上一个面板',
   'gesture.rtlNote': '在从右到左书写的语言中，滑动方向会被镜像。',
+
+  // First-run guide
+  'guide.count': '第 {step} 步，共 {total} 步',
+  'guide.next': '下一步',
+  'guide.done': '完成',
+  'guide.skip': '跳过',
+  'guide.feedsTitle': '您的订阅源',
+  'guide.feedsText': '在这里选择订阅源或文件夹，或添加您自己的订阅源。',
+  'guide.articlesTitle': '文章操作',
+  'guide.articlesTouch': '滑动文章可将其删除或收藏。长按文章，或按其“...”按钮，可查看所有操作。',
+  'guide.articlesMouse': '将鼠标指向文章可使用快捷操作。右键点击可查看所有操作。',
+  'guide.accountTitle': '您的账户',
+  'guide.accountText': '登录后，您的订阅源会出现在您的所有设备上。可选。',
 
   // ---- launch actions (app shortcuts) ----
   'launch.syncStarted': '正在刷新所有订阅源',

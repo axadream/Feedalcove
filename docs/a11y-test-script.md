@@ -12,6 +12,8 @@ About ten minutes. You need an Android phone with TalkBack or an iPhone with Voi
    - Android: Settings, Accessibility, TalkBack.
    - iPhone: Settings, Accessibility, VoiceOver.
 
+The first time, a guide of three hints appears: you hear "Your feeds", what it says and "1 of 3". Its buttons are near the start of the page: "Skip" and "Next". Double tap "Skip", or go through it and note whether each hint is read once. Settings, App, "Show guide again" brings it back.
+
 ## 1. The list
 
 | Do this | You should hear |

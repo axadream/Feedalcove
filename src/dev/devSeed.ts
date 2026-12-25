@@ -7,6 +7,7 @@
  */
 import { db } from '@/db/db';
 import { addFeedFromUrl } from '@/features/feeds/addFeed';
+import { setSetting } from '@/features/settings/settings';
 import { syncAll } from '@/features/sync/syncAll';
 import { useUiStore } from '@/store/uiStore';
 
@@ -14,6 +15,8 @@ export async function runDevSeed(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
   const feedUrl = params.get('seed');
   if (!feedUrl) return;
+  // The first-run guide would be in the picture.
+  await setSetting('onboardingDone', true);
 
   let feedId: string;
   const existing = await db.feeds.toArray();

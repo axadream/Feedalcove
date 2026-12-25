@@ -12,9 +12,8 @@ import {
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/cn';
 import { useExitTransition } from '@/hooks/useExitTransition';
+import { placeNear, type Point } from '@/lib/placeNear';
 
-const MARGIN = 8;
-const GAP = 6;
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -57,7 +56,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
   useImperativeHandle(ref, () => contentRef.current as HTMLDivElement);
 
   const { mounted, exiting } = useExitTransition(open, 120);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const [pos, setPos] = useState<Point | null>(null);
   const wasOpen = useRef(false);
 
   // Position before paint. Re-run on resize and any scroll.
@@ -67,21 +66,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(function Popover
       const trigger = triggerRef.current;
       const el = contentRef.current;
       if (!trigger || !el) return;
-      const t = trigger.getBoundingClientRect();
-      const w = el.offsetWidth;
-      const h = el.offsetHeight;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-
-      const spaceBelow = vh - t.bottom - GAP - MARGIN;
-      const spaceAbove = t.top - GAP - MARGIN;
-      let top = t.bottom + GAP;
-      if (h > spaceBelow && spaceAbove > spaceBelow) top = t.top - GAP - h; // flip
-
-      let left = align === 'end' ? t.right - w : t.left;
-      left = Math.min(Math.max(left, MARGIN), Math.max(MARGIN, vw - w - MARGIN));
-      top = Math.min(Math.max(top, MARGIN), Math.max(MARGIN, vh - h - MARGIN));
-      setPos({ top, left });
+      setPos(placeNear(trigger.getBoundingClientRect(), el.offsetWidth, el.offsetHeight, align));
     };
     place();
     window.addEventListener('resize', place);

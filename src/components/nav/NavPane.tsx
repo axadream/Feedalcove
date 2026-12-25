@@ -360,7 +360,7 @@ export function NavPane({ className, ...rest }: ComponentPropsWithoutRef<'nav'>)
           </ul>
         </section>
 
-        <section aria-labelledby="nav-folders" className="mt-4">
+        <section aria-labelledby="nav-folders" data-guide="feeds" className="mt-4">
           <div className={cn('flex items-center justify-between pe-1', rail && 'justify-center')}>
             <h2
               id="nav-folders"

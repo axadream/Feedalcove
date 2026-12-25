@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { ACTIVE_ROW_SELECTOR, openArticleRow, TIMELINE_TITLE_ID } from '@/components/timeline/timelineDom';
+import { Guide } from '@/components/guide/Guide';
 import { ReaderPane } from '@/components/reader/ReaderPane';
 import { TimelinePane } from '@/components/timeline/TimelinePane';
 import { ActivityBar } from '@/components/layout/ActivityBar';
@@ -172,6 +173,7 @@ export function AppShell() {
   return (
     <>
       <SkipLink />
+      <Guide />
       <div
         className={cn(
           'wco-shell relative h-dvh overflow-hidden bg-bg',

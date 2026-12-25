@@ -388,6 +388,7 @@ Tailwind usage: `ease-standard`, `ease-spring`, `animate-fade-in`, `animate-fade
 | Star / Read-later toggle | `IconButton` with `active` | icon `scale(1) → 1.25 → 1` over `--duration-base` `--ease-spring`, fill transitions to accent. |
 | Mark-read sweep | `ArticleRow` when going unread→read | unread dot `scale(1)→0` and title weight `600→500` over `--duration-base`. |
 | Refresh | `TimelinePane` refresh icon while `syncing` | `animate-spin-slow`. |
+| Guide pictures | `GuideArt` | `animate-guide-*`: once, at most 3 s, then a still picture. No `animation-delay`, because reduced motion shortens only the duration. |
 | Skeleton shimmer | `Skeleton` | `animate-shimmer`, background `linear-gradient(90deg, card 25%, card-hover 50%, card 75%)`, `background-size: 200% 100%`. |
 | Nav collapse | `NavPane` width 260→64 | `transition: width var(--duration-slow) var(--ease-standard)`; labels `opacity` 1→0 over `--duration-fast`, then `display:none` (via `inert`/`hidden` after transition). |
 
@@ -739,7 +740,7 @@ Header "Settings". Body = vertical sections separated by `hairline-b pb-5 mb-5`,
 2. **Notifications** — `Switch` "Notify about new articles in favorite feeds". When turning on and `Notification.permission === 'default'` → request permission; `'denied'` → switch disabled + helper text "Notifications are blocked in your browser settings". Helper: "Mark a feed as favorite from its menu to get notified." Test button `Button ghost sm Bell "Send test notification"`.
 3. **Appearance** — "Density" Chips: `Comfortable` / `Compact` (icons `Rows3` / `Rows4`). "Reading preferences" → `Button ghost sm Type "Open reading preferences"` (opens popover anchored to it). (Theme is dark-only by design; no light theme toggle in v1.)
 4. **Data** — `Button steel Download "Export OPML"`; `Button steel Upload "Import OPML"` (opens AddFeedDialog on OPML tab); `Button ghost CheckCheck "Mark everything as read"`; `Button danger Trash2 "Delete all data"` (two-step confirm inline: button becomes "Confirm delete" for 5s).
-5. **App** — Install row: if `canInstall` → `Button primary Download "Install Feedalcove"`; if installed → "Installed" with `Check`. Version `text-xs text-text-faint` (`__APP_VERSION__` define). "Keyboard shortcuts" → expands a `<dl>` two-column table of the map in §8.4 (icon `Keyboard`). Links: "Source / About".
+5. **App** — Install row: if `canInstall` → `Button primary Download "Install Feedalcove"`; if installed → "Installed" with `Check`. Version `text-xs text-text-faint` (`__APP_VERSION__` define). "Keyboard shortcuts" → expands a `<dl>` two-column table of the map in §8.4 (icon `Keyboard`). Links: "Source / About". "Show guide again" (icon `Lightbulb`).
 
 ARIA: each control labelled; Switch state announced; Chip groups `role="radiogroup" aria-label`.
 
@@ -788,6 +789,13 @@ Recipe: `flex flex-col items-center justify-center text-center p-8 h-full animat
 ### 6.14 `Skeleton` — `src/components/ui/Skeleton.tsx`
 
 Props: `className?` (shape via Tailwind: `h-4 w-3/4 rounded-sm`), `aria-hidden` always. Recipe: `bg-[linear-gradient(90deg,var(--color-card)_25%,var(--color-card-hover)_50%,var(--color-card)_75%)] bg-[length:200%_100%] animate-shimmer rounded-sm`. Composite presets exported from same file: `ArticleRowSkeleton` (dot + 3 lines + 72px square), `FeedRowSkeleton`, `ReaderSkeleton` (title 2 lines + 8 body lines of varying width). The containing list gets `aria-busy="true"` and a sr-only "Loading articles…".
+
+---
+
+### 6.15 `Guide` — `src/components/guide/Guide.tsx`
+
+First-run guide: three hints, one card at a time (`.glass-strong rounded-lg p-3 w-[min(18rem,calc(100vw-16px))]`, `--z-popover`), next to the "Feeds" tab or the sidebar, the first article, and the login icon. The bottom corner when that is out of sight.
+A labelled `<section>` after the skip link, not a dialog: no backdrop, takes no focus, says each hint once through `announce()`. The whole card and "Next" go on; "Skip" and Escape inside it close. Buttons at least 44x44. Picture `aria-hidden`; swipe sides mirror in RTL.
 
 ---
 

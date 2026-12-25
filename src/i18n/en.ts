@@ -512,6 +512,7 @@ export const en = {
   'settings.singleKeys': 'Single-key shortcuts',
   'settings.singleKeysHint': 'Letters, digits and signs such as J, M or /. Turn off if you use speech input. Esc, arrows, Enter and Delete keep working.',
   'settings.whatsNew': "What's new",
+  'settings.showGuide': 'Show guide again',
   'settings.githubLabel': 'Feedalcove on GitHub, version {version}, opens in a new tab',
   'settings.version': 'Version {version}',
 
@@ -817,6 +818,19 @@ export const en = {
   'gesture.back': 'Back',
   'gesture.backDesc': 'The system back gesture or button goes back one pane',
   'gesture.rtlNote': 'In right-to-left languages the swipe directions are mirrored.',
+
+  // First-run guide
+  'guide.count': '{step} of {total}',
+  'guide.next': 'Next',
+  'guide.done': 'Done',
+  'guide.skip': 'Skip',
+  'guide.feedsTitle': 'Your feeds',
+  'guide.feedsText': 'Choose a feed or folder here, or add your own.',
+  'guide.articlesTitle': 'Article actions',
+  'guide.articlesTouch': 'Swipe an article to delete it or make it a favorite. Hold it, or press its "..." button, for every action.',
+  'guide.articlesMouse': 'Point at an article for quick actions. Right-click it for every action.',
+  'guide.accountTitle': 'Your account',
+  'guide.accountText': 'Sign in to have your feeds on all your devices. Optional.',
 
   // ---- launch actions (app shortcuts) ----
   'launch.syncStarted': 'Refreshing all feeds',
