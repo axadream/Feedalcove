@@ -54,10 +54,12 @@ const waitFor = (check: () => void) =>
     check();
   });
 
-async function render(search = '', provider: AccountProviderId | '' = ''): Promise<void> {
-  window.history.replaceState(null, '', `/${search}`);
+async function render(provider: AccountProviderId | '' = ''): Promise<void> {
   await setSetting('accountProvider', provider);
-  await act(async () => root.render(createElement(AccountSettings)));
+  act(() => root.render(createElement(AccountSettings)));
+  // Until the setting is read it shows nothing, instead of "Not signed in" to somebody who is.
+  expect(host.textContent).toBe('');
+  await waitFor(() => expect(host.textContent).toContain(provider === '' ? 'Not signed in' : 'Signed in with'));
 }
 
 beforeEach(async () => {
@@ -85,17 +87,13 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
-  window.history.replaceState(null, '', '/');
   vi.unstubAllGlobals();
 });
 
 describe('AccountSettings', () => {
   // First on purpose: a module loads once per file.
-  it('is hidden, and loads no Firebase code, until login is previewed and opened', async () => {
+  it('is there for everyone, and loads no Firebase code until the sign-in is opened', async () => {
     await render();
-    expect(host.textContent).toBe('');
-    await render('?account=test');
-    expect(host.textContent).toContain('Not signed in');
     expect(fake.loaded).toBe(0);
     await press('Sign in');
     await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
@@ -103,7 +101,7 @@ describe('AccountSettings', () => {
   });
 
   it('signs in, closes the dialog and moves focus to the status', async () => {
-    await render('?account=test');
+    await render();
     await press('Sign in');
     await waitFor(() => expect(button('Continue with GitHub').disabled).toBe(false));
     await press('Continue with GitHub');
@@ -116,7 +114,7 @@ describe('AccountSettings', () => {
   it('asks for consent right after signing in, and syncs only after a yes', async () => {
     const consent = () => [...host.querySelectorAll('dialog')].find((d) => d.open)?.textContent ?? '';
     const toggle = () => host.querySelector<HTMLButtonElement>('[role=switch]')!;
-    await render('?account=test');
+    await render();
     await press('Sign in');
     await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
     await press('Continue with Google');
@@ -141,7 +139,7 @@ describe('AccountSettings', () => {
     const consentOpen = () => [...host.querySelectorAll('dialog')].some((d) => d.open);
     const toggle = () => host.querySelector<HTMLButtonElement>('[role=switch]');
     await setSetting('feedSync', { uid: 'u1', on: true, consentAt: 1, base: null, lastSyncAt: 1, problem: null });
-    await render('?account=test');
+    await render();
     await press('Sign in');
     await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
     await press('Continue with Google');
@@ -154,13 +152,13 @@ describe('AccountSettings', () => {
 
   it("does not show another account's sync as this one's", async () => {
     await setSetting('feedSync', { uid: 'u9', on: true, consentAt: 1, base: null, lastSyncAt: 1, problem: null });
-    await render('', 'google.com');
+    await render('google.com');
     await waitFor(() => expect(host.querySelector('[role=switch]')?.getAttribute('aria-checked')).toBe('false'));
   });
 
   it('says which provider to use when the address already has an account', async () => {
     fake.signIn.mockRejectedValue(failure('otherProvider'));
-    await render('?account=test');
+    await render();
     await press('Sign in');
     await waitFor(() => expect(button('Continue with GitHub').disabled).toBe(false));
     await press('Continue with GitHub');
@@ -170,7 +168,7 @@ describe('AccountSettings', () => {
 
   it('says when registrations are full, and signs nobody in', async () => {
     fake.signIn.mockRejectedValue(failure('full'));
-    await render('?account=test');
+    await render();
     await press('Sign in');
     await waitFor(() => expect(button('Continue with Google').disabled).toBe(false));
     await press('Continue with Google');
@@ -181,17 +179,17 @@ describe('AccountSettings', () => {
     expect(button('Continue with GitHub').disabled).toBe(false);
   });
 
-  it('shows a signed-in user without the preview address, and signs out', async () => {
-    await render('', 'google.com');
+  it('shows who is signed in, and signs out', async () => {
+    await render('google.com');
     await waitFor(() => expect(host.textContent).toContain('a@example.com'));
     await press('Sign out');
     expect(fake.signOut).toHaveBeenCalled();
-    await waitFor(() => expect(host.textContent).toBe(''));
+    await waitFor(() => expect(host.textContent).toContain('Not signed in'));
   });
 
   it('asks before it deletes, and signs in again when the sign-in is too old', async () => {
     fake.deleteAccount.mockRejectedValue(failure('recentLogin'));
-    await render('?account=test', 'google.com');
+    await render('google.com');
     await waitFor(() => expect(button('Delete my account').disabled).toBe(false));
     await press('Delete my account');
     expect(fake.deleteAccount).not.toHaveBeenCalled();

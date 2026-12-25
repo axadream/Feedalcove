@@ -4,11 +4,6 @@ import type { AccountProviderId } from '@/db/schema';
 
 export const PROVIDER_NAME: Record<AccountProviderId, string> = { 'google.com': 'Google', 'github.com': 'GitHub' };
 
-/** Login stays hidden until sync is ready; `?account=test` shows it. Remove this when sync ships. */
-export function isLoginPreview(search: string = window.location.search): boolean {
-  return new URLSearchParams(search).get('account') === 'test';
-}
-
 /** Where Firebase Authentication keeps the session (its own names, not ours). */
 export const SESSION_DB = 'firebaseLocalStorageDb';
 export const SESSION_STORE = 'firebaseLocalStorage';
