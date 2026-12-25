@@ -16,6 +16,9 @@
     "jsx-a11y/iframe-has-title": "error",
     "jsx-a11y/no-aria-hidden-on-focusable": "error",
     "jsx-a11y/tabindex-no-positive": "error",
+    // Off: these judge one element at a time and are wrong here. Keys and labels are handled by a parent, a shared
+    // component (Chip, Input) or a native dialog, and "role" is explicit on lists because Safari drops it with list-style: none.
+    // The article reader is also checked with axe after rendering (src/components/reader/readerAxe.test.ts).
     "jsx-a11y/click-events-have-key-events": "off",
     "jsx-a11y/interactive-supports-focus": "off",
     "jsx-a11y/label-has-associated-control": "off",

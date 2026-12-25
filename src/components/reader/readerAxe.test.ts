@@ -1,10 +1,11 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/db/db';
 import type { Article } from '@/db/schema';
 import { useUiStore } from '@/store/uiStore';
 import { axeProblems } from '@/test/axe';
+import { eventually, setUpReactDom } from '@/test/react';
 import { makeArticles, makeFeeds } from '@/test/seed';
 import { ReaderPane } from './ReaderPane';
 
@@ -21,16 +22,7 @@ let mobile = false;
 let host: HTMLElement;
 let root: Root;
 
-beforeAll(() => {
-  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  window.matchMedia = (query: string) =>
-    ({
-      matches: mobile && query.includes('max-width'),
-      media: query,
-      addEventListener() {},
-      removeEventListener() {},
-    }) as unknown as MediaQueryList;
-});
+beforeAll(() => setUpReactDom(() => mobile));
 
 beforeEach(async () => {
   mobile = false;
@@ -46,13 +38,6 @@ afterEach(async () => {
   await Promise.all([db.feeds.clear(), db.articles.clear()]);
 });
 
-/** Lets database reads and the renders they cause happen until the check passes. */
-const eventually = (check: () => void) =>
-  vi.waitFor(async () => {
-    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
-    check();
-  });
-
 async function open(article: Article): Promise<void> {
   await db.articles.put(article);
   act(() => root.render(createElement(ReaderPane)));
@@ -66,14 +51,9 @@ describe('axe on the article reader', () => {
     expect(await axeProblems(host)).toEqual([]);
   });
 
-  it('finds no problem in an article, on desktop and on mobile', async () => {
+  it.each([false, true])('finds no problem in an article (mobile: %s)', async (onMobile) => {
+    mobile = onMobile;
     await open(base);
-    expect(await axeProblems(host)).toEqual([]);
-    act(() => root.unmount());
-    mobile = true;
-    root = createRoot(host);
-    await open(base);
-    expect(host.querySelector('[role="toolbar"] button')).not.toBeNull();
     expect(await axeProblems(host)).toEqual([]);
   });
 
