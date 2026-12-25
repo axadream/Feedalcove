@@ -6,7 +6,7 @@ import { feedKey, folderOf } from './feedList';
  * Compares two lists with the last one both sides had (`base`). An entry of the base that is missing on one side
  * was deleted there; an entry that is not in the base is new. So no clocks and no list of deletions are needed.
  */
-function mergeRows<T>(
+export function mergeRows<T>(
   base: Map<string, T>,
   local: Map<string, T>,
   remote: Map<string, T>,
@@ -26,7 +26,7 @@ function mergeRows<T>(
 }
 
 /** A change made here wins over the online value; without one the online value is taken. */
-const pick = <T>(l: T, r: T, b: T): T => (l === b ? r : l);
+export const pick = <T>(l: T, r: T, b: T): T => (l === b ? r : l);
 
 /** A title that comes from the feed itself is no change of the user's. */
 const ownTitle = (feed: SyncedFeed) => (feed.renamed ? feed.title : null);

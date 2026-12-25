@@ -2,7 +2,7 @@
  * The user's online lists in Firestore: one record for each list, protected by firestore.rules.
  * Imports Firebase, so load it with import(). Page only, never sw.ts.
  */
-import { deleteDoc, doc, getFirestore, runTransaction, serverTimestamp, type Firestore } from 'firebase/firestore/lite';
+import { doc, getFirestore, runTransaction, serverTimestamp, writeBatch, type Firestore } from 'firebase/firestore/lite';
 import { FeedSyncError } from './feedList';
 
 /** As in firestore.rules. */
@@ -15,9 +15,11 @@ export const MAX_LIST_LENGTH = 250_000;
  */
 const UNCHANGED = new Error('The online list stays as it is');
 
-export type OnlineListName = 'feeds';
+/** `links`: watch lists and saved links. A record of its own, because older app versions replace the feed record as a whole. */
+export type OnlineListName = 'feeds' | 'links';
 
-const record = (store: Firestore, uid: string, _name: OnlineListName) => doc(store, 'users', uid);
+const record = (store: Firestore, uid: string, name: OnlineListName) =>
+  name === 'feeds' ? doc(store, 'users', uid) : doc(store, 'users', uid, 'lists', name);
 
 /**
  * Reads the online list and replaces it with what `change` returns (null = leave it as it is). If another device
@@ -54,6 +56,11 @@ export async function changeOnlineList(
   await changeRecord(await appStore(), uid, change, name);
 }
 
+/** Deletes all online lists of the user, together: the rules refuse to delete the feed record alone while links exist. */
+export async function deleteRecords(store: Firestore, uid: string): Promise<void> {
+  await writeBatch(store).delete(record(store, uid, 'links')).delete(record(store, uid, 'feeds')).commit();
+}
+
 export async function deleteOnlineList(uid: string): Promise<void> {
-  await deleteDoc(record(await appStore(), uid, 'feeds'));
+  await deleteRecords(await appStore(), uid);
 }

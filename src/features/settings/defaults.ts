@@ -27,4 +27,5 @@ export const DEFAULT_SETTINGS: Settings = {
   feedLanguageFilter: false,
   accountProvider: '',
   feedSync: null,
+  linkSync: null,
 };

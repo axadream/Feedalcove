@@ -149,6 +149,35 @@ export interface FeedList {
   folders: SyncedFolder[];
 }
 
+/** A watch list in the user's online list. `id` is the part after `manual:` in Feed.url, the same on every device. */
+export interface SyncedWatchList {
+  id: string;
+  name: string;
+  created: number;
+}
+
+export interface SyncedVideo {
+  /** SyncedWatchList.id */
+  list: string;
+  /** YouTube's id */
+  id: string;
+  title: string;
+  added: number;
+}
+
+/** A saved page: never its text. */
+export interface SyncedPage {
+  url: string;
+  title: string;
+  added: number;
+}
+
+export interface LinkList {
+  lists: SyncedWatchList[];
+  videos: SyncedVideo[];
+  pages: SyncedPage[];
+}
+
 /** Why the last sync with the online list did not work. */
 export type FeedSyncProblem = 'offline' | 'missing' | 'damaged' | 'newer' | 'tooLong' | 'limit' | 'refused';
 
@@ -164,6 +193,7 @@ export interface SyncState<L> {
 }
 
 export type FeedSyncState = SyncState<FeedList>;
+export type LinkSyncState = SyncState<LinkList>;
 export interface Settings {
   syncFrequency: '15m' | '30m' | '1h' | 'manual';
   notificationsEnabled: boolean;
@@ -211,6 +241,8 @@ export interface Settings {
   accountProvider: '' | AccountProviderId;
   /** Sync of the feed list with the account; null until the user agrees to it. */
   feedSync: FeedSyncState | null;
+  /** Sync of watch lists and saved links; null until the user agrees to it, apart from feedSync. */
+  linkSync: LinkSyncState | null;
 }
 
 /**

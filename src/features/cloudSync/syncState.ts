@@ -1,11 +1,12 @@
 /* The settings that hold the consent and the last synced list, one for each online list. */
 import { db } from '@/db/db';
-import type { FeedList, SyncState } from '@/db/schema';
+import type { FeedList, LinkList, Settings, SyncState } from '@/db/schema';
 import { getSetting, setSetting } from '@/features/settings/settings';
 
 /** The list kept by each sync setting. */
 export interface SyncedLists {
   feedSync: FeedList;
+  linkSync: LinkList;
 }
 
 export type SyncSetting = keyof SyncedLists;
@@ -38,7 +39,7 @@ export async function updateSyncState<K extends SyncSetting>(
 ): Promise<void> {
   await db.transaction('rw', db.settings, async () => {
     const state = await getSyncState(setting);
-    if (state && applies(state)) await setSetting(setting, { ...state, ...patch });
+    if (state && applies(state)) await setSetting(setting, { ...state, ...patch } as Settings[K]);
   });
 }
 

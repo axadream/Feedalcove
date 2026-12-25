@@ -45,14 +45,17 @@ export const turnSyncOff = (): Promise<void> => stopSync('feedSync');
 
 /** For signing in: the login icon would show the problem of another account as this one's. */
 export async function forgetProblemOfOthers(uid: string): Promise<void> {
-  await updateSyncState('feedSync', { problem: null }, (state) => state.problem !== null && state.uid !== uid);
+  const isOthers = (state: { uid: string; problem: unknown }) => state.problem !== null && state.uid !== uid;
+  await updateSyncState('feedSync', { problem: null }, isOthers);
+  await updateSyncState('linkSync', { problem: null }, isOthers);
 }
 
-/** For deleting the account: removes the online list and stops sync here, with no sync running in between. */
+/** For deleting the account: removes the online lists and stops sync here, with no sync running in between. */
 export async function forgetOnlineList(uid: string): Promise<void> {
   const { deleteOnlineList } = await import('./cloudList');
   await withLock(async () => {
     await deleteOnlineList(uid);
     await setSetting('feedSync', null);
+    await setSetting('linkSync', null);
   });
 }
