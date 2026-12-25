@@ -66,18 +66,18 @@ export function parseGit(words) {
   return { globals: words.slice(start + 1, i), name: words[i] ?? '', args: words.slice(i + 1) };
 }
 
-/** Whether the commit takes changes that are not staged: `all` (-a), `paths` (files named), or neither. */
-function commitScope(args) {
+/** Whether the commit also takes changes that are not staged (-a); null when it names files or picks parts itself. */
+function takesAll(args) {
   let all = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (/^\d?>/.test(arg)) {
       // A redirection; its target may be the next word.
       if (/>$/.test(arg)) i++;
-    } else if (arg === '--') return { all, paths: i + 1 < args.length };
+    } else if (arg === '--') return i + 1 < args.length ? null : all;
     else if (COMMIT_OPTIONS_WITH_VALUE.has(arg)) i++;
     else if (arg === '--all') all = true;
-    else if (arg === '--patch' || arg === '--interactive' || arg.startsWith('--pathspec-from-file')) return { all, paths: true };
+    else if (arg === '--patch' || arg === '--interactive' || arg.startsWith('--pathspec-from-file')) return null;
     else if (arg.startsWith('--')) continue;
     else if (arg.startsWith('-')) {
       // Short options in one word: -am "text", -m"text".
@@ -85,11 +85,11 @@ function commitScope(args) {
       const valueAt = letters.search(/[mFCct]/);
       const flags = valueAt === -1 ? letters : letters.slice(0, valueAt);
       if (flags.includes('a')) all = true;
-      if (flags.includes('p')) return { all, paths: true };
+      if (flags.includes('p')) return null;
       if (valueAt === letters.length - 1 && valueAt !== -1) i++;
-    } else return { all, paths: true };
+    } else return null;
   }
-  return { all, paths: false };
+  return all;
 }
 
 /**
@@ -101,15 +101,16 @@ export function readCommit(line) {
   if (commands === null) {
     return /\bgit\b[^;&|\n]*\bcommit\b/.test(line) ? { block: 'the command could not be read (open quote)' } : null;
   }
-  const at = commands.findIndex((words) => parseGit(words)?.name === 'commit');
+  const gits = commands.map(parseGit);
+  const at = gits.findIndex((git) => git?.name === 'commit');
   if (at === -1) return null;
-  if (commands.slice(at + 1).some((words) => parseGit(words)?.name === 'commit')) {
+  if (gits.slice(at + 1).some((git) => git?.name === 'commit')) {
     return { block: 'it holds more than one commit' };
   }
 
   const steps = [];
-  for (const words of commands.slice(0, at)) {
-    const git = parseGit(words);
+  for (const [i, words] of commands.slice(0, at).entries()) {
+    const git = gits[i];
     if (git?.name === 'add' && !git.args.some((a) => /^(-[a-zA-Z]*[pie]|--patch|--interactive|--edit)$/.test(a))) {
       steps.push({ add: git.args, globals: git.globals });
     } else if (git && READ_ONLY_GIT.has(git.name)) continue;
@@ -118,8 +119,8 @@ export function readCommit(line) {
     else return { block: `"${words.slice(0, 3).join(' ')}" runs before the commit and may change files after the check` };
   }
 
-  const { globals, args } = parseGit(commands[at]);
-  const { all, paths } = commitScope(args);
-  if (paths) return { block: 'it names files or picks parts itself; stage them with git add first' };
+  const { globals, args } = gits[at];
+  const all = takesAll(args);
+  if (all === null) return { block: 'it names files or picks parts itself; stage them with git add first' };
   return { steps, globals, all };
 }
