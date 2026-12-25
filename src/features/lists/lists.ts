@@ -90,9 +90,13 @@ export async function ensureList(kind: ListKind, title?: string): Promise<Feed> 
 
 /** Create another watch list (the first one comes from ensureList('watch')). */
 export async function createWatchList(title: string): Promise<Feed> {
-  const feed = buildListFeed('watch', title, Date.now());
-  await db.feeds.add(feed);
-  return feed;
+  return db.transaction('rw', db.feeds, async () => {
+    // Always later than the newest list: two lists made in the same millisecond keep their order.
+    const newest = (await queryWatchLists()).at(-1);
+    const feed = buildListFeed('watch', title, Math.max(Date.now(), (newest?.createdAt ?? 0) + 1));
+    await db.feeds.add(feed);
+    return feed;
+  });
 }
 
 /** Watch lists, oldest first. */

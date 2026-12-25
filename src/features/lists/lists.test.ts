@@ -53,6 +53,15 @@ describe('ensureList and watch lists', () => {
     expect(lists.map((l) => l.id)).toEqual([first.id, second.id]);
     expect(lists[1]?.title).toBe('Weekend');
   });
+
+  it('keeps the order of lists created in the same millisecond', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(1000);
+    const names = ['a', 'b', 'c', 'd', 'e', 'f'];
+    await Promise.all(names.map((name) => createWatchList(name)));
+    vi.useRealTimers();
+    expect((await queryWatchLists()).map((l) => l.title)).toEqual(names);
+  });
 });
 
 describe('fetchVideoMeta', () => {
