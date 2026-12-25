@@ -195,7 +195,8 @@ export function AppShell() {
             inert={timelineInert || undefined}
           />
           <ReaderPane
-            className={isMobile ? mobilePaneClass(readerState, fullscreen) : undefined}
+            // Explicit column: the reading layout takes the timeline out of the grid, and the reader would move into its 0 px column.
+            className={isMobile ? mobilePaneClass(readerState, fullscreen) : 'col-start-3'}
             data-state={readerState}
             inert={readerInert || undefined}
           />

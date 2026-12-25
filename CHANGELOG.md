@@ -42,6 +42,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Opening an article now always moves focus to its title, so screen readers announce it and read on from there. This includes opening the same article again. Before, focus was often lost on phones, above all with reduced motion turned on. TalkBack and VoiceOver are not tested yet.
 - Closing an article on a phone returns focus to it in the list, or to the next one if it has left the list.
 - The title is read before the source and date, articles use the voice of the feed's language, and image links and YouTube players without a name now have one.
+- The "Reading" layout shows the article again on tablets and computers. Before, the reader area was blank.
 - Closing the AI consent question in Settings no longer closes Settings too.
 - A playing video no longer carries over to the next video article.
 - Messages shown while Settings is open can now be clicked, and are inside the dialog where screen readers can reach them.
