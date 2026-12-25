@@ -195,7 +195,8 @@ export function AppShell() {
             inert={timelineInert || undefined}
           />
           <ReaderPane
-            className={isMobile ? mobilePaneClass(readerState, fullscreen) : undefined}
+            // Without a column of its own it would fill the 0 px one the reading layout's timeline leaves free.
+            className={isMobile ? mobilePaneClass(readerState, fullscreen) : 'col-start-3'}
             data-state={readerState}
             inert={readerInert || undefined}
           />
