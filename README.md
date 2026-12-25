@@ -25,7 +25,7 @@
 
 ---
 
-Feedalcove is a mobile-first, installable PWA RSS reader inspired by the free desktop app [Orizont RSS](https://grifnas.github.io/OrizontRSS/index.en.html) by Grigore Frișan. It is privacy-friendly by design: your feeds and articles stay in your browser. An account is optional: if you sign in with Google or GitHub and turn on sync, your list of feeds and folders is stored online and kept the same on your devices. Articles are never uploaded. See the [privacy page](https://alepax.com/Feedalcove/privacy/) for the services the app contacts.
+Feedalcove is a mobile-first, installable PWA RSS reader inspired by the free desktop app [Orizont RSS](https://grifnas.github.io/OrizontRSS/index.en.html) by Grigore Frișan. It is privacy-friendly by design: your feeds and articles stay in your browser. An account is optional: if you sign in with Google or GitHub and turn on sync, your list of feeds and folders is stored online and kept the same on your devices. A separate switch does the same for watch lists and saved links (names, titles, links and dates only). Articles and the text of saved pages are never uploaded. See the [privacy page](https://alepax.com/Feedalcove/privacy/) for the services the app contacts.
 
 Feedalcove was called OpenHorizon until version 0.4.0.
 
@@ -280,7 +280,7 @@ Feedalcove/
 ├── server/              standalone proxy and shared proxy handler
 ├── functions/           Cloudflare Pages function (/api/proxy)
 ├── api/                 Vercel function (/api/proxy)
-├── firestore.rules      access rules for synced feed lists (tests in rules-tests/, need Java: npm run test:rules)
+├── firestore.rules      access rules for the synced lists (tests in rules-tests/, need Java: npm run test:rules)
 ├── docs/                design and architecture documents
 └── .github/workflows/   GitHub Pages deployment
 ```

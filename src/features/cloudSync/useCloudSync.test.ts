@@ -2,15 +2,28 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { db } from '@/db/db';
+import { buildListFeed, buildVideoArticle } from '@/features/lists/lists';
 import { setSetting } from '@/features/settings/settings';
+import { toast } from '@/lib/toast';
 import { useUiStore } from '@/store/uiStore';
 import { eventually, setUpReactDom } from '@/test/react';
+import type { RemovedLinks } from './applyLinks';
 import { useCloudSync } from './useCloudSync';
 
 const sync = vi.hoisted(() => ({ ends: [] as (() => void)[] }));
 vi.mock('./cloudSync', () => ({
   pendingChanges: async () => '',
   syncFeedList: () => new Promise<null>((resolve) => sync.ends.push(() => resolve(null))),
+}));
+
+const links = vi.hoisted(() => ({ result: null as RemovedLinks | null }));
+vi.mock('./linkSync', () => ({
+  pendingLinks: async () => '',
+  syncLinks: async () => {
+    const { result } = links;
+    links.result = null;
+    return result;
+  },
 }));
 
 const wait = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -48,6 +61,25 @@ afterEach(async () => {
   act(() => root.unmount());
   for (const done of sync.ends) await act(async () => done());
   await db.settings.clear();
+});
+
+it('says what a sync of links deleted, leaves it, and puts it back with Undo', async () => {
+  const list = buildListFeed('watch', 'Music', 1);
+  const [inList, page] = [buildVideoArticle(list.id, 'dQw4w9WgXcQ', 'A', 1), buildVideoArticle('saved', 'dQw4w9WgXcQ', 'B', 1)];
+  await db.feeds.add({ ...buildListFeed('saved', 'Saved pages', 1), id: 'saved' });
+  act(() => {
+    useUiStore.getState().setView({ type: 'feed', feedId: list.id });
+    useUiStore.getState().selectArticle(page.id);
+  });
+  const undo = vi.spyOn(toast, 'undo');
+  links.result = { lists: [{ feed: list, articles: [inList], tombstones: [] }], articles: [page] };
+  await start();
+  await vi.waitFor(() => expect(undo).toHaveBeenCalledWith('3 saved items removed by sync', expect.anything()));
+  expect(useUiStore.getState()).toMatchObject({ view: { type: 'all' }, selectedArticleId: null });
+  undo.mock.calls[0]![1].onUndo();
+  await vi.waitFor(async () => expect(await db.articles.count()).toBe(2));
+  expect(await db.feeds.count()).toBe(2);
+  await Promise.all([db.feeds.clear(), db.articles.clear()]);
 });
 
 it('does not show a short sync', async () => {

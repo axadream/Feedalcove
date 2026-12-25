@@ -3,18 +3,17 @@ import { Bookmark, Circle, CircleCheck, ExternalLink, FileText, List, ListVideo,
 import { IconButton } from '@/components/ui/IconButton';
 import { Menu, MenuItem } from '@/components/ui/Menu';
 import { ReaderPrefsPopover } from '@/components/reader/ReaderPrefsPopover';
+import { useLoadFull } from '@/components/reader/useLoadFull';
 import { useAiPanelArticleId } from '@/features/ai/aiPanelStore';
 import { markRead, markUnread, setFavorite, setReadLater } from '@/features/articles/articleActions';
 import { useSetting } from '@/features/settings/settings';
 import type { Article, Feed } from '@/db/schema';
-import { describeLoadError, loadFullArticle } from '@/features/reader/fullArticle';
 import { share } from '@/features/sharing/share';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { t, useT } from '@/i18n/i18n';
 import { cn } from '@/lib/cn';
 import { cleanText } from '@/lib/text';
 import { timeAgo } from '@/lib/time';
-import { toast } from '@/lib/toast';
 import { youTubeVideoIdOf } from '@/lib/youtube';
 import { useTimelineOverlay } from '@/store/selectors';
 import { useUiStore } from '@/store/uiStore';
@@ -72,7 +71,7 @@ export function ReaderToolbar({
   const compact = useMediaQuery(COMPACT_QUERY);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [loadingFull, setLoadingFull] = useState(false);
+  const { loading: loadingFull, load: onLoadFull } = useLoadFull(article);
   const prefsButtonRef = useRef<HTMLButtonElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -82,19 +81,6 @@ export function ReaderToolbar({
   const shareUrl = article.link || feed?.siteUrl || '';
   const videoId = youTubeVideoIdOf(article.link);
   const shortText = useMemo(() => cleanText(article.contentRaw).length < SHORT_TEXT_CHARS, [article.contentRaw]);
-
-  const onLoadFull = async () => {
-    if (!article.link || loadingFull) return;
-    setLoadingFull(true);
-    try {
-      await loadFullArticle(article.id, article.link);
-    } catch (err) {
-      const info = describeLoadError(err);
-      toast.error(info.title, info.detail ? { description: info.detail } : undefined);
-    } finally {
-      setLoadingFull(false);
-    }
-  };
 
   // The less used actions: buttons on a desktop, items of the "More" menu where there is no room for them.
   const readLabel = isRead ? t('article.markUnread') : t('article.markRead');

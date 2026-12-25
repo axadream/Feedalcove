@@ -12,7 +12,10 @@ const openAccount = (signIn: boolean) => useUiStore.getState().openDialog('setti
 /** Another shape for each state, so the colour is never the only sign. */
 function useLook(): Pick<IconButtonProps, 'icon' | 'label' | 'className'> & { signedOut?: boolean } {
   const provider = useLive(() => getSetting('accountProvider'));
-  const failed = useLive(async () => Boolean((await getSetting('feedSync'))?.problem));
+  const failed = useLive(async () => {
+    const states = await Promise.all([getSetting('feedSync'), getSetting('linkSync')]);
+    return states.some((state) => Boolean(state?.problem));
+  });
   const syncing = useCloudSyncing();
 
   // Undefined while loading: too early to say who is signed in.

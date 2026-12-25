@@ -5,6 +5,7 @@ import { db } from '@/db/db';
 import type { AccountProviderId } from '@/db/schema';
 import type { AccountErrorKind, AccountUser } from '@/features/account/account';
 import { getSetting, setSetting } from '@/features/settings/settings';
+import { axeProblems } from '@/test/axe';
 import { AccountSettings } from './AccountSettings';
 
 const fake = vi.hoisted(() => ({
@@ -154,6 +155,35 @@ describe('AccountSettings', () => {
     await act(async () => toggle()!.click());
     await waitFor(() => expect(toggle()?.getAttribute('aria-checked')).toBe('false'));
     expect(consentOpen()).toBe(false);
+  });
+
+  it('asks apart for watch lists and saved links, also when feeds already sync', async () => {
+    const open = () => [...host.querySelectorAll('dialog')].filter((d) => d.open).map((d) => d.textContent);
+    const toggles = () => [...host.querySelectorAll<HTMLButtonElement>('[role=switch]')];
+    const checked = () => toggles().map((s) => s.getAttribute('aria-checked'));
+    await setSetting('feedSync', { uid: 'u1', on: true, consentAt: 1, base: null, lastSyncAt: 1, problem: null });
+    await render('google.com');
+    await waitFor(() => expect(checked()).toEqual(['true', 'false']));
+    expect(open()).toEqual([]);
+    expect(await getSetting('linkSync')).toBeNull();
+
+    await act(async () => toggles()[1]!.click());
+    expect(open()).toHaveLength(1);
+    expect(open()[0]).toContain('Sync watch lists and saved links?');
+    expect(open()[0]).toContain('the text of saved pages');
+    expect(await axeProblems(host)).toEqual([]);
+    await press('Not now');
+    expect(await getSetting('linkSync')).toBeNull();
+
+    await act(async () => toggles()[1]!.click());
+    const dialog = [...host.querySelectorAll('dialog')].find((d) => d.open)!;
+    await act(async () => [...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Turn on sync')!.click());
+    await waitFor(() => expect(checked()).toEqual(['true', 'true']));
+    expect(await getSetting('linkSync')).toMatchObject({ uid: 'u1', on: true, base: null });
+
+    // Each switch stops only its own sync.
+    await act(async () => toggles()[0]!.click());
+    await waitFor(() => expect(checked()).toEqual(['false', 'true']));
   });
 
   it("does not show another account's sync as this one's", async () => {
