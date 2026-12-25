@@ -367,6 +367,7 @@ export const ro: Messages<typeof en> = {
   'account.error.offline': 'Nu există conexiune la serviciul de autentificare. Verifică conexiunea, apoi încearcă din nou.',
   'account.error.otherProvider': 'Această adresă de e-mail are deja un cont aici. Folosește {provider}.',
   'account.error.otherUser': 'Acesta este alt cont. Alege contul cu care ești autentificat.',
+  'account.error.full': 'Înregistrările sunt pline acum, așa că nu se pot crea conturi noi. Restul aplicației funcționează și fără cont. Dacă ai deja un cont, folosește serviciul cu care l-ai creat.',
   'account.error.recentLogin': 'Pentru siguranța ta, autentifică-te din nou ca să ștergi contul.',
   'account.error.unknown': 'Ceva nu a funcționat. Încearcă din nou peste puțin timp.',
 
