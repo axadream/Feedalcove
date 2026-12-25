@@ -1,9 +1,10 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { TIMELINE_LIST_ID } from '@/components/timeline/timelineDom';
 import { db } from '@/db/db';
 import { useUiStore } from '@/store/uiStore';
+import { eventually, setUpReactDom } from '@/test/react';
 import { makeArticles, makeFeeds } from '@/test/seed';
 import { ReaderPane, type ReaderPaneProps } from './ReaderPane';
 
@@ -16,16 +17,7 @@ let host: HTMLDivElement;
 let root: Root;
 let row: HTMLButtonElement;
 
-beforeAll(() => {
-  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  window.matchMedia = (query: string) =>
-    ({
-      matches: mobile && query.includes('max-width'),
-      media: query,
-      addEventListener() {},
-      removeEventListener() {},
-    }) as unknown as MediaQueryList;
-});
+beforeAll(() => setUpReactDom(() => mobile));
 
 beforeEach(async () => {
   mobile = false;
@@ -48,13 +40,6 @@ const render = (inert?: boolean) => act(() => root.render(createElement<ReaderPa
 const title = () => host.querySelector('h1');
 const select = (id: string, openOnMobile: boolean) =>
   act(() => useUiStore.getState().selectArticle(id, { openOnMobile }));
-
-/** Lets database reads and the renders they cause happen until the check passes. */
-const eventually = (check: () => void) =>
-  vi.waitFor(async () => {
-    await act(() => new Promise((resolve) => setTimeout(resolve, 5)));
-    check();
-  });
 
 const shows = (text: string) => eventually(() => expect(title()?.textContent).toBe(text));
 
